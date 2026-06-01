@@ -7,8 +7,8 @@
 
 import SwiftUI
 
-struct homeView: View {
-    let carouselImages = ["reference1", "reference2", "reference3"]
+struct HomeView: View {
+    private let carouselImages = ["reference1", "reference2", "reference3"]
 
     private func formattedDate() -> String {
         let formatter = DateFormatter()
@@ -31,14 +31,15 @@ struct homeView: View {
                             .foregroundStyle(.white)
                     }
                     Spacer()
-                    NavigationLink {
-                        EmptyView()
+                    Button {
+                        // TODO: 지난 기록 화면으로 연결
                     } label: {
                         Image(systemName: "chevron.right")
                             .font(.system(size: 17))
                             .foregroundStyle(.white)
                             .frame(width: 50, height: 50)
                     }
+                    .buttonStyle(.plain)
                 }
                 .padding(.leading, 45)
                 .padding(.trailing, 29)
@@ -57,8 +58,8 @@ struct homeView: View {
                     .foregroundStyle(.white)
                     .multilineTextAlignment(.center)
 
-                NavigationLink {
-                    EmptyView()
+                Button {
+                    // TODO: 오늘의 하루 한 장 만들기 화면으로 연결
                 } label: {
                     Text("오늘의 하루 한 장 만들기")
                         .font(.system(size: 20, weight: .semibold))
@@ -70,12 +71,34 @@ struct homeView: View {
                 .buttonStyle(.plain)
                 .padding(.top, 8)
             }
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
             .ignoresSafeArea(edges: .top)
-            .background(Color(red: 21/255, green: 21/255, blue: 21/255))
+            .background(Color(red: 21.0 / 255.0, green: 21.0 / 255.0, blue: 21.0 / 255.0))
         }
     }
 }
 
+private struct CarouselView: View {
+    let images: [String]
+    @State private var selectedIndex = 0
+
+    var body: some View {
+        TabView(selection: $selectedIndex) {
+            ForEach(images.indices, id: \.self) { index in
+                Image(images[index])
+                    .resizable()
+                    .scaledToFill()
+                    .frame(width: 280, height: 360)
+                    .clipShape(RoundedRectangle(cornerRadius: 24))
+                    .clipped()
+                    .tag(index)
+            }
+        }
+        .frame(height: 380)
+        .tabViewStyle(.page(indexDisplayMode: .never))
+    }
+}
+
 #Preview {
-    homeView()
+    HomeView()
 }

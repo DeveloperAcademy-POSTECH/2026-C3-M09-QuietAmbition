@@ -172,6 +172,6 @@ struct ContentView_Main: View {
     }
 }
 
-//#Preview {
-//    LoadingView()
-//}
+#Preview {
+   LoadingView()
+}

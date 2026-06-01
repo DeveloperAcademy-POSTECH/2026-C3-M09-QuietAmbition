@@ -7,6 +7,52 @@
 
 import SwiftUI
 import SwiftData
+import UIKit
+
+// MARK: - DailyCollectionDetailPageView
+
+/// 하루 모음 상세 화면을 좌우 페이지 방식으로 표시
+struct DailyCollectionDetailPageView: View {
+    let dailyCollections: [DailyCollection]
+    let selectedDailyCollection: DailyCollection
+
+    @Environment(\.dismiss) private var dismiss
+
+    @State private var selectedIndex = 0
+
+    var body: some View {
+        ZStack {
+            Color.black.ignoresSafeArea()
+
+            VStack(spacing: 0) {
+                DailyCollectionHeaderView(
+                    title: "하루 모음",
+                    rightIconName: nil,
+                    rightButtonDidTap: nil
+                )
+
+                TabView(selection: $selectedIndex) {
+                    ForEach(dailyCollections.indices, id: \.self) { index in
+                        DailyCollectionDetailView(
+                            dailyCollection: dailyCollections[index],
+                            deleteDidComplete: {
+                                dismiss()
+                            }
+                        )
+                        .tag(index)
+                    }
+                }
+                .tabViewStyle(.page(indexDisplayMode: .never))
+            }
+        }
+        .toolbar(.hidden, for: .navigationBar)
+        .onAppear {
+            selectedIndex = dailyCollections.firstIndex {
+                $0.id == selectedDailyCollection.id
+            } ?? 0
+        }
+    }
+}
 
 // MARK: - DailyCollectionDetailView
 
@@ -62,7 +108,7 @@ struct DailyCollectionDetailBody: View {
     @State private var editedDescription = ""
     
     var body: some View {
-        VStack(spacing: 20) {
+        VStack(spacing: 0) {
             DailyCollectionDateRow(
                 dateText: dailyCollection.dateText,
                 isShowingOptionMenu: $isShowingOptionMenu,
@@ -77,6 +123,7 @@ struct DailyCollectionDetailBody: View {
                 }
             )
             .zIndex(1)
+            .padding(.bottom, 20)
             
             DailyCollectionDetailImageView(dailyCollection: dailyCollection)
                 .zIndex(0)
@@ -102,9 +149,11 @@ struct DailyCollectionDetailBody: View {
                 }
             )
             .zIndex(0)
+            .padding(.top, 34)
         }
         .padding(.horizontal, 32)
         .padding(.top, 28)
+        .padding(.bottom, 32)
         
         /// 삭제 버튼 눌렀을 때의 alert
         .alert(
@@ -187,19 +236,13 @@ struct DailyCollectionDetailImageView: View {
         switch dailyCollection.state {
         case .completed:
             if let imagePath = dailyCollection.imagePath {
-                
-                // TODO: 실제 구현 단계에서 imagePath를 이용해 저장된 이미지를 불러오기
-                DailyCollectionStateView(
-                    iconName: "photo",
-                    title: "저장된 이미지 경로가 있어요",
-                    message: imagePath
-                )
+                DailyCollectionFileImageView(imagePath: imagePath)
 
             } else if let imageName = dailyCollection.imageName {
                 Image(imageName)
                     .resizable()
                     .scaledToFill()
-                    .frame(height: 400)
+                    .aspectRatio(1, contentMode: .fit)
                     .clipShape(RoundedRectangle(cornerRadius: 15))
 
             } else {
@@ -225,6 +268,29 @@ struct DailyCollectionDetailImageView: View {
                 iconName: "exclamationmark.triangle",
                 title: "하루 모음 생성에 실패했어요",
                 message: "잠시 후 다시 시도해주세요."
+            )
+        }
+    }
+}
+
+// MARK: - DailyCollectionFileImageView
+
+/// 앱 저장소에 생성된 이미지 파일 표시
+struct DailyCollectionFileImageView: View {
+    let imagePath: String
+
+    var body: some View {
+        if let uiImage = UIImage(contentsOfFile: imagePath) {
+            Image(uiImage: uiImage)
+                .resizable()
+                .scaledToFill()
+                .aspectRatio(1, contentMode: .fit)
+                .clipShape(RoundedRectangle(cornerRadius: 15))
+        } else {
+            DailyCollectionStateView(
+                iconName: "photo",
+                title: "이미지를 찾을 수 없어요",
+                message: "저장된 이미지 파일을 다시 확인해주세요."
             )
         }
     }
@@ -286,9 +352,9 @@ struct DailyCollectionDescriptionView: View {
         } else {
             if let description, !description.isEmpty {
                 Text(description)
-                    .font(.system(size: 15))
+                    .font(.system(size: 15.5))
                     .foregroundColor(.white)
-                    .lineSpacing(10)
+                    .lineSpacing(11)
                     .multilineTextAlignment(.center)
                     .padding(.horizontal, 4)
                 
@@ -299,5 +365,105 @@ struct DailyCollectionDescriptionView: View {
                     .multilineTextAlignment(.center)
             }
         }
+    }
+}
+
+// MARK: - DailyCollectionOptionMenu
+
+/// 상세 화면의 수정 및 삭제 메뉴 표시
+struct DailyCollectionOptionMenu: View {
+    let editAction: () -> Void
+    let deleteAction: () -> Void
+
+    var body: some View {
+        VStack(spacing: 0) {
+            optionButton(
+                title: "수정",
+                iconName: "square.and.pencil",
+                foregroundColor: .black,
+                action: editAction
+            )
+
+            Divider()
+
+            optionButton(
+                title: "삭제",
+                iconName: "trash",
+                foregroundColor: .red,
+                action: deleteAction
+            )
+        }
+        .frame(width: 118)
+        .glassEffect(
+            .regular,
+            in: RoundedRectangle(cornerRadius: 18)
+        )
+    }
+
+    private func optionButton(
+        title: String,
+        iconName: String,
+        foregroundColor: Color,
+        action: @escaping () -> Void
+    ) -> some View {
+        Button(action: action) {
+            HStack {
+                Text(title)
+
+                Spacer()
+
+                Image(systemName: iconName)
+            }
+            .font(.system(size: 14))
+            .foregroundColor(foregroundColor)
+            .padding(.horizontal, 16)
+            .frame(height: 48)
+        }
+    }
+}
+
+// MARK: - DailyCollectionStateView
+
+/// 상세 화면에서 빈 상태 또는 실패 상태 표시
+struct DailyCollectionStateView: View {
+    let iconName: String
+    let title: String
+    let message: String
+
+    var body: some View {
+        VStack(spacing: 14) {
+            Image(systemName: iconName)
+                .font(.system(size: 44))
+
+            Text(title)
+                .font(.headline)
+
+            Text(message)
+                .font(.caption)
+        }
+        .foregroundColor(.gray)
+        .frame(maxWidth: .infinity)
+        .aspectRatio(1, contentMode: .fit)
+        .background(Color.white.opacity(0.08))
+        .clipShape(RoundedRectangle(cornerRadius: 15))
+    }
+}
+
+// MARK: - DailyCollectionLoadingView
+
+/// 상세 화면에서 생성 중 상태 표시
+struct DailyCollectionLoadingView: View {
+    var body: some View {
+        VStack(spacing: 14) {
+            ProgressView()
+
+            Text("하루 모음을 생성하는 중이에요")
+                .font(.headline)
+                .foregroundColor(.gray)
+        }
+        .frame(maxWidth: .infinity)
+        .aspectRatio(1, contentMode: .fit)
+        .background(Color.white.opacity(0.08))
+        .clipShape(RoundedRectangle(cornerRadius: 15))
     }
 }

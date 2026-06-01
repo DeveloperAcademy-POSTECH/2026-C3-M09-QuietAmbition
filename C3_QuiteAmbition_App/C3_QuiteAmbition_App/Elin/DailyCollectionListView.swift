@@ -70,7 +70,7 @@ struct DailyCollectionListContent: View {
     @State private var selectedYear = 2025
     @State private var selectedMonth = 5
 
-    /// 가장 최신의 날짜 반환
+    /// 가장 오래된 기록의 날짜 반환
     private var minimumDate: Date {
         dailyCollections.map { dailyCollection in
             dailyCollection.date
@@ -228,7 +228,7 @@ struct DailyCollectionMonthSection: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
             Text(monthText)
-                .font(.title3)
+                .font(.system(size: 22))
                 .foregroundColor(.white)
                 .padding(.horizontal, 22)
 
@@ -249,6 +249,7 @@ struct DailyCollectionMonthSection: View {
             .padding(.horizontal, 22)
         }
         .padding(.top, 18)
+        .padding(.bottom, 12)
     }
 }
 
@@ -282,6 +283,178 @@ struct DailyCollectionEmptyMonthView: View {
         .frame(maxWidth: .infinity)
         .padding(.top, 120)
         .padding(.bottom, 80)
+    }
+}
+
+// MARK: - DailyCollectionThumbnailView
+
+/// 생성 완료된 하루 모음 목록 썸네일 표시
+struct DailyCollectionThumbnailView: View {
+    let dailyCollection: DailyCollection
+
+    var body: some View {
+        ZStack(alignment: .bottomTrailing) {
+            if let imageName = dailyCollection.imageName {
+                Image(imageName)
+                    .resizable()
+                    .scaledToFill()
+            } else {
+                Color.white.opacity(0.08)
+            }
+
+            LinearGradient(
+                colors: [.clear, .black.opacity(0.8)],
+                startPoint: .center,
+                endPoint: .bottom
+            )
+
+            Text(dailyCollection.dayText)
+                .font(.system(size: 21, weight: .semibold))
+                .foregroundColor(.white)
+                .padding(9)
+        }
+        .aspectRatio(0.82, contentMode: .fit)
+        .clipShape(RoundedRectangle(cornerRadius: 14))
+    }
+}
+
+// MARK: - MonthYearPickerView
+
+/// 연도와 월만 선택하는 커스텀 피커
+struct MonthYearPickerView: View {
+    @Binding var selectedYear: Int
+    @Binding var selectedMonth: Int
+
+    let minimumDate: Date
+    let maximumDate: Date
+
+    @Environment(\.dismiss) private var dismiss
+
+    private var minimumYear: Int {
+        Calendar.current.component(.year, from: minimumDate)
+    }
+
+    private var maximumYear: Int {
+        Calendar.current.component(.year, from: maximumDate)
+    }
+
+    private var years: [Int] {
+        Array(minimumYear...maximumYear)
+    }
+
+    private var months: [Int] {
+        let calendar = Calendar.current
+        let minimumMonth = calendar.component(.month, from: minimumDate)
+        let maximumMonth = calendar.component(.month, from: maximumDate)
+
+        if selectedYear == minimumYear {
+            return Array(minimumMonth...12)
+        }
+
+        if selectedYear == maximumYear {
+            return Array(1...maximumMonth)
+        }
+
+        return Array(1...12)
+    }
+
+    var body: some View {
+        VStack(spacing: 20) {
+            Text("연도와 월 선택")
+                .font(.headline)
+                .padding(.top, 20)
+
+            HStack {
+                Picker("연도", selection: $selectedYear) {
+                    ForEach(years, id: \.self) { year in
+                        Text(verbatim: "\(year)년")
+                            .tag(year)
+                    }
+                }
+                .pickerStyle(.wheel)
+
+                Picker("월", selection: $selectedMonth) {
+                    ForEach(months, id: \.self) { month in
+                        Text("\(month)월")
+                            .tag(month)
+                    }
+                }
+                .pickerStyle(.wheel)
+            }
+            .onChange(of: selectedYear) {
+                adjustSelectedMonth()
+            }
+
+            Button {
+                dismiss()
+            } label: {
+                Text("완료")
+                    .font(.headline)
+                    .frame(maxWidth: .infinity)
+                    .padding()
+                    .background(Color.black)
+                    .foregroundColor(.white)
+                    .clipShape(RoundedRectangle(cornerRadius: 12))
+            }
+            .padding(.horizontal, 24)
+            .padding(.bottom, 16)
+        }
+    }
+
+    private func adjustSelectedMonth() {
+        guard let firstMonth = months.first,
+              let lastMonth = months.last else {
+            return
+        }
+
+        selectedMonth = min(max(selectedMonth, firstMonth), lastMonth)
+    }
+}
+
+// MARK: - DailyCollectionHeaderView
+
+/// 화면 상단의 뒤로가기, 제목, 우측 아이콘 표시
+struct DailyCollectionHeaderView: View {
+    let title: String
+    let rightIconName: String?
+    let rightButtonDidTap: (() -> Void)?
+
+    @Environment(\.dismiss) private var dismiss
+
+    var body: some View {
+        HStack {
+            Button {
+                dismiss()
+            } label: {
+                Image(systemName: "chevron.left")
+                    .font(.system(size: 18))
+                    .foregroundColor(.white)
+            }
+
+            Spacer()
+
+            Text(title)
+                .font(.headline)
+                .foregroundColor(.white)
+
+            Spacer()
+
+            if let rightIconName {
+                Button {
+                    rightButtonDidTap?()
+                } label: {
+                    Image(systemName: rightIconName)
+                        .font(.system(size: 20))
+                        .foregroundColor(.white)
+                        .frame(width: 24, height: 24)
+                }
+            } else {
+                Color.clear
+                    .frame(width: 24, height: 24)
+            }
+        }
+        .padding(.horizontal, 22)
+        .frame(height: 58)
     }
 }
 
