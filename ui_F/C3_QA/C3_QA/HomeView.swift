@@ -86,26 +86,7 @@ struct HomeView: View {
     }
 }
 
-private struct CarouselView: View {
-    let images: [String]
-    @State private var selectedIndex = 0
 
-    var body: some View {
-        TabView(selection: $selectedIndex) {
-            ForEach(images.indices, id: \.self) { index in
-                Image(images[index])
-                    .resizable()
-                    .scaledToFill()
-                    .frame(width: 280, height: 360)
-                    .clipShape(RoundedRectangle(cornerRadius: 24))
-                    .clipped()
-                    .tag(index)
-            }
-        }
-        .frame(height: 380)
-        .tabViewStyle(.page(indexDisplayMode: .never))
-    }
-}
 
 #Preview {
     HomeView()
