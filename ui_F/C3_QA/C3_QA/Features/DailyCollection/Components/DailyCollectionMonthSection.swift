@@ -28,8 +28,9 @@ struct DailyCollectionMonthSection: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
             Text(monthText)
-                .font(.title3)
-                .foregroundColor(.white)
+                .font(.title2)
+                .bold()
+                .foregroundStyle(.white)
                 .padding(.horizontal, 22)
 
             LazyVGrid(columns: columns, spacing: 14) {

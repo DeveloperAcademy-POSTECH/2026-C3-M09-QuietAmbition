@@ -56,7 +56,8 @@ struct MonthYearPickerView: View {
     var body: some View {
         VStack(spacing: 20) {
             Text("연도와 월 선택")
-                .font(.headline)
+                .font(.title2)
+                .bold()
                 .padding(.top, 20)
 
             HStack {
@@ -84,12 +85,12 @@ struct MonthYearPickerView: View {
                 dismiss()
             } label: {
                 Text("완료")
-                    .font(.headline)
-                    .frame(maxWidth: .infinity)
-                    .padding()
-                    .background(Color.black)
-                    .foregroundColor(.white)
-                    .clipShape(RoundedRectangle(cornerRadius: 12))
+                    .font(.title3)
+                    .bold()
+                    .frame(width: 346, height: 53)
+                    .background(.black)
+                    .foregroundStyle(.white)
+                    .clipShape(RoundedRectangle(cornerRadius: 30))
             }
             .padding(.horizontal, 24)
             .padding(.bottom, 16)
