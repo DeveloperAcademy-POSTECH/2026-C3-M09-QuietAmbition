@@ -17,7 +17,7 @@ struct DailyCollectionListView: View {
     private var dailyCollections: [DailyCollection]
 
     @State private var isShowingMonthPicker = false
-    @State private var selectedYear = 2025
+    @State private var selectedYear = 2026
     @State private var selectedMonth = 5
 
     private var completedCollections: [DailyCollection] {

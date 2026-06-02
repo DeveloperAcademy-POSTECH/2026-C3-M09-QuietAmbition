@@ -6,6 +6,7 @@
 //
 
 import SwiftUI
+import SwiftData
 
 @main
 struct C3_QAApp: App {
@@ -13,5 +14,6 @@ struct C3_QAApp: App {
         WindowGroup {
             HomeView()
         }
+        .modelContainer(for: DailyCollection.self)
     }
 }

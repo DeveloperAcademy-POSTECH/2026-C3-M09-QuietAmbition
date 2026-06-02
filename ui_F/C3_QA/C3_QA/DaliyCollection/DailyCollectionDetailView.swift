@@ -16,47 +16,27 @@ struct DailyCollectionDetailView: View {
     
     /// 목록에서 사용자가 선택한 하루 모음
     let selectedDailyCollection: DailyCollection
-
-    /// 상세 화면 닫기용 dismiss
-    @Environment(\.dismiss) private var dismiss
     
     /// 현재 TabView에서 선택된 페이지 index
     @State private var selectedIndex = 0
-    @State private var isShowingListView = false
+    
 
     var body: some View {
         ZStack {
             Color.black.ignoresSafeArea()
 
             VStack(spacing: 0) {
-                ZStack {
-                    DailyCollectionHeaderView(
-                        title: "하루 모음",
-                        rightIconName: nil,
-                        rightButtonDidTap: nil
+                DailyCollectionHeaderView(
+                    title: "하루 모음",
+                    rightIconName: nil,
+                    rightButtonDidTap: nil
                     )
-
-                    HStack {
-                        Button {
-                            isShowingListView = true
-                        } label: {
-                            Image(systemName: "chevron.left")
-                                .font(.system(size: 20, weight: .semibold))
-                                .foregroundStyle(.white)
-                                .frame(width: 44, height: 44)
-                        }
-
-                        Spacer()
-                    }
-                    .padding(.horizontal, 16)
-                }
-
+            
                 TabView(selection: $selectedIndex) {
                     ForEach(dailyCollections.indices, id: \.self) { index in
                         DailyCollectionDetailContentView(
                             dailyCollection: dailyCollections[index]
                         ) {
-                            isShowingListView = true
                         }
                         .tag(index)
                     }
@@ -69,9 +49,6 @@ struct DailyCollectionDetailView: View {
             selectedIndex = dailyCollections.firstIndex {
                 $0.id == selectedDailyCollection.id
             } ?? 0
-        }
-        .navigationDestination(isPresented: $isShowingListView) {
-            DailyCollectionListView()
         }
     }
 }
