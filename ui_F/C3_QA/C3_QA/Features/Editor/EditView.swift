@@ -35,7 +35,7 @@ struct EditView: View {
                         .foregroundColor(.white)
                         
                         Spacer()
-                        NavigationLink(destination: DetailView()) {
+                        NavigationLink(destination: LayoutText(selectedImageName: "photo 1")) {
                             Text("완료")
                                 .padding(.horizontal, 15)
                                 .padding(.vertical, 3)
