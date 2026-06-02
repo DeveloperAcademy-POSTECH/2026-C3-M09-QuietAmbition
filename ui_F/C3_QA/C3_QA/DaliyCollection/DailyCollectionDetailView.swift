@@ -30,7 +30,7 @@ struct DailyCollectionDetailView: View {
                     title: "하루 모음",
                     rightIconName: nil,
                     rightButtonDidTap: nil
-                    )
+                )
             
                 TabView(selection: $selectedIndex) {
                     ForEach(dailyCollections.indices, id: \.self) { index in

@@ -49,6 +49,7 @@ struct DailyCollectionDetailImageView: View {
                     .scaledToFill()
                     .frame(height: 400)
                     .clipShape(RoundedRectangle(cornerRadius: 15))
+                
             } else if let imagePath = dailyCollection.imagePath {
                 DailyCollectionStateView(
                     iconName: "photo",

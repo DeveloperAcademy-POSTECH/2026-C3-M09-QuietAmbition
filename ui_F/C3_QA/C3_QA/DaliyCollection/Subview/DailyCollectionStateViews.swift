@@ -19,19 +19,20 @@ struct DailyCollectionStateView: View {
     var body: some View {
         VStack(spacing: 14) {
             Image(systemName: iconName)
-                .font(.system(size: 44))
+                .font(.title2)
 
             Text(title)
-                .font(.headline)
+                .font(.title2)
+                .bold()
 
             Text(message)
                 .font(.caption)
                 .multilineTextAlignment(.center)
         }
-        .foregroundColor(.gray)
+        .foregroundStyle(.white.opacity(0.8))
         .frame(maxWidth: .infinity)
         .frame(height: 395)
-        .background(Color.white.opacity(0.08))
+        .background(.white.opacity(0.08))
         .clipShape(RoundedRectangle(cornerRadius: 14))
     }
 }
@@ -44,12 +45,12 @@ struct DailyCollectionLoadingView: View {
             ProgressView()
 
             Text("하루 모음을 생성하는 중이에요")
-                .font(.headline)
-                .foregroundColor(.gray)
+                .font(.caption)
+                .foregroundStyle(.white.opacity(0.8))
         }
         .frame(maxWidth: .infinity)
         .frame(height: 395)
-        .background(Color.white.opacity(0.08))
-        .clipShape(RoundedRectangle(cornerRadius: 14))
+        .background(.white.opacity(0.08))
+        .clipShape(RoundedRectangle(cornerRadius: 15))
     }
 }

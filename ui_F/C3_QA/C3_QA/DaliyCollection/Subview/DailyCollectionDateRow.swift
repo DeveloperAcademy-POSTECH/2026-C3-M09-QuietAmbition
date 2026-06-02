@@ -26,9 +26,9 @@ struct DailyCollectionDateRow: View {
     var body: some View {
         HStack {
             Text(dateText)
-                .font(.subheadline)
+                .font(.body)
                 .italic()
-                .foregroundColor(.white)
+                .foregroundStyle(.white)
 
             Spacer()
 
@@ -36,8 +36,8 @@ struct DailyCollectionDateRow: View {
                 isShowingOptionMenu.toggle()
             } label: {
                 Image(systemName: "ellipsis")
-                    .font(.system(size: 20))
-                    .foregroundColor(.white)
+                    .font(.title2)
+                    .foregroundStyle(.white)
             }
             .overlay(alignment: .topTrailing) {
                 if isShowingOptionMenu {

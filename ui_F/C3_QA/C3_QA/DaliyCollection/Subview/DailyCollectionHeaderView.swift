@@ -26,15 +26,19 @@ struct DailyCollectionHeaderView: View {
                 dismiss()
             } label: {
                 Image(systemName: "chevron.left")
-                    .font(.system(size: 18))
-                    .foregroundColor(.white)
+                    //.font(.system(size: 17))
+                    //.foregroundStyle(.white)
+                    .font(.title2)
+                    .foregroundStyle(.white)
+                    .frame(width: 50, height: 50)
             }
 
             Spacer()
 
             Text(title)
-                .font(.headline)
-                .foregroundColor(.white)
+                .font(.title2)
+                .bold()
+                .foregroundStyle(.white)
 
             Spacer()
 
@@ -43,16 +47,15 @@ struct DailyCollectionHeaderView: View {
                     rightButtonDidTap?()
                 } label: {
                     Image(systemName: rightIconName)
-                        .font(.system(size: 20))
-                        .foregroundColor(.white)
+                        .font(.title2)
+                        .foregroundStyle(.white)
+                        .frame(width: 50, height: 50)
                 }
             } else {
                 Color.clear
-                    .frame(width: 20, height: 20)
+                    .frame(width: 50, height: 50)
             }
         }
         .padding(.horizontal, 22)
-        .padding(.top, 18)
-        .padding(.bottom, 12)
     }
 }

@@ -13,16 +13,16 @@ struct DailyCollectionEmptyMonthView: View {
     var body: some View {
         VStack(spacing: 12) {
             Image(systemName: "calendar.badge.exclamationmark")
-                .font(.system(size: 42))
-                .foregroundColor(.gray)
+                .font(.title2)
+                .foregroundStyle(.white.opacity(0.8))
 
             Text("이 달에는 저장된 하루 모음이 없어요")
-                .font(.headline)
-                .foregroundColor(.white)
+                .font(.title2)
+                .foregroundStyle(.white)
 
             Text("다른 연도나 월을 선택해보세요.")
                 .font(.caption)
-                .foregroundColor(.gray)
+                .foregroundStyle(.white.opacity(0.8))
         }
         .frame(maxWidth: .infinity)
         .padding(.top, 120)
