@@ -56,10 +56,11 @@ struct DailyCollectionDescriptionView: View {
             isEditingDescription = false
         } label: {
             Text("취소")
-                .font(.body)
+                .font(.title3)
+                .bold()
                 .foregroundStyle(.white)
                 .frame(maxWidth: .infinity)
-                .padding(.vertical, 10)
+                .frame(height: 53)
                 .background(Color.white.opacity(0.08))
                 .clipShape(RoundedRectangle(cornerRadius: 30))
         }
@@ -71,11 +72,11 @@ struct DailyCollectionDescriptionView: View {
             saveAction()
         } label: {
             Text("저장")
-                .font(.body)
+                .font(.title3)
                 .bold()
                 .foregroundStyle(.black)
                 .frame(maxWidth: .infinity)
-                .padding(.vertical, 10)
+                .frame(height: 53)
                 .background(.white)
                 .clipShape(RoundedRectangle(cornerRadius: 30))
         }
