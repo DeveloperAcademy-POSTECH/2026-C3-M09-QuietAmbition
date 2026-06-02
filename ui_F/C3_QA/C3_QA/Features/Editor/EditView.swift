@@ -44,6 +44,7 @@ struct EditView: View {
                                 .foregroundColor(.black)
                         }
                     }
+                    .padding(.top,20)
                     
                     // 되돌리기 / 편집 / 물음표
                     ZStack {
@@ -153,8 +154,10 @@ struct EditView: View {
                 }
                 .padding(.horizontal)
                 .foregroundColor(.white)
+                .ignoresSafeArea(edges: .top)
             }
             .navigationBarBackButtonHidden(true)
+            .statusBarHidden(true)
         }
     }
 }
