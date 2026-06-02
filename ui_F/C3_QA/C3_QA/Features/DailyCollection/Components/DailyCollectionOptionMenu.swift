@@ -57,6 +57,7 @@ private struct DailyCollectionOptionMenuRow: View {
             Image(systemName: iconName)
         }
         .font(.caption)
+        .bold()
         .foregroundStyle(foregroundColor)
         .padding()
     }
