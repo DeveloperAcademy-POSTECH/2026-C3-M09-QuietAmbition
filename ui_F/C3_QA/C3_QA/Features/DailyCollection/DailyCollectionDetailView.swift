@@ -17,6 +17,9 @@ struct DailyCollectionDetailView: View {
     /// 목록에서 사용자가 선택한 하루 모음
     let selectedDailyCollection: DailyCollection
     
+    /// 현재 상세 화면을 닫고 이전 화면으로 돌아가기 위한 dismiss 환경값
+    @Environment(\.dismiss) private var dismiss
+    
     /// 현재 TabView에서 선택된 페이지 index
     @State private var selectedIndex = 0
     
@@ -37,6 +40,7 @@ struct DailyCollectionDetailView: View {
                         DailyCollectionDetailContentView(
                             dailyCollection: dailyCollections[index]
                         ) {
+                            dismiss()
                         }
                         .tag(index)
                     }
