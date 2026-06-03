@@ -8,11 +8,54 @@
 import SwiftUI
 internal import UniformTypeIdentifiers
 
+struct StickerItem: Identifiable {
+    let id: Int
+    var position: CGSize = .zero
+}
+
+struct PlacedStickerView: View {
+    let sticker: StickerItem
+    let geoSize: CGSize
+    @Binding var placedStickers: [StickerItem]
+    
+    var body: some View {
+        RoundedRectangle(cornerRadius: 8)
+            .fill(Color.blue.opacity(0.7))
+            .frame(width: 60, height: 60)
+            .offset(sticker.position)
+            .gesture(
+                DragGesture()
+                    .onChanged { value in
+                        if let i = placedStickers.firstIndex(where: { $0.id == sticker.id }) {
+                            let newX = min(max(sticker.position.width + value.translation.width, -geoSize.width/2 + 30), geoSize.width/2 - 30)
+                            let newY = min(max(sticker.position.height + value.translation.height, -geoSize.height/2 + 30), geoSize.height/2 - 30)
+                            placedStickers[i].position = CGSize(width: newX, height: newY)
+                        }
+                    }
+                    .onEnded { value in
+                        if let i = placedStickers.firstIndex(where: { $0.id == sticker.id }) {
+                            let newX = min(max(sticker.position.width + value.translation.width, -geoSize.width/2 + 30), geoSize.width/2 - 30)
+                            let newY = min(max(sticker.position.height + value.translation.height, -geoSize.height/2 + 30), geoSize.height/2 - 30)
+                            placedStickers[i].position = CGSize(width: newX, height: newY)
+                        }
+                    }
+            )
+            .contextMenu {
+                Button(role: .destructive) {
+                    placedStickers.removeAll { $0.id == sticker.id }
+                } label: {
+                    Label("삭제", systemImage: "trash")
+                }
+            }
+    }
+}
+
 struct EditView: View {
     @State var selectedIndex: Int = 0
     @State var stickers: [Int] = Array(0..<9)
     @State var draggingItem: Int? = nil
     @State var scrollOffset: CGFloat = 0
+    @State var placedStickers: [StickerItem] = []
     
     var body: some View {
         NavigationStack {
@@ -44,7 +87,7 @@ struct EditView: View {
                                 .foregroundColor(.black)
                         }
                     }
-                    .padding(.top,20)
+                    .padding(.top, 30)
                     
                     // 되돌리기 / 편집 / 물음표
                     ZStack {
@@ -87,6 +130,20 @@ struct EditView: View {
                             RoundedRectangle(cornerRadius: 15)
                                 .stroke(Color.white, lineWidth: 5)
                         )
+                        .overlay(
+                            GeometryReader { geo in
+                                ZStack {
+                                    ForEach(placedStickers) { sticker in
+                                        PlacedStickerView(
+                                            sticker: sticker,
+                                            geoSize: geo.size,
+                                            placedStickers: $placedStickers
+                                        )
+                                    }
+                                }
+                                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                            }
+                        )
                     
                     // 하단 텍스트
                     Spacer()
@@ -115,11 +172,16 @@ struct EditView: View {
                                         }
                                         .onDrop(of: [.text], delegate: StickerDropDelegate(item: index, stickers: $stickers, draggingItem: $draggingItem))
                                 }
-                                .onTapGesture(count: 2) {  // ← 더블탭 삭제
-                                    stickers.removeAll { $0 == index }
+                                .contextMenu {
+                                    Button(role: .destructive) {
+                                        stickers.removeAll { $0 == index }
+                                    } label: {
+                                        Label("삭제", systemImage: "trash")
+                                    }
                                 }
                                 .onTapGesture {
                                     selectedIndex = index
+                                    placedStickers.append(StickerItem(id: index))
                                 }
                             }
                         }

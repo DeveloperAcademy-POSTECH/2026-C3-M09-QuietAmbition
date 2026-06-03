@@ -9,6 +9,8 @@ import SwiftUI
 import Photos
 
 struct DetailView: View {
+    var diaryText: String = ""
+    
     var body: some View {
         NavigationStack {
             ZStack {
@@ -35,7 +37,7 @@ struct DetailView: View {
                     
                     
                     // 본문 텍스트
-                    Text("하노이의 작은 아지트에서. 달콤한 음료를 곁에 두고 오랜만에 사진을 잔뜩 남겼다. 예쁜 공간이 주는 편안한 공기가 좋아 한참을 머물렀던, 특별할 것 없어도 마음이 여유로워지던 기분 좋은 하루.")
+                    Text(diaryText.isEmpty ? "오늘의 기록을 남겨보세요." : diaryText)
                         .foregroundColor(Color.white)
                         .font(.body)
                         .lineSpacing(6)
