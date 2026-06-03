@@ -47,7 +47,7 @@ struct BackgroundPhotoPicker: View {
                             .font(Font.footnote)
                     }
                     .sheet(isPresented: self.$showBasicBackgroundModal) {
-                        BasicBackgroundModal()
+                        BasicBackgroundModal(imageData: $imageData, showBasicBackgroundModal: $showBasicBackgroundModal)
                             .presentationDetents([.fraction(0.28)])
                             .presentationBackground(Color.black.opacity(0.7))
                     }
