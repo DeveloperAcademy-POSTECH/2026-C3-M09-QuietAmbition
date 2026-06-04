@@ -56,6 +56,7 @@ struct EditView: View {
     @State var draggingItem: Int? = nil
     @State var scrollOffset: CGFloat = 0
     @State var placedStickers: [StickerItem] = []
+    @State var showTip: Bool = false
     
     var body: some View {
         NavigationStack {
@@ -110,7 +111,7 @@ struct EditView: View {
                             .cornerRadius(20)
                             
                             Spacer()
-                            Button(action: {}) {
+                            Button(action: { showTip = true }) {
                                 Image(systemName: "questionmark")
                                     .foregroundColor(.white)
                                     .font(.system(size: 16))
@@ -218,12 +219,17 @@ struct EditView: View {
                 .foregroundColor(.white)
                 .ignoresSafeArea(edges: .top)
             }
+            .sheet(isPresented: $showTip) {
+                TipView()
+                    .presentationDetents([.medium])
+            }
             .navigationBarBackButtonHidden(true)
             .statusBarHidden(true)
         }
     }
 }
 
+//드래그 순서 바꾸는 함쑤
 struct StickerDropDelegate: DropDelegate {
     let item: Int
     @Binding var stickers: [Int]
@@ -245,6 +251,7 @@ struct StickerDropDelegate: DropDelegate {
     }
 }
 
+//스크롤바 위치 계산 함수
 struct ScrollOffsetKey: PreferenceKey {
     static var defaultValue: CGFloat = 0
     static func reduce(value: inout CGFloat, nextValue: () -> CGFloat) {
