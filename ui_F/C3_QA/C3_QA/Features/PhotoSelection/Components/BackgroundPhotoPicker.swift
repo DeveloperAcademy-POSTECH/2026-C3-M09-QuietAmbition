@@ -8,8 +8,19 @@
 import SwiftUI
 import PhotosUI
 
+// 사용자가 편집한 배경의 최종 상태를 담는 구조체
+struct BackgroundImageState {
+    var imageData: Data?       // 원본 이미지 데이터
+    var ratio: String          // 선택한 비율 (예: "9:16")
+    var scale: CGFloat         // 사용자가 확대한 배율
+    var offset: CGSize         // 사용자가 이동시킨 위치
+}
+
 struct BackgroundPhotoPicker: View {
-    @Binding var imageData: Data?
+    
+    // 상태 구조체를 바인딩으로 받습니다.
+    @Binding var backgroundState: BackgroundImageState
+    
     @Binding var newImage: PhotosPickerItem?
     @Binding var currentRatio: String
     @Binding var showBasicBackgroundModal: Bool
@@ -58,7 +69,7 @@ struct BackgroundPhotoPicker: View {
                             .font(.footnote)
                     }
                     .sheet(isPresented: self.$showBasicBackgroundModal) {
-                        BasicBackgroundModal(imageData: $imageData, showBasicBackgroundModal: $showBasicBackgroundModal)
+                        BasicBackgroundModal(imageData: $backgroundState.imageData, showBasicBackgroundModal: $showBasicBackgroundModal)
                             .presentationDetents([.fraction(0.28)])
                             .presentationBackground(Color.black.opacity(0.7))
                     }
@@ -78,22 +89,38 @@ struct BackgroundPhotoPicker: View {
                 .padding(.top, 36)
         }
         .animation(.default, value: currentRatio)
-        .onChange(of: currentRatio) { _, _ in
+        .onAppear {
+            // 화면 켤 때 기존 상태 복구
+            self.currentScale = backgroundState.scale
+            self.lastScale = backgroundState.scale
+            self.currentOffset = backgroundState.offset
+            self.lastOffset = backgroundState.offset
+        }
+        // 제스처가 일어날 때마다 상위 뷰의 데이터 모델에 실시간 저장
+        .onChange(of: currentScale) { _, newValue in backgroundState.scale = newValue }
+        .onChange(of: currentOffset) { _, newValue in backgroundState.offset = newValue }
+        .onChange(of: backgroundState.imageData) { _, _ in
+            // 사진 자체가 바뀌면 제스처 상태 리셋
             resetGestureState()
         }
-        // 새 이미지를 불러올 때 처리 (픽커를 통해 변경되었을 때)
+        // 비율이 바뀔 때 제스처 리셋 및 상태 업데이트
+        .onChange(of: currentRatio) { _, newValue in
+            backgroundState.ratio = newValue
+            resetGestureState()
+        }
+        // 누락되었던 로직 복구: 픽커에서 사진을 골랐을 때 Data로 변환해서 저장
         .onChange(of: newImage) { _, newValue in
             guard let newValue else { return }
             Task {
                 if let data = try? await newValue.loadTransferable(type: Data.self) {
                     await MainActor.run {
                         resetGestureState()
-                        self.imageData = data
+                        self.backgroundState.imageData = data
                     }
                 }
             }
         }
-    }
+    } // 누락되었던 body 닫는 중괄호 복구 완료!
     
     private func clampOffset(_ offset: CGSize, scale: CGFloat, image: UIImage) -> CGSize {
         let containerSize = CGSize(width: containerWidth, height: backgroundImageHeight)
@@ -124,7 +151,7 @@ struct BackgroundPhotoPicker: View {
     
     private var imageContainer: some View {
         Group {
-            if let imageData, let uiImage = UIImage(data: imageData) {
+            if let imageData = backgroundState.imageData, let uiImage = UIImage(data: imageData) {
                 ZStack {
                     Color.black
                     
@@ -135,7 +162,7 @@ struct BackgroundPhotoPicker: View {
                         .scaleEffect(currentScale)
                         .offset(currentOffset)
                         .gesture(
-                            DragGesture(minimumDistance: 25)
+                            DragGesture(minimumDistance: 20)
                                 .onChanged { value in
                                     let proposedOffset = CGSize(
                                         width: lastOffset.width + value.translation.width,
@@ -190,5 +217,7 @@ struct BackgroundPhotoPicker: View {
         lastScale = 1.0
         currentOffset = .zero
         lastOffset = .zero
+        backgroundState.scale = 1.0
+        backgroundState.offset = .zero
     }
 }

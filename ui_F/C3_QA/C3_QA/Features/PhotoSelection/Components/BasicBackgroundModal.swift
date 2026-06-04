@@ -66,6 +66,6 @@ struct BasicBackgroundButton: View {
     }
 }
 
-#Preview {
-    BasicBackgroundModal(imageData: .constant(nil), showBasicBackgroundModal: .constant(true))
-}
+//#Preview {
+//    BasicBackgroundModal(imageData: .constant(nil), showBasicBackgroundModal: .constant(true))
+//}

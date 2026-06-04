@@ -21,11 +21,16 @@ struct PickPhotosView: View {
         UINavigationBar.appearance().scrollEdgeAppearance = appearance
     }
     
-    @State private var BGImageData: Data?
+    // 1. 기존 BGImageData 대신 전체 상태를 관리할 구조체를 선언
+    @State private var backgroundState = BackgroundImageState(imageData: nil, ratio: "1:1", scale: 1.0, offset: .zero)
+    
     @State private var newBGImage: PhotosPickerItem?
+    
+    // 2. 배경이 선택되었는지 판별하는 기준을 backgroundState의 데이터 유무로 변경
     var isBackgrundPhotoPicked: Bool {
-        newBGImage != nil
+        backgroundState.imageData != nil
     }
+    
     @State private var currentRatio: String = "1:1"
     @State private var showBasicBackgroundModal = false
     
@@ -39,8 +44,14 @@ struct PickPhotosView: View {
         NavigationStack {
             ZStack {
                 ScrollView {
-                    BackgroundPhotoPicker(imageData: $BGImageData, newImage: $newBGImage, currentRatio: $currentRatio, showBasicBackgroundModal: $showBasicBackgroundModal)
-                        .padding(.bottom, 4)
+                    // 3. BackgroundPhotoPicker를 호출할 때 바뀐 파라미터에 맞게 값을 넣어줌
+                    BackgroundPhotoPicker(
+                        backgroundState: $backgroundState,
+                        newImage: $newBGImage,
+                        currentRatio: $currentRatio,
+                        showBasicBackgroundModal: $showBasicBackgroundModal
+                    )
+                    .padding(.bottom, 4)
                     
                     if isBackgrundPhotoPicked {
                         RatioSelector(currentRatio: $currentRatio)
@@ -68,6 +79,8 @@ struct PickPhotosView: View {
                         }
                         
                         NavigationLink {
+                            // 다음 화면(LoadingView나 최종 결과 화면)으로 넘어갈 때
+                            // 이 backgroundState를 넘겨주면 스케일, 위치 정보를 그대로 쓸 수 있습니다!
                             LoadingView()
                         } label: {
                             Text("하루 한 장 생성 시작하기")
@@ -86,6 +99,6 @@ struct PickPhotosView: View {
     }
 }
 
-#Preview {
-    PickPhotosView()
-}
+//#Preview {
+//    PickPhotosView()
+//}
