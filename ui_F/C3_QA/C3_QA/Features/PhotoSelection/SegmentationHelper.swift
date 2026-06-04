@@ -36,7 +36,10 @@ class SegmentationHelper {
                 
                 let ciImage = CIImage(cvPixelBuffer: maskedImage)
                 
-                guard let strokedImage = self.applyStroke(to: ciImage, thickness: 15.0, color: .black) else {
+                let imageWidth = ciImage.extent.width
+                let dynamicThickness = Float(imageWidth * 0.025)
+                
+                guard let strokedImage = self.applyStroke(to: ciImage, thickness: dynamicThickness, color: .white) else {
                     completion([ciImage])
                     return
                 }

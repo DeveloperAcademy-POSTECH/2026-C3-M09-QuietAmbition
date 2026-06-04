@@ -26,6 +26,7 @@ struct SegmentationTestView: View {
                 }
             }
         }
+        .background(Color(.black))
     }
 }
 
