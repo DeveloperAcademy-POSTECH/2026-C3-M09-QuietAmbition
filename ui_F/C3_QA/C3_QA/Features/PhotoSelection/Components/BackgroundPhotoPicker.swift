@@ -8,11 +8,32 @@
 import SwiftUI
 import PhotosUI
 
+// 사용자가 편집한 배경의 최종 상태를 담는 구조체
+struct BackgroundImageState {
+    var imageData: Data?       // 원본 이미지 데이터
+    var ratio: String          // 선택한 비율 (예: "9:16")
+    var scale: CGFloat         // 사용자가 확대한 배율
+    var offset: CGSize         // 사용자가 이동시킨 위치
+}
+
 struct BackgroundPhotoPicker: View {
-    @Binding var imageData: Data?
+    
+    // 상태 구조체를 바인딩으로 받습니다.
+    @Binding var backgroundState: BackgroundImageState
+    
     @Binding var newImage: PhotosPickerItem?
     @Binding var currentRatio: String
     @Binding var showBasicBackgroundModal: Bool
+    
+    // 탭했을 때 픽커를 띄우기 위한 상태 변수
+    @State private var isPickerPresented: Bool = false
+    
+    @State private var currentScale: CGFloat = 1.0
+    @State private var lastScale: CGFloat = 1.0
+    @State private var currentOffset: CGSize = .zero
+    @State private var lastOffset: CGSize = .zero
+    
+    let containerWidth: CGFloat = 326
     
     var backgroundImageHeight: CGFloat {
         if currentRatio == "3:4" { return 420 }
@@ -30,8 +51,9 @@ struct BackgroundPhotoPicker: View {
                         .padding(.horizontal, 20)
                         .padding(.top, 7)
                         .padding(.bottom, 50)
+                        .foregroundColor(Color.black)
                         .background(
-                            Color.white
+                            Color.white // 상단 텍스트 배경 (화면 구성에 맞게 유지)
                                 .clipShape(RoundedRectangle(cornerRadius: 15))
                         )
                     Spacer()
@@ -44,10 +66,10 @@ struct BackgroundPhotoPicker: View {
                         self.showBasicBackgroundModal = true
                     } label: {
                         Text("기본 배경")
-                            .font(Font.footnote)
+                            .font(.footnote)
                     }
                     .sheet(isPresented: self.$showBasicBackgroundModal) {
-                        BasicBackgroundModal(imageData: $imageData, showBasicBackgroundModal: $showBasicBackgroundModal)
+                        BasicBackgroundModal(imageData: $backgroundState.imageData, showBasicBackgroundModal: $showBasicBackgroundModal)
                             .presentationDetents([.fraction(0.28)])
                             .presentationBackground(Color.black.opacity(0.7))
                     }
@@ -59,39 +81,143 @@ struct BackgroundPhotoPicker: View {
             }
             
             RoundedRectangle(cornerRadius: 15)
-                .frame(width: .infinity, height: max(0, backgroundImageHeight + 8))
+                .frame(width: containerWidth + 8, height: backgroundImageHeight + 8)
                 .foregroundStyle(.white)
                 .padding(.top, 36)
             
-            photoPicker
+            imageContainer
                 .padding(.top, 36)
-            
         }
         .animation(.default, value: currentRatio)
-    }
-    
-    private var photoPicker: some View {
-        PhotosPicker(selection: $newImage) {
-            Group {
-                if let imageData, let uiImage = UIImage(data: imageData) {
-                    Image(uiImage: uiImage)
-                        .resizable()
-                } else {
-                    Image(systemName: "plus.circle.fill")
-                        .font(.largeTitle)
-                        .foregroundStyle(Color(hue: 0, saturation: 0, brightness: 0.88, opacity: 0.7))
-                        .frame(maxWidth: 326, maxHeight: backgroundImageHeight)
-                        .background(Color(hue: 0, saturation: 0, brightness: 0.08))
+        .onAppear {
+            // 화면 켤 때 기존 상태 복구
+            self.currentScale = backgroundState.scale
+            self.lastScale = backgroundState.scale
+            self.currentOffset = backgroundState.offset
+            self.lastOffset = backgroundState.offset
+        }
+        // 제스처가 일어날 때마다 상위 뷰의 데이터 모델에 실시간 저장
+        .onChange(of: currentScale) { _, newValue in backgroundState.scale = newValue }
+        .onChange(of: currentOffset) { _, newValue in backgroundState.offset = newValue }
+        .onChange(of: backgroundState.imageData) { _, _ in
+            // 사진 자체가 바뀌면 제스처 상태 리셋
+            resetGestureState()
+        }
+        // 비율이 바뀔 때 제스처 리셋 및 상태 업데이트
+        .onChange(of: currentRatio) { _, newValue in
+            backgroundState.ratio = newValue
+            resetGestureState()
+        }
+        // 누락되었던 로직 복구: 픽커에서 사진을 골랐을 때 Data로 변환해서 저장
+        .onChange(of: newImage) { _, newValue in
+            guard let newValue else { return }
+            Task {
+                if let data = try? await newValue.loadTransferable(type: Data.self) {
+                    await MainActor.run {
+                        resetGestureState()
+                        self.backgroundState.imageData = data
+                    }
                 }
             }
-            .frame(width: 326, height: backgroundImageHeight)
-            .clipShape(RoundedRectangle(cornerRadius: 15))
         }
-        .onChange(of: newImage) {
-            guard let newImage else { return }
-            Task {
-                imageData = try await newImage.loadTransferable(type: Data.self)
+    } // 누락되었던 body 닫는 중괄호 복구 완료!
+    
+    private func clampOffset(_ offset: CGSize, scale: CGFloat, image: UIImage) -> CGSize {
+        let containerSize = CGSize(width: containerWidth, height: backgroundImageHeight)
+        
+        let imageRatio = image.size.width / image.size.height
+        let containerRatio = containerSize.width / containerSize.height
+        
+        var baseImageSize = CGSize.zero
+        if imageRatio > containerRatio {
+            baseImageSize.height = containerSize.height
+            baseImageSize.width = containerSize.height * imageRatio
+        } else {
+            baseImageSize.width = containerSize.width
+            baseImageSize.height = containerSize.width / imageRatio
+        }
+        
+        let scaledImageWidth = baseImageSize.width * scale
+        let scaledImageHeight = baseImageSize.height * scale
+        
+        let maxHorizontalOffset = max((scaledImageWidth - containerSize.width) / 2, 0)
+        let maxVerticalOffset = max((scaledImageHeight - containerSize.height) / 2, 0)
+        
+        let clampedX = min(max(offset.width, -maxHorizontalOffset), maxHorizontalOffset)
+        let clampedY = min(max(offset.height, -maxVerticalOffset), maxVerticalOffset)
+        
+        return CGSize(width: clampedX, height: clampedY)
+    }
+    
+    private var imageContainer: some View {
+        Group {
+            if let imageData = backgroundState.imageData, let uiImage = UIImage(data: imageData) {
+                ZStack {
+                    Color.black
+                    
+                    Image(uiImage: uiImage)
+                        .resizable()
+                        .aspectRatio(contentMode: .fill)
+                        .frame(width: containerWidth, height: backgroundImageHeight)
+                        .scaleEffect(currentScale)
+                        .offset(currentOffset)
+                        .gesture(
+                            DragGesture(minimumDistance: 20)
+                                .onChanged { value in
+                                    let proposedOffset = CGSize(
+                                        width: lastOffset.width + value.translation.width,
+                                        height: lastOffset.height + value.translation.height
+                                    )
+                                    currentOffset = clampOffset(proposedOffset, scale: currentScale, image: uiImage)
+                                }
+                                .onEnded { _ in
+                                    lastOffset = currentOffset
+                                }
+                        )
+                        .gesture(
+                            MagnificationGesture()
+                                .onChanged { value in
+                                    currentScale = max(lastScale * value, 1.0)
+                                    currentOffset = clampOffset(currentOffset, scale: currentScale, image: uiImage)
+                                }
+                                .onEnded { _ in
+                                    lastScale = currentScale
+                                    lastOffset = currentOffset
+                                }
+                        )
+                }
+                .frame(width: containerWidth, height: backgroundImageHeight)
+                .clipShape(RoundedRectangle(cornerRadius: 15))
+                .onTapGesture {
+                    isPickerPresented = true
+                }
+                .photosPicker(isPresented: $isPickerPresented, selection: $newImage)
+                
+            } else {
+                // 이미지가 없을 때의 초기 픽커 버튼
+                photoPicker
             }
         }
+    }
+    
+    // 이미지가 없을 때 보이는 버튼용 픽커
+    private var photoPicker: some View {
+        PhotosPicker(selection: $newImage) {
+            Image(systemName: "plus.circle.fill")
+                .font(.largeTitle)
+                .foregroundStyle(Color(hue: 0, saturation: 0, brightness: 0.88, opacity: 0.7))
+                .frame(maxWidth: containerWidth, maxHeight: backgroundImageHeight)
+                .background(Color(hue: 0, saturation: 0, brightness: 0.08))
+                .clipShape(RoundedRectangle(cornerRadius: 15))
+        }
+    }
+    
+    private func resetGestureState() {
+        currentScale = 1.0
+        lastScale = 1.0
+        currentOffset = .zero
+        lastOffset = .zero
+        backgroundState.scale = 1.0
+        backgroundState.offset = .zero
     }
 }

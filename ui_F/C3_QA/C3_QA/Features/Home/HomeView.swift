@@ -4,10 +4,6 @@
 //
 //  Created by Sunghyun Kim on 5/31/26.
 //
-//
-//  피그마 " 분류4 "
-//  브랜치 테스트용 주석 🍌🦭🍎
-//
 
 
 import SwiftUI
