@@ -146,7 +146,7 @@ struct PickPhotosView: View {
             let outputStrokedUIImage = UIImage(cgImage: outputStrokedCGImage)
             
             DispatchQueue.main.async {
-                let newSticker = Sticker(imageWithStroke: outputStrokedUIImage, imageWithoutStroke: outputUIImage, isStroke: false, labels: [], category: .decoration)
+                let newSticker = Sticker(imageWithStroke: outputStrokedUIImage, imageWithoutStroke: outputUIImage, isStroke: false, score: 0.0, labels: [], category: .decoration)
                 self.stickers.append(newSticker)
             }
         }
