@@ -14,6 +14,16 @@ struct BackgroundPhotoPicker: View {
     @Binding var currentRatio: String
     @Binding var showBasicBackgroundModal: Bool
     
+    // 탭했을 때 픽커를 띄우기 위한 상태 변수
+    @State private var isPickerPresented: Bool = false
+    
+    @State private var currentScale: CGFloat = 1.0
+    @State private var lastScale: CGFloat = 1.0
+    @State private var currentOffset: CGSize = .zero
+    @State private var lastOffset: CGSize = .zero
+    
+    let containerWidth: CGFloat = 326
+    
     var backgroundImageHeight: CGFloat {
         if currentRatio == "3:4" { return 420 }
         else if currentRatio == "4:3" { return 244 }
@@ -30,8 +40,9 @@ struct BackgroundPhotoPicker: View {
                         .padding(.horizontal, 20)
                         .padding(.top, 7)
                         .padding(.bottom, 50)
+                        .foregroundColor(Color.black)
                         .background(
-                            Color.white
+                            Color.white // 상단 텍스트 배경 (화면 구성에 맞게 유지)
                                 .clipShape(RoundedRectangle(cornerRadius: 15))
                         )
                     Spacer()
@@ -44,7 +55,7 @@ struct BackgroundPhotoPicker: View {
                         self.showBasicBackgroundModal = true
                     } label: {
                         Text("기본 배경")
-                            .font(Font.footnote)
+                            .font(.footnote)
                     }
                     .sheet(isPresented: self.$showBasicBackgroundModal) {
                         BasicBackgroundModal(imageData: $imageData, showBasicBackgroundModal: $showBasicBackgroundModal)
@@ -59,39 +70,125 @@ struct BackgroundPhotoPicker: View {
             }
             
             RoundedRectangle(cornerRadius: 15)
-                .frame(width: 334, height: backgroundImageHeight + 8)
+                .frame(width: containerWidth + 8, height: backgroundImageHeight + 8)
                 .foregroundStyle(.white)
                 .padding(.top, 36)
             
-            photoPicker
+            imageContainer
                 .padding(.top, 36)
-            
         }
         .animation(.default, value: currentRatio)
-    }
-    
-    private var photoPicker: some View {
-        PhotosPicker(selection: $newImage) {
-            Group {
-                if let imageData, let uiImage = UIImage(data: imageData) {
-                    Image(uiImage: uiImage)
-                        .resizable()
-                } else {
-                    Image(systemName: "plus.circle.fill")
-                        .font(.largeTitle)
-                        .foregroundStyle(Color(hue: 0, saturation: 0, brightness: 0.88, opacity: 0.7))
-                        .frame(maxWidth: 326, maxHeight: backgroundImageHeight)
-                        .background(Color(hue: 0, saturation: 0, brightness: 0.08))
+        .onChange(of: currentRatio) { _, _ in
+            resetGestureState()
+        }
+        // 새 이미지를 불러올 때 처리 (픽커를 통해 변경되었을 때)
+        .onChange(of: newImage) { _, newValue in
+            guard let newValue else { return }
+            Task {
+                if let data = try? await newValue.loadTransferable(type: Data.self) {
+                    await MainActor.run {
+                        resetGestureState()
+                        self.imageData = data
+                    }
                 }
             }
-            .frame(width: 326, height: backgroundImageHeight)
-            .clipShape(RoundedRectangle(cornerRadius: 15))
         }
-        .onChange(of: newImage) {
-            guard let newImage else { return }
-            Task {
-                imageData = try await newImage.loadTransferable(type: Data.self)
+    }
+    
+    private func clampOffset(_ offset: CGSize, scale: CGFloat, image: UIImage) -> CGSize {
+        let containerSize = CGSize(width: containerWidth, height: backgroundImageHeight)
+        
+        let imageRatio = image.size.width / image.size.height
+        let containerRatio = containerSize.width / containerSize.height
+        
+        var baseImageSize = CGSize.zero
+        if imageRatio > containerRatio {
+            baseImageSize.height = containerSize.height
+            baseImageSize.width = containerSize.height * imageRatio
+        } else {
+            baseImageSize.width = containerSize.width
+            baseImageSize.height = containerSize.width / imageRatio
+        }
+        
+        let scaledImageWidth = baseImageSize.width * scale
+        let scaledImageHeight = baseImageSize.height * scale
+        
+        let maxHorizontalOffset = max((scaledImageWidth - containerSize.width) / 2, 0)
+        let maxVerticalOffset = max((scaledImageHeight - containerSize.height) / 2, 0)
+        
+        let clampedX = min(max(offset.width, -maxHorizontalOffset), maxHorizontalOffset)
+        let clampedY = min(max(offset.height, -maxVerticalOffset), maxVerticalOffset)
+        
+        return CGSize(width: clampedX, height: clampedY)
+    }
+    
+    private var imageContainer: some View {
+        Group {
+            if let imageData, let uiImage = UIImage(data: imageData) {
+                ZStack {
+                    Color.black
+                    
+                    Image(uiImage: uiImage)
+                        .resizable()
+                        .aspectRatio(contentMode: .fill)
+                        .frame(width: containerWidth, height: backgroundImageHeight)
+                        .scaleEffect(currentScale)
+                        .offset(currentOffset)
+                        .gesture(
+                            DragGesture(minimumDistance: 25)
+                                .onChanged { value in
+                                    let proposedOffset = CGSize(
+                                        width: lastOffset.width + value.translation.width,
+                                        height: lastOffset.height + value.translation.height
+                                    )
+                                    currentOffset = clampOffset(proposedOffset, scale: currentScale, image: uiImage)
+                                }
+                                .onEnded { _ in
+                                    lastOffset = currentOffset
+                                }
+                        )
+                        .gesture(
+                            MagnificationGesture()
+                                .onChanged { value in
+                                    currentScale = max(lastScale * value, 1.0)
+                                    currentOffset = clampOffset(currentOffset, scale: currentScale, image: uiImage)
+                                }
+                                .onEnded { _ in
+                                    lastScale = currentScale
+                                    lastOffset = currentOffset
+                                }
+                        )
+                }
+                .frame(width: containerWidth, height: backgroundImageHeight)
+                .clipShape(RoundedRectangle(cornerRadius: 15))
+                .onTapGesture {
+                    isPickerPresented = true
+                }
+                .photosPicker(isPresented: $isPickerPresented, selection: $newImage)
+                
+            } else {
+                // 이미지가 없을 때의 초기 픽커 버튼
+                photoPicker
             }
         }
+    }
+    
+    // 이미지가 없을 때 보이는 버튼용 픽커
+    private var photoPicker: some View {
+        PhotosPicker(selection: $newImage) {
+            Image(systemName: "plus.circle.fill")
+                .font(.largeTitle)
+                .foregroundStyle(Color(hue: 0, saturation: 0, brightness: 0.88, opacity: 0.7))
+                .frame(maxWidth: containerWidth, maxHeight: backgroundImageHeight)
+                .background(Color(hue: 0, saturation: 0, brightness: 0.08))
+                .clipShape(RoundedRectangle(cornerRadius: 15))
+        }
+    }
+    
+    private func resetGestureState() {
+        currentScale = 1.0
+        lastScale = 1.0
+        currentOffset = .zero
+        lastOffset = .zero
     }
 }
