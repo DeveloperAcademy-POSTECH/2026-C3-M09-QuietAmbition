@@ -14,8 +14,8 @@ struct Sticker {
         case sub
         case decoration
     }
-    var imageWithStroke: Image
-    var imageWithoutStroke: Image
+    var imageWithStroke: UIImage
+    var imageWithoutStroke: UIImage
     var isStroke: Bool
     var labels: [String]
     var category: StickerCategory

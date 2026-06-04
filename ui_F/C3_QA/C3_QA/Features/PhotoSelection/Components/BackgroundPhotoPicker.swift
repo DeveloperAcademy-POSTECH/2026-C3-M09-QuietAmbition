@@ -59,7 +59,7 @@ struct BackgroundPhotoPicker: View {
             }
             
             RoundedRectangle(cornerRadius: 15)
-                .frame(width: 334, height: backgroundImageHeight + 8)
+                .frame(width: .infinity, height: max(0, backgroundImageHeight + 8))
                 .foregroundStyle(.white)
                 .padding(.top, 36)
             
