@@ -59,173 +59,171 @@ struct EditView: View {
     @State var showTip: Bool = false
     
     var body: some View {
-        NavigationStack {
-            ZStack {
-                Color.black
-                    .ignoresSafeArea()
+        ZStack {
+            Color.black
+                .ignoresSafeArea()
+            
+            VStack(spacing: 16) {
+                // 취소 / 완료
+                HStack {
+                    NavigationLink {
+                        LayoutText(selectedImageName: "photo 1")
+                    } label: {
+                        Text("취소")
+                    }
+                    .padding(.horizontal, 15)
+                    .padding(.vertical, 3)
+                    .background(Color.gray.opacity(0.4))
+                    .cornerRadius(20)
+                    .foregroundColor(.white)
+                    
+                    Spacer()
+                    NavigationLink(destination: LayoutText(selectedImageName: "photo 1")) {
+                        Text("완료")
+                            .padding(.horizontal, 15)
+                            .padding(.vertical, 3)
+                            .background(Color.white)
+                            .cornerRadius(20)
+                            .foregroundColor(.black)
+                    }
+                }
+                .padding(.top, 30)
                 
-                VStack(spacing: 16) {
-                    // 취소 / 완료
+                // 되돌리기 / 편집 / 물음표
+                ZStack {
+                    Text("편집")
+                        .fontWeight(.semibold)
+                        .frame(maxWidth: .infinity, alignment: .center)
+                    
                     HStack {
-                        NavigationLink {
-                            LayoutText(selectedImageName: "photo 1")
-                        } label: {
-                            Text("취소")
+                        HStack(spacing: 16) {
+                            Button(action: {}) {
+                                Image(systemName: "arrow.uturn.backward")
+                            }
+                            Button(action: {}) {
+                                Image(systemName: "arrow.uturn.forward")
+                            }
                         }
                         .padding(.horizontal, 15)
-                        .padding(.vertical, 3)
+                        .padding(.vertical, 8)
                         .background(Color.gray.opacity(0.4))
                         .cornerRadius(20)
-                        .foregroundColor(.white)
                         
                         Spacer()
-                        NavigationLink(destination: LayoutText(selectedImageName: "photo 1")) {
-                            Text("완료")
-                                .padding(.horizontal, 15)
-                                .padding(.vertical, 3)
-                                .background(Color.white)
-                                .cornerRadius(20)
-                                .foregroundColor(.black)
+                        Button(action: { showTip = true }) {
+                            Image(systemName: "questionmark")
+                                .foregroundColor(.white)
+                                .font(.system(size: 16))
+                                .frame(width: 36, height: 36)
+                                .background(Color.gray.opacity(0.4))
+                                .clipShape(Circle())
                         }
                     }
-                    .padding(.top, 30)
-                    
-                    // 되돌리기 / 편집 / 물음표
-                    ZStack {
-                        Text("편집")
-                            .fontWeight(.semibold)
-                            .frame(maxWidth: .infinity, alignment: .center)
-                        
-                        HStack {
-                            HStack(spacing: 16) {
-                                Button(action: {}) {
-                                    Image(systemName: "arrow.uturn.backward")
-                                }
-                                Button(action: {}) {
-                                    Image(systemName: "arrow.uturn.forward")
-                                }
-                            }
-                            .padding(.horizontal, 15)
-                            .padding(.vertical, 8)
-                            .background(Color.gray.opacity(0.4))
-                            .cornerRadius(20)
-                            
-                            Spacer()
-                            Button(action: { showTip = true }) {
-                                Image(systemName: "questionmark")
-                                    .foregroundColor(.white)
-                                    .font(.system(size: 16))
-                                    .frame(width: 36, height: 36)
-                                    .background(Color.gray.opacity(0.4))
-                                    .clipShape(Circle())
-                            }
-                        }
-                    }
-                    
-                    // 중앙 이미지
-                    Spacer()
-                    RoundedRectangle(cornerRadius: 15)
-                        .fill(Color.gray.opacity(1))
-                        .aspectRatio(3/4, contentMode: .fit)
-                        .overlay(
-                            RoundedRectangle(cornerRadius: 15)
-                                .stroke(Color.white, lineWidth: 5)
-                        )
-                        .overlay(
-                            GeometryReader { geo in
-                                ZStack {
-                                    ForEach(placedStickers) { sticker in
-                                        PlacedStickerView(
-                                            sticker: sticker,
-                                            geoSize: geo.size,
-                                            placedStickers: $placedStickers
-                                        )
-                                    }
-                                }
-                                .frame(maxWidth: .infinity, maxHeight: .infinity)
-                            }
-                        )
-                    
-                    // 하단 텍스트
-                    Spacer()
-                    Text("스티커를 눌러서 레이아웃을 변경해보세요.")
-                        .font(.subheadline)
-                        .foregroundColor(.gray)
-                    
-                    // 하단 스티커 목록
-                    ScrollView(.horizontal, showsIndicators: false) {
-                        HStack(spacing: 12) {
-                            ForEach(stickers, id: \.self) { index in
-                                ZStack(alignment: .top) {
-                                    RoundedRectangle(cornerRadius: 15)
-                                        .fill(Color.gray.opacity(1))
-                                        .frame(width: 90, height: 90)
-                                        .overlay(
-                                            RoundedRectangle(cornerRadius: 15)
-                                                .stroke(
-                                                    selectedIndex == index ? Color.blue : Color.clear,
-                                                    lineWidth: 3
-                                                )
-                                        )
-                                        .onDrag {
-                                            draggingItem = index
-                                            return NSItemProvider(object: "\(index)" as NSString)
-                                        }
-                                        .onDrop(of: [.text], delegate: StickerDropDelegate(item: index, stickers: $stickers, draggingItem: $draggingItem))
-                                }
-                                .contextMenu {
-                                    Button(role: .destructive) {
-                                        stickers.removeAll { $0 == index }
-                                    } label: {
-                                        Label("삭제", systemImage: "trash")
-                                    }
-                                }
-                                .onTapGesture {
-                                    selectedIndex = index
-                                    placedStickers.append(StickerItem(id: index))
-                                }
-                            }
-                        }
-                        .padding(.horizontal)
-                        .overlay(GeometryReader { geo in
-                            Color.clear
-                                .preference(key: ScrollOffsetKey.self, value: geo.frame(in: .named("scroll")).minX)
-                        })
-                    }
-                    .coordinateSpace(name: "scroll")
-                    .onPreferenceChange(ScrollOffsetKey.self) { value in
-                        scrollOffset = -value
-                    }
-                    
-                    // 스크롤바
-                    ZStack(alignment: .leading) {
-                        RoundedRectangle(cornerRadius: 100)
-                            .fill(Color.gray.opacity(0.6))
-                            .frame(height: 4)
-                        
+                }
+                
+                // 중앙 이미지
+                Spacer()
+                RoundedRectangle(cornerRadius: 15)
+                    .fill(Color.gray.opacity(1))
+                    .aspectRatio(3/4, contentMode: .fit)
+                    .overlay(
+                        RoundedRectangle(cornerRadius: 15)
+                            .stroke(Color.white, lineWidth: 5)
+                    )
+                    .overlay(
                         GeometryReader { geo in
-                            RoundedRectangle(cornerRadius: 100)
-                                .fill(Color.white)
-                                .frame(width: 120, height: 4)
-                                .offset(x: min(max(scrollOffset / CGFloat(stickers.count * 102 - Int(geo.size.width)) * (geo.size.width - 120), 0), geo.size.width - 120))
+                            ZStack {
+                                ForEach(placedStickers) { sticker in
+                                    PlacedStickerView(
+                                        sticker: sticker,
+                                        geoSize: geo.size,
+                                        placedStickers: $placedStickers
+                                    )
+                                }
+                            }
+                            .frame(maxWidth: .infinity, maxHeight: .infinity)
                         }
-                        .frame(height: 4)
+                    )
+                
+                // 하단 텍스트
+                Spacer()
+                Text("스티커를 눌러서 레이아웃을 변경해보세요.")
+                    .font(.subheadline)
+                    .foregroundColor(.gray)
+                
+                // 하단 스티커 목록
+                ScrollView(.horizontal, showsIndicators: false) {
+                    HStack(spacing: 12) {
+                        ForEach(stickers, id: \.self) { index in
+                            ZStack(alignment: .top) {
+                                RoundedRectangle(cornerRadius: 15)
+                                    .fill(Color.gray.opacity(1))
+                                    .frame(width: 90, height: 90)
+                                    .overlay(
+                                        RoundedRectangle(cornerRadius: 15)
+                                            .stroke(
+                                                selectedIndex == index ? Color.blue : Color.clear,
+                                                lineWidth: 3
+                                            )
+                                    )
+                                    .onDrag {
+                                        draggingItem = index
+                                        return NSItemProvider(object: "\(index)" as NSString)
+                                    }
+                                    .onDrop(of: [.text], delegate: StickerDropDelegate(item: index, stickers: $stickers, draggingItem: $draggingItem))
+                            }
+                            .contextMenu {
+                                Button(role: .destructive) {
+                                    stickers.removeAll { $0 == index }
+                                } label: {
+                                    Label("삭제", systemImage: "trash")
+                                }
+                            }
+                            .onTapGesture {
+                                selectedIndex = index
+                                placedStickers.append(StickerItem(id: index))
+                            }
+                        }
                     }
                     .padding(.horizontal)
+                    .overlay(GeometryReader { geo in
+                        Color.clear
+                            .preference(key: ScrollOffsetKey.self, value: geo.frame(in: .named("scroll")).minX)
+                    })
+                }
+                .coordinateSpace(name: "scroll")
+                .onPreferenceChange(ScrollOffsetKey.self) { value in
+                    scrollOffset = -value
+                }
+                
+                // 스크롤바
+                ZStack(alignment: .leading) {
+                    RoundedRectangle(cornerRadius: 100)
+                        .fill(Color.gray.opacity(0.6))
+                        .frame(height: 4)
                     
-                    Spacer()
+                    GeometryReader { geo in
+                        RoundedRectangle(cornerRadius: 100)
+                            .fill(Color.white)
+                            .frame(width: 120, height: 4)
+                            .offset(x: min(max(scrollOffset / CGFloat(stickers.count * 102 - Int(geo.size.width)) * (geo.size.width - 120), 0), geo.size.width - 120))
+                    }
+                    .frame(height: 4)
                 }
                 .padding(.horizontal)
-                .foregroundColor(.white)
-                .ignoresSafeArea(edges: .top)
+                
+                Spacer()
             }
-            .sheet(isPresented: $showTip) {
-                TipView()
-                    .presentationDetents([.medium])
-            }
-            .navigationBarBackButtonHidden(true)
-            .statusBarHidden(true)
+            .padding(.horizontal)
+            .foregroundColor(.white)
+            .ignoresSafeArea(edges: .top)
         }
+        .sheet(isPresented: $showTip) {
+            TipView()
+                .presentationDetents([.medium])
+        }
+        .navigationBarBackButtonHidden(true)
+        .statusBarHidden(true)
     }
 }
 
