@@ -159,46 +159,42 @@ struct PickPhotosView: View {
             image = image.oriented(forExifOrientation: orientation)
         }
 
-// <<<<<<< feature/ui-layout-iri
-// #Preview {
-//     NavigationStack {
-//         PickPhotosView()
-// =======
-//         let helper = SegmentationHelper()
-//         let outputCIImages: [CIImage] = await withCheckedContinuation { cont in
-//             helper.removeBackGround(from: image) { images in
-//                 cont.resume(returning: images)
-//             }
-//         }
+        let helper = SegmentationHelper()
+        let outputCIImages: [CIImage] = await withCheckedContinuation { cont in
+            helper.removeBackGround(from: image) { images in
+                cont.resume(returning: images)
+            }
+        }
 
-//         guard outputCIImages.count >= 2 else {
-//             print("Invalid segmentation result")
-//             return nil
-//         }
+        guard outputCIImages.count >= 2 else {
+            print("Invalid segmentation result")
+            return nil
+        }
 
-//         let outputCIImage = outputCIImages[0]
-//         let outputStrokedCIImage = outputCIImages[1]
+        let outputCIImage = outputCIImages[0]
+        let outputStrokedCIImage = outputCIImages[1]
 
-//         guard let outputCGImage = context.createCGImage(outputCIImage, from: outputCIImage.extent),
-//               let outputStrokedCGImage = context.createCGImage(outputStrokedCIImage, from: outputStrokedCIImage.extent) else {
-//             return nil
-//         }
+        guard let outputCGImage = context.createCGImage(outputCIImage, from: outputCIImage.extent),
+              let outputStrokedCGImage = context.createCGImage(outputStrokedCIImage, from: outputStrokedCIImage.extent) else {
+            return nil
+        }
 
-//         let outputUIImage = UIImage(cgImage: outputCGImage)
-//         let outputStrokedUIImage = UIImage(cgImage: outputStrokedCGImage)
+        let outputUIImage = UIImage(cgImage: outputCGImage)
+        let outputStrokedUIImage = UIImage(cgImage: outputStrokedCGImage)
 
-//         return Sticker(
-//             imageWithStroke: outputStrokedUIImage,
-//             imageWithoutStroke: outputUIImage,
-//             isStroke: false,
-//             score: 0.0,
-//             labels: [],
-//             category: .decoration
-//         )
-// >>>>>>> UI
+        return Sticker(
+            imageWithStroke: outputStrokedUIImage,
+            imageWithoutStroke: outputUIImage,
+            isStroke: false,
+            score: 0.0,
+            labels: [],
+            category: .decoration
+        )
     }
 }
 
-//#Preview {
-//    PickPhotosView()
-//}
+#Preview {
+    NavigationStack {
+        PickPhotosView()
+    }
+}
