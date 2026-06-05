@@ -141,9 +141,9 @@ struct PickPhotosView: View {
                         .foregroundStyle(isStickerPhotoPicked ? Color(hue: 0, saturation: 0, brightness: 0.15) : Color(hue: 2.4, saturation: 0.03, brightness: 0.58))
                         .disabled(newStickerImages.count != stickerImageDatas.count || !isStickerPhotoPicked)
                         .navigationDestination(isPresented: $showLoadingView) {
-//                            LoadingView()
+                            LoadingView()
 //                            SegmentationTestView(stickers: $stickers)
-                            ClassificationTestView(stickers: $stickers)
+//                            ClassificationTestView(stickers: $stickers)
                         }
                     }
                 }
