@@ -12,7 +12,9 @@ import SwiftData
 struct C3_QAApp: App {
     var body: some Scene {
         WindowGroup {
-            OnboardingView()
+            NavigationStack{
+                OnboardingView()
+            }
         }
         .modelContainer(for: DailyCollection.self)
     }

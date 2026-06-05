@@ -4,13 +4,28 @@
 //
 //  Created by unsistty on 5/30/26.
 //
-//
-//  
-//
-//
-
 
 import SwiftUI
+
+struct LayoutThumbnailButton: View {
+    let imageName: String
+    let isSelected: Bool
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            Image(imageName)
+                .resizable()
+                .aspectRatio(3/4, contentMode: .fit)
+                .frame(width: 90, height: 120)
+                .clipShape(RoundedRectangle(cornerRadius: 13))
+                .overlay {
+                    RoundedRectangle(cornerRadius: 13)
+                        .stroke(isSelected ? Color.white : Color.clear, lineWidth: 2)
+                }
+        }
+    }
+}
 
 struct LayoutSelect: View {
     @State private var selectedLayoutIndex = 0
@@ -52,33 +67,8 @@ struct LayoutSelect: View {
             .padding(.horizontal)
             .padding(.top, 8)
             ZStack {
-                if (selectedLayoutIndex == 0) {
-                    Image("photo1")
-                        .resizable()
-                        .scaledToFit()
-                        .frame(width: 360, height: 480)
-                        .clipShape(RoundedRectangle(cornerRadius: 20))
-                }
-                
-                else if (selectedLayoutIndex == 1) {
-                    Image("photo2")
-                        .resizable()
-                        .scaledToFit()
-                        .frame(width: 360, height: 480)
-                        .clipShape(RoundedRectangle(cornerRadius: 20))
-                }
-                
-                else if (selectedLayoutIndex == 2) {
-                    Image("photo3")
-                        .resizable()
-                        .scaledToFit()
-                        .frame(width: 360, height: 480)
-                        .clipShape(RoundedRectangle(cornerRadius: 20))
-                }
-                
-                RoundedRectangle(cornerRadius: 20)
-                    .stroke(Color.white, lineWidth: 5)
-                    .frame(width: 360, height: 480)
+                LayoutPreviewImage(imageName: selectedImageName)
+                LayoutPreviewBorder()
             }
             .padding(20)
             
@@ -92,66 +82,35 @@ struct LayoutSelect: View {
             Spacer()
             
             HStack(spacing: 30) {
-                Button {
+                LayoutThumbnailButton(
+                    imageName: "photo1",
+                    isSelected: selectedLayoutIndex == 0
+                ) {
                     selectedLayoutIndex = 0
-                } label: {
-                    Image("photo1")
-                        .resizable()
-                        .scaledToFit()
-                        .frame(width: 90, height: 120)
-                        .clipShape(RoundedRectangle(cornerRadius: 13))
-                        .overlay {
-                            RoundedRectangle(cornerRadius: 13)
-                                .stroke(selectedLayoutIndex == 0 ? Color.white : Color.clear, lineWidth: 2)
-                        }
                 }
-                
-                Button {
+
+                LayoutThumbnailButton(
+                    imageName: "photo2",
+                    isSelected: selectedLayoutIndex == 1
+                ) {
                     selectedLayoutIndex = 1
-                } label: {
-                    Image("photo2")
-                        .resizable()
-                        .scaledToFit()
-                        .frame(width: 90, height: 120)
-                        .clipShape(RoundedRectangle(cornerRadius: 13))
-                        .overlay {
-                            RoundedRectangle(cornerRadius: 13)
-                                .stroke(selectedLayoutIndex == 1 ? Color.white : Color.clear, lineWidth: 2)
-                        }
                 }
-                
-                Button {
+
+                LayoutThumbnailButton(
+                    imageName: "photo3",
+                    isSelected: selectedLayoutIndex == 2
+                ) {
                     selectedLayoutIndex = 2
-                } label: {
-                    Image("photo3")
-                        .resizable()
-                        .scaledToFit()
-                        .frame(width: 90, height: 120)
-                        .clipShape(RoundedRectangle(cornerRadius: 13))
-                        .overlay {
-                            RoundedRectangle(cornerRadius: 13)
-                                .stroke(selectedLayoutIndex == 2 ? Color.white : Color.clear, lineWidth: 2)
-                        }
                 }
-                
             }
             .padding(.horizontal)
             
             Spacer()
             
-            NavigationLink {
-                LayoutText(selectedImageName: selectedImageName)
-            } label: {
-                Text("선택하기")
-                    .font(.title3)
-                    .fontWeight(.bold)
-                    .foregroundStyle(.black)
-                    .frame(maxWidth: 346)
-                    .frame(height: 53)
-                    .background(Color.white)
-                    .clipShape(Capsule())
+            PrimaryNavigationButton(title: "선택하기") {
+                LayoutText(selectedImageName: "photo1")
             }
-            .padding(.horizontal, 24)
+            .padding(.top, 8)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(Color.black)
