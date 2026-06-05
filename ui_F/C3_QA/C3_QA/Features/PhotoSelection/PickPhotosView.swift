@@ -57,7 +57,7 @@ struct PickPhotosView: View {
     
     let context = CIContext()
     
-    @State private var showLoadingView: Bool = false
+    @State private var showLayoutTest: Bool = false
     
     var body: some View {
         ZStack {
@@ -118,13 +118,13 @@ struct PickPhotosView: View {
                                     let classified = try await stickerClassifier.classify(collected)
                                     await MainActor.run {
                                         stickers = classified
-                                        showLoadingView = true
+                                        showLayoutTest = true
                                     }
                                 } catch {
                                     print("Failed to classify stickers: \(error)")
                                     await MainActor.run {
                                         stickers = collected
-                                        showLoadingView = true
+                                        showLayoutTest = true
                                     }
                                 }
                             }
@@ -139,10 +139,8 @@ struct PickPhotosView: View {
                         .tint(.white)
                         .foregroundStyle(isStickerPhotoPicked ? Color(hue: 0, saturation: 0, brightness: 0.15) : Color(hue: 2.4, saturation: 0.03, brightness: 0.58))
                         .disabled(newStickerImages.count != stickerImageDatas.count || !isStickerPhotoPicked)
-                        .navigationDestination(isPresented: $showLoadingView) {
-                            LoadingView()
-//                            SegmentationTestView(stickers: $stickers, backgroundState: $backgroundState)
-//                            ClassificationTestView(stickers: $stickers)
+                        .navigationDestination(isPresented: $showLayoutTest) {
+                            LayoutTest(backgroundState: $backgroundState, stickers: $stickers)
                         }
                     }
                 }
