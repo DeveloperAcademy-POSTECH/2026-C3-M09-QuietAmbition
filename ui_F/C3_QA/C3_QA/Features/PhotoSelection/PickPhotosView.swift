@@ -7,6 +7,8 @@
 
 import SwiftUI
 import PhotosUI
+import CoreML
+import Vision
 
 struct PickPhotosView: View {
     init() {
@@ -41,6 +43,17 @@ struct PickPhotosView: View {
     }
     
     @State private var stickers: [Sticker] = []
+    
+    @State private var stickerClassifier: StickerClassifier = {
+        do {
+            let mlModel = try DrinkClassifier(configuration: MLModelConfiguration()).model
+            let vnModel = try VNCoreMLModel(for: mlModel)
+            return StickerClassifier(model: vnModel)
+        } catch {
+            print("Failed to load DrinkClassifier: \(error)")
+            return StickerClassifier(model: nil)
+        }
+    }()
     
     let context = CIContext()
     
@@ -86,13 +99,37 @@ struct PickPhotosView: View {
                         
                         Button {
                             stickers = []
-                            
-                            for stickerImageData in stickerImageDatas {
-                                loadImage(imageData: stickerImageData)
+
+                            Task {
+                                var collected: [Sticker] = []
+                                await withTaskGroup(of: Sticker?.self) { group in
+                                    for imageData in stickerImageDatas {
+                                        group.addTask {
+                                            await makeSticker(from: imageData)
+                                        }
+                                    }
+                                    for await result in group {
+                                        if let sticker = result {
+                                            collected.append(sticker)
+                                        }
+                                    }
+                                }
+
+                                do {
+                                    let classified = try await stickerClassifier.classify(collected)
+                                    await MainActor.run {
+                                        stickers = classified
+                                        showLoadingView = true
+                                    }
+                                } catch {
+                                    print("Failed to classify stickers: \(error)")
+                                    await MainActor.run {
+                                        stickers = collected
+                                        showLoadingView = true
+                                    }
+                                }
                             }
-                            
-                            showLoadingView = true
-                            
+
                         } label: {
                             Text("하루 한 장 생성 시작하기")
                                 .font(.title3.bold())
@@ -104,8 +141,9 @@ struct PickPhotosView: View {
                         .foregroundStyle(isStickerPhotoPicked ? Color(hue: 0, saturation: 0, brightness: 0.15) : Color(hue: 2.4, saturation: 0.03, brightness: 0.58))
                         .disabled(newStickerImages.count != stickerImageDatas.count || !isStickerPhotoPicked)
                         .navigationDestination(isPresented: $showLoadingView) {
-                            LoadingView()
+//                            LoadingView()
 //                            SegmentationTestView(stickers: $stickers)
+                            ClassificationTestView(stickers: $stickers)
                         }
                     }
                 }
@@ -113,43 +151,47 @@ struct PickPhotosView: View {
         }
     }
     
-    private func loadImage(imageData: Data) {
+    private func makeSticker(from imageData: Data) async -> Sticker? {
         guard var image = CIImage(data: imageData) else {
             print("Fail to create image from selected photo")
-            return
+            return nil
         }
-        
+
         if let orientation = image.properties["Orientation"] as? Int32, orientation != 1 {
             image = image.oriented(forExifOrientation: orientation)
         }
-        
-        removeBackGround(of: image)
-    }
-    
-    private func removeBackGround(of image: CIImage) {
+
         let helper = SegmentationHelper()
-        
-        helper.removeBackGround(from: image) { outputCIImages in
-            
-            guard outputCIImages.count >= 2 else {
-                print("Invalid segmentation result")
-                return
-            }
-            
-            let outputCIImage = outputCIImages[0]
-            let outputStrokedCIImage = outputCIImages[1]
-            
-            guard let outputCGImage = context.createCGImage(outputCIImage, from: outputCIImage.extent) else { return }
-            guard let outputStrokedCGImage = context.createCGImage(outputStrokedCIImage, from: outputStrokedCIImage.extent) else { return }
-            
-            let outputUIImage = UIImage(cgImage: outputCGImage)
-            let outputStrokedUIImage = UIImage(cgImage: outputStrokedCGImage)
-            
-            DispatchQueue.main.async {
-                let newSticker = Sticker(imageWithStroke: outputStrokedUIImage, imageWithoutStroke: outputUIImage, isStroke: false, score: 0.0, labels: [], category: .decoration)
-                self.stickers.append(newSticker)
+        let outputCIImages: [CIImage] = await withCheckedContinuation { cont in
+            helper.removeBackGround(from: image) { images in
+                cont.resume(returning: images)
             }
         }
+
+        guard outputCIImages.count >= 2 else {
+            print("Invalid segmentation result")
+            return nil
+        }
+
+        let outputCIImage = outputCIImages[0]
+        let outputStrokedCIImage = outputCIImages[1]
+
+        guard let outputCGImage = context.createCGImage(outputCIImage, from: outputCIImage.extent),
+              let outputStrokedCGImage = context.createCGImage(outputStrokedCIImage, from: outputStrokedCIImage.extent) else {
+            return nil
+        }
+
+        let outputUIImage = UIImage(cgImage: outputCGImage)
+        let outputStrokedUIImage = UIImage(cgImage: outputStrokedCGImage)
+
+        return Sticker(
+            imageWithStroke: outputStrokedUIImage,
+            imageWithoutStroke: outputUIImage,
+            isStroke: false,
+            score: 0.0,
+            labels: [],
+            category: .decoration
+        )
     }
 }
 
