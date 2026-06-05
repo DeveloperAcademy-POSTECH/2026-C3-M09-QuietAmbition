@@ -19,7 +19,7 @@ struct StickerPhotosPicker: View {
     ]
     
     var body: some View {
-        LazyVGrid(columns: columns) {
+        LazyVGrid(columns: columns, spacing: 8) {
             if newImages.count < 9 {
                 PhotosPicker(selection: $newImages, maxSelectionCount: 9, matching: .images) {
                     Image(systemName: "plus.circle.fill")
