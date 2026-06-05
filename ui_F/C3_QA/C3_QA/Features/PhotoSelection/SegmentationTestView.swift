@@ -26,9 +26,9 @@ struct SegmentationTestView: View {
             VStack {
                 ForEach(stickers.indices, id: \.self) { index in
                     Image(uiImage: stickers[index].imageWithStroke)
-                        .resizable()
-                        .scaledToFit()
-                        .frame(height: 300)
+//                        .resizable()
+//                        .scaledToFit()
+//                        .frame(height: 300)
                     Image(uiImage: stickers[index].imageWithoutStroke)
                         .resizable()
                         .scaledToFit()
