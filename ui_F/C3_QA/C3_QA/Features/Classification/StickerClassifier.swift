@@ -94,13 +94,50 @@ final class StickerClassifier {
                 "mollusk", "shellfish"
             ],
             minor: [
-                "cat", "dog", "fox", "horse", "eagle", "rabbit", "deer",
-                "bear", "lion", "tiger", "wolf", "elephant", "giraffe",
-                "zebra", "monkey", "panda", "kangaroo", "koala", "sheep",
-                "cow", "pig", "goat", "chicken", "duck", "owl", "parrot",
-                "penguin", "shark", "whale", "dolphin", "octopus", "crab",
-                "lobster", "snake", "lizard", "frog", "turtle", "spider",
-                "butterfly", "bee"
+                "adult_cat", "cat", "kitten", "lion", "tiger", "leopard", "cheetah",
+                "cougar", "lynx", "bobcat",
+                
+                "dog", "pomeranian", "corgi", "chihuahua", "collie",
+                "australian_shepherd", "basenji", "basset", "beagle",
+                "bernese_mountain", "bichon", "bulldog", "dachshund", "dalmatian",
+                "doberman", "german_shepherd", "greyhound", "hound", "husky",
+                "irish_wolfhound", "jack_russell_terrier", "malamute", "malinois",
+                "mastiff", "newfoundland", "pitbull", "poodle", "pug", "retriever",
+                "ridgeback", "rottweiler", "saint_bernard", "schnauzer", "setter",
+                "sheepdog", "spaniel", "terrier", "vizsla", "weimaraner",
+                
+                "fox", "coyote_wolf", "hyena", "bear", "panda", "raccoon", "skunk",
+                "otter", "ferret", "prairie_dog", "squirrel", "hamster", "gerbil",
+                "rat", "chinchilla", "porcupine", "rabbit", "hedgehog",
+                
+                "horse", "donkey", "zebra", "cow", "bison", "boar", "pig", "goat",
+                "sheep", "deer", "elk", "moose", "camel", "llama", "giraffe",
+                "kangaroo", "koala", "lemur", "elephant", "hippopotamus",
+                "rhinoceros",
+                
+                "seal", "sealion", "walrus", "whale", "dolphin",
+                
+                "alligator_crocodile", "chameleon", "gecko", "iguana", "lizard",
+                "monitor_lizard", "python", "snake", "snake_other", "rattlesnake",
+                "tortoise", "turtle", "frog", "toad", "dinosaur",
+                
+                "parrot", "parakeet", "cockatoo", "hummingbird", "eagle",
+                "peregrine", "raptor", "owl", "ostrich", "penguin", "peacock",
+                "pelican", "pigeon", "dove", "gull", "heron", "flamingo", "swan",
+                "sparrow", "raven", "sandpiper", "stork", "toucan", "vulture",
+                "puffin", "woodpecker",
+                
+                "anchovy", "angelfish", "barracuda", "clownfish", "goldfish",
+                "guppy", "koi", "lionfish", "mackerel", "puffer_fish", "salmon",
+                "sardine", "seabass", "seahorse", "shark", "snapper", "stingray",
+                "sunfish", "swordfish", "trout", "tuna",
+                
+                "clam", "conch", "crab", "jellyfish", "lobster", "mussel",
+                "oyster", "scallop", "starfish", "urchin", "barnacle",
+                
+                "ant", "bee", "butterfly", "caterpillar", "centipede", "dragonfly",
+                "ladybug", "millipede", "moth", "scarab", "scorpion", "spider",
+                "worm"
             ]
         ),
         .food: LabelTier(
@@ -110,14 +147,51 @@ final class StickerClassifier {
                 "poultry", "baked_goods", "frozen_dessert"
             ],
             minor: [
-                "apple", "bread", "sushi", "pizza", "burger", "hamburger",
-                "sandwich", "pasta", "noodle", "rice", "salad", "soup",
-                "steak", "chicken_meat", "bacon", "egg", "cheese", "cake",
-                "cookie", "donut", "ice_cream", "chocolate", "candy",
-                "banana", "orange", "grape", "strawberry", "watermelon",
-                "lemon", "pear", "peach", "pineapple", "mango", "tomato",
-                "carrot", "potato", "broccoli", "lettuce", "onion",
-                "cucumber", "corn", "mushroom"
+                "almond", "apple", "apricot", "artichoke", "arugula", "asparagus",
+                "avocado", "banana", "bean", "beet", "bell_pepper", "berry",
+                "blackberry", "blueberry", "broccoli", "cantaloupe", "carrot",
+                "cashew", "cauliflower", "celery", "cherry", "chestnut", "chives",
+                "citrus_fruit", "coconut", "corn", "cranberry", "cucumber", "daikon",
+                "dill", "durian", "edamame", "eggplant", "fig", "garlic", "grain",
+                "grape", "grapefruit", "green_beans", "guava", "habanero", "herb",
+                "honeydew", "jalapeno", "kiwi", "kohlrabi", "leek", "lemon",
+                "lemongrass", "lettuce", "lime", "lychee", "macadamia", "mandarine",
+                "mango", "mangosteen", "melon", "mushroom", "nectarine", "nut",
+                "onion", "oranges", "papaya", "passionfruit", "pea", "peach",
+                "peanut", "pear", "pecan", "pepper_veggie", "persimmon", "pickle",
+                "pineapple", "pistachio", "plum", "pomegranate", "potato",
+                "pumpkin", "quinoa", "radish", "rambutan", "raspberry", "rhubarb",
+                "rice", "seaweed", "sesame", "spinach", "starfruit",
+                "sunflower_seeds", "taro", "tomato", "turmeric", "wasabi",
+                "watermelon", "wheat", "zucchini",
+                
+                "anchovy", "bacon", "beef", "clam", "crab", "egg", "ham", "lobster",
+                "mackerel", "mussel", "oyster", "pepperoni", "roe", "salami",
+                "salmon", "sardine", "sausage", "scallop", "seabass", "shellfish",
+                "shellfish_prepared", "spareribs", "steak", "tuna", "yolk",
+                
+                "antipasti", "bagel", "baklava", "biryani", "biscotti", "biscuit",
+                "birthday_cake", "bread", "brownie", "bruschetta", "burrito",
+                "cake", "cake_regular", "candy", "candy_cane", "candy_other",
+                "caprese", "caramel", "casserole", "cereal", "cheese", "cheesecake",
+                "chewing_gum", "chocolate", "chocolate_chip", "coleslaw", "cookie",
+                "crepe", "croissant", "cupcake", "curry", "donut", "dumpling",
+                "falafel", "flan", "fondue", "fried_chicken", "fried_egg", "fries",
+                "fruitcake", "gingerbread", "grilled_chicken", "guacamole", "gyoza",
+                "hamburger", "hotdog", "hummus", "ice_cream", "jello", "jelly",
+                "kebab", "lollipop", "marshmallow", "matzo", "meatball", "muffin",
+                "mustard", "naan", "nachos", "oatmeal", "omelet", "paella",
+                "pancake", "pasta", "pastry", "pie", "pierogi", "pita", "pizza",
+                "popcorn", "popsicle", "pretzel", "pudding", "quesadilla", "ramen",
+                "risotto", "salad", "samosa", "sandwich", "satay", "sauerkraut",
+                "scone", "scrambled_eggs", "shawarma", "souffle", "soup",
+                "souvlaki", "spaghetti", "springroll", "stir_fry", "strudel",
+                "sugar_cube", "sushi", "tabbouleh", "taco", "taffy",
+                "tapioca_pearls", "tapas", "tempura", "teriyaki", "tiramisu",
+                "tortilla", "waffle", "wedding_cake", "white_bread", "wonton",
+                "yogurt",
+                
+                "seasonings", "spice", "condiment", "honey", "butter"
             ]
         ),
         .drink: LabelTier(
@@ -205,11 +279,19 @@ final class StickerClassifier {
                 }
             }
             let cap = Self.tierCap
-            let capped =
+            if target == .animal {
+                let capped =
+                min(majorSum,  cap) * Self.majorWeight * 2 +
+                min(middleSum, cap) * Self.middleWeight * 1.5 +
+                min(minorSum,  cap) * Self.minorWeight
+                scores[target] = capped
+            } else {
+                let capped =
                 min(majorSum,  cap) * Self.majorWeight +
                 min(middleSum, cap) * Self.middleWeight +
                 min(minorSum,  cap) * Self.minorWeight
-            scores[target] = capped
+                scores[target] = capped
+            }
         }
 
         // Build the result label set.
