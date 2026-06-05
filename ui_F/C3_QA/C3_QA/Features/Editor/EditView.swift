@@ -67,7 +67,7 @@ struct EditView: View {
                 // 취소 / 완료
                 HStack {
                     NavigationLink {
-                        LayoutText(selectedImageName: "photo 1")
+                        // LayoutText(selectedImageName: "photo 1")
                     } label: {
                         Text("취소")
                     }
@@ -78,14 +78,13 @@ struct EditView: View {
                     .foregroundColor(.white)
                     
                     Spacer()
-                    NavigationLink(destination: LayoutText(selectedImageName: "photo 1")) {
-                        Text("완료")
-                            .padding(.horizontal, 15)
-                            .padding(.vertical, 3)
-                            .background(Color.white)
-                            .cornerRadius(20)
-                            .foregroundColor(.black)
-                    }
+
+                    Text("완료")
+                        .padding(.horizontal, 15)
+                        .padding(.vertical, 3)
+                        .background(Color.white)
+                        .cornerRadius(20)
+                        .foregroundColor(.black)
                 }
                 .padding(.top, 30)
                 
@@ -203,10 +202,17 @@ struct EditView: View {
                         .frame(height: 4)
                     
                     GeometryReader { geo in
+                        let contentWidth = CGFloat(stickers.count) * 102
+                        let visibleWidth = geo.size.width
+                        let scrollableWidth = max(contentWidth - visibleWidth, 1)
+                        let thumbWidth: CGFloat = 120
+                        let maxThumbOffset = max(visibleWidth - thumbWidth, 0)
+                        let thumbOffset = min(max(scrollOffset / scrollableWidth * maxThumbOffset, 0), maxThumbOffset)
+
                         RoundedRectangle(cornerRadius: 100)
                             .fill(Color.white)
-                            .frame(width: 120, height: 4)
-                            .offset(x: min(max(scrollOffset / CGFloat(stickers.count * 102 - Int(geo.size.width)) * (geo.size.width - 120), 0), geo.size.width - 120))
+                            .frame(width: thumbWidth, height: 4)
+                            .offset(x: thumbOffset)
                     }
                     .frame(height: 4)
                 }
