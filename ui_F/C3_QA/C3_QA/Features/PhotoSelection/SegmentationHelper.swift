@@ -44,8 +44,23 @@ class SegmentationHelper {
                     return
                 }
                 
-                segmentedImages.append(ciImage)
-                segmentedImages.append(strokedImage)
+                let targetSize: CGFloat = 500.0
+
+                let currentSize = strokedImage.extent.size
+                let maxDimension = max(currentSize.width, currentSize.height)
+
+                let scale = targetSize / maxDimension
+
+                let resizedCiImage = ciImage.applyingFilter("CILanczosScaleTransform", parameters: [
+                    kCIInputScaleKey: scale
+                ])
+                
+                let resizedStrokedImage = strokedImage.applyingFilter("CILanczosScaleTransform", parameters: [
+                    kCIInputScaleKey: scale
+                ])
+                
+                segmentedImages.append(resizedCiImage)
+                segmentedImages.append(resizedStrokedImage)
                 
                 completion(segmentedImages)
             } catch {
