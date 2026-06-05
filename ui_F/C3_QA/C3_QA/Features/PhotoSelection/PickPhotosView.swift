@@ -60,8 +60,7 @@ struct PickPhotosView: View {
     @State private var showLoadingView: Bool = false
     
     var body: some View {
-        NavigationStack {
-            ZStack {
+        ZStack {
                 ScrollView {
                     // 3. BackgroundPhotoPicker를 호출할 때 바뀐 파라미터에 맞게 값을 넣어줌
                     BackgroundPhotoPicker(
@@ -148,7 +147,6 @@ struct PickPhotosView: View {
                     }
                 }
             }
-        }
     }
     
     private func makeSticker(from imageData: Data) async -> Sticker? {
@@ -195,6 +193,8 @@ struct PickPhotosView: View {
     }
 }
 
-//#Preview {
-//    PickPhotosView()
-//}
+#Preview {
+    NavigationStack {
+        PickPhotosView()
+    }
+}

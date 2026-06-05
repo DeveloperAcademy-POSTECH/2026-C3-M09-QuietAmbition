@@ -10,15 +10,13 @@ internal import Combine
 
 struct OnboardingView: View {
     @State private var selection: Int = 0
-    @State private var goHome = false
     let texts = ["하루동안 찍은 사진들을 업로드하면",
                  "자동으로 스티커를 생성하고\n사진 다이어리 이미지가 만들어져요",
                  "나의 오늘을 기억하는\n하루 한 장의 사진을 만들어 보세요"]
     let onBoardingImages: [String] = ["reference1", "reference2", "reference3"]
     
     var body: some View {
-        NavigationStack {
-            VStack(spacing: 0) {
+        VStack(spacing: 0) {
                 HStack {
                     ForEach(texts.indices, id: \.self) {
                         Circle()
@@ -37,8 +35,7 @@ struct OnboardingView: View {
                     
                     onboardingThirdPage(
                         text: self.texts[2],
-                        onboardingImages: onBoardingImages,
-                        goHome: $goHome
+                        onboardingImages: onBoardingImages
                     )
                     .tag(2)
                 }
@@ -47,11 +44,6 @@ struct OnboardingView: View {
             }
             .ignoresSafeArea()
             .background(.black)
-            .navigationDestination(isPresented: $goHome) {
-                HomeView()
-                    .navigationBarBackButtonHidden(true)
-            }
-        }
     }
 }
 
@@ -102,7 +94,6 @@ struct onboardingSecondPage: View {
 struct onboardingThirdPage: View {
     var text: String
     var onboardingImages: [String]
-    @Binding var goHome: Bool
 
     var body: some View {
         VStack(alignment: .center, spacing: 0) {
@@ -114,21 +105,16 @@ struct onboardingThirdPage: View {
             CarouselView(images: onboardingImages)
                 .padding(.top, 33)
             Spacer()
-            Button {
-                goHome = true
-            } label: {
-                Text("나만의 하루 한 장 만들기")
-                    .font(.title3.bold())
-                    .foregroundStyle(.black)
-                    .frame(width: 346, height: 53)
-                    .background(.white)
-                    .clipShape(RoundedRectangle(cornerRadius: 30))
+            PrimaryNavigationButton(title: "나만의 하루 한 장 만들기") {
+                HomeView()
+                    .navigationBarBackButtonHidden(true)
             }
-            .buttonStyle(.plain)
         }
     }
 }
 
 #Preview {
-    OnboardingView()
+    NavigationStack {
+        OnboardingView()
+    }
 }

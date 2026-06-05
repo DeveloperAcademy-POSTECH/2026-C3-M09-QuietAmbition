@@ -13,7 +13,6 @@ struct LoadingView: View {
     @State private var progress: CGFloat = 0.0
     
     var body: some View {
-        NavigationStack {
             ZStack {
                 // 0. 앱 전체 배경색 (원하는 색상으로 변경 가능합니다)
                 Color(.black)
@@ -71,7 +70,6 @@ struct LoadingView: View {
                 LayoutSelect()
             }
             .navigationBarBackButtonHidden(true)
-        }
     }
     
     // 애니메이션 시퀀스 실행 함수

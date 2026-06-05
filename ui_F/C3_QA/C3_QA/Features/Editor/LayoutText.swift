@@ -48,7 +48,7 @@ struct LayoutText: View {
                             height: isDiaryTextFocused ? 300 : 380
                         )
                         .clipShape(RoundedRectangle(cornerRadius: 16))
-                    
+                     
                     RoundedRectangle(cornerRadius: 20)
                         .stroke(Color.white, lineWidth: 5)
                         .frame(
@@ -89,19 +89,10 @@ struct LayoutText: View {
                 
                 Spacer()
                 
-                NavigationLink {
-                    DetailView()
-                } label: {
-                    Text("완성하기")
-                        .font(.headline)
-                        .fontWeight(.bold)
-                        .foregroundStyle(.black)
-                        .frame(maxWidth: .infinity)
-                        .frame(height: 50)
-                        .background(Color.white)
-                        .clipShape(Capsule())
+                PrimaryNavigationButton(title: "완성하기") {
+                    DetailView(diaryText: diaryText)
                 }
-                .padding(.horizontal, 24)
+                .padding(.top, 8)
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .background(Color.black)
@@ -109,4 +100,8 @@ struct LayoutText: View {
             .navigationBarBackButtonHidden(true)
         }
     }
+}
+
+#Preview {
+    LayoutText(selectedImageName: "photo1")
 }
