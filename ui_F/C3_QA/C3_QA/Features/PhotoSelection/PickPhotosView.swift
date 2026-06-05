@@ -141,7 +141,7 @@ struct PickPhotosView: View {
                         .disabled(newStickerImages.count != stickerImageDatas.count || !isStickerPhotoPicked)
                         .navigationDestination(isPresented: $showLoadingView) {
                             LoadingView()
-//                            SegmentationTestView(stickers: $stickers)
+//                            SegmentationTestView(stickers: $stickers, backgroundState: $backgroundState)
 //                            ClassificationTestView(stickers: $stickers)
                         }
                     }
