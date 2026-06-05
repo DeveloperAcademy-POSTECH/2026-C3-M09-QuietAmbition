@@ -33,12 +33,12 @@ struct DailyCollectionDescriptionView: View {
 
     /// 설명 수정 화면
     private var descriptionEditor: some View {
-        VStack(spacing: 12) {
+        VStack(spacing: 25) {
             TextEditor(text: $editedDescription)
-                .font(.system(size: 15))
-                .foregroundColor(.white)
+                .font(.body)
+                .foregroundStyle(.white)
                 .scrollContentBackground(.hidden)
-                .background(Color.white.opacity(0.08))
+                .background(.white.opacity(0.08))
                 .clipShape(RoundedRectangle(cornerRadius: 12))
                 .frame(minHeight: 120)
 
@@ -56,12 +56,13 @@ struct DailyCollectionDescriptionView: View {
             isEditingDescription = false
         } label: {
             Text("취소")
-                .font(.system(size: 14))
-                .foregroundColor(.gray)
+                .font(.title3)
+                .bold()
+                .foregroundStyle(.white)
                 .frame(maxWidth: .infinity)
-                .padding(.vertical, 10)
+                .frame(height: 53)
                 .background(Color.white.opacity(0.08))
-                .clipShape(RoundedRectangle(cornerRadius: 10))
+                .clipShape(RoundedRectangle(cornerRadius: 30))
         }
     }
 
@@ -71,12 +72,13 @@ struct DailyCollectionDescriptionView: View {
             saveAction()
         } label: {
             Text("저장")
-                .font(.system(size: 14, weight: .bold))
-                .foregroundColor(.black)
+                .font(.title3)
+                .bold()
+                .foregroundStyle(.black)
                 .frame(maxWidth: .infinity)
-                .padding(.vertical, 10)
-                .background(Color.white)
-                .clipShape(RoundedRectangle(cornerRadius: 10))
+                .frame(height: 53)
+                .background(.white)
+                .clipShape(RoundedRectangle(cornerRadius: 30))
         }
     }
 
@@ -85,15 +87,15 @@ struct DailyCollectionDescriptionView: View {
         Group {
             if let description, !description.isEmpty {
                 Text(description)
-                    .font(.system(size: 15))
-                    .foregroundColor(.white)
+                    .font(.body)
+                    .foregroundStyle(.white)
                     .lineSpacing(10)
                     .multilineTextAlignment(.center)
                     .padding(.horizontal, 4)
             } else {
                 Text("작성된 기록이 없습니다.")
-                    .font(.system(size: 15))
-                    .foregroundColor(.gray)
+                    .font(.caption)
+                    .foregroundStyle(.white.opacity(0.8))
                     .multilineTextAlignment(.center)
             }
         }

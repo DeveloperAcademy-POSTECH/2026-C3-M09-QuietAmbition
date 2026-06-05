@@ -22,7 +22,8 @@ struct DailyCollectionThumbnailView: View {
             dayText
         }
         .frame(height: 220)
-        .clipShape(RoundedRectangle(cornerRadius: 14))
+        .clipped()
+        .clipShape(RoundedRectangle(cornerRadius: 15))
     }
 
     /// 썸네일 이미지
@@ -33,6 +34,8 @@ struct DailyCollectionThumbnailView: View {
                 Image(imageName)
                     .resizable()
                     .scaledToFill()
+                    
+                
             } else {
                 Color.white.opacity(0.08)
             }
@@ -53,7 +56,7 @@ struct DailyCollectionThumbnailView: View {
         Text(dailyCollection.dayText)
             .font(.headline)
             .fontWeight(.bold)
-            .foregroundColor(.white)
+            .foregroundStyle(.white)
             .padding(10)
     }
 }

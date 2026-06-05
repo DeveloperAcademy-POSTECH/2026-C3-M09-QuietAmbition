@@ -39,7 +39,7 @@ struct DailyCollectionOptionMenu: View {
             }
         }
         .frame(width: 112)
-        .background(.ultraThinMaterial)
+        .background(.white.opacity(0.8))
         .clipShape(RoundedRectangle(cornerRadius: 18))
         .shadow(radius: 8)
     }
@@ -56,8 +56,9 @@ private struct DailyCollectionOptionMenuRow: View {
             Text(title)
             Image(systemName: iconName)
         }
-        .font(.system(size: 14))
-        .foregroundColor(foregroundColor)
+        .font(.caption)
+        .bold()
+        .foregroundStyle(foregroundColor)
         .padding()
     }
 }

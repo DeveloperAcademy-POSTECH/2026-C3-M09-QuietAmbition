@@ -8,11 +8,55 @@
 import SwiftUI
 internal import UniformTypeIdentifiers
 
+struct StickerItem: Identifiable {
+    let id: Int
+    var position: CGSize = .zero
+}
+
+struct PlacedStickerView: View {
+    let sticker: StickerItem
+    let geoSize: CGSize
+    @Binding var placedStickers: [StickerItem]
+    
+    var body: some View {
+        RoundedRectangle(cornerRadius: 8)
+            .fill(Color.blue.opacity(0.7))
+            .frame(width: 60, height: 60)
+            .offset(sticker.position)
+            .gesture(
+                DragGesture()
+                    .onChanged { value in
+                        if let i = placedStickers.firstIndex(where: { $0.id == sticker.id }) {
+                            let newX = min(max(sticker.position.width + value.translation.width, -geoSize.width/2 + 30), geoSize.width/2 - 30)
+                            let newY = min(max(sticker.position.height + value.translation.height, -geoSize.height/2 + 30), geoSize.height/2 - 30)
+                            placedStickers[i].position = CGSize(width: newX, height: newY)
+                        }
+                    }
+                    .onEnded { value in
+                        if let i = placedStickers.firstIndex(where: { $0.id == sticker.id }) {
+                            let newX = min(max(sticker.position.width + value.translation.width, -geoSize.width/2 + 30), geoSize.width/2 - 30)
+                            let newY = min(max(sticker.position.height + value.translation.height, -geoSize.height/2 + 30), geoSize.height/2 - 30)
+                            placedStickers[i].position = CGSize(width: newX, height: newY)
+                        }
+                    }
+            )
+            .contextMenu {
+                Button(role: .destructive) {
+                    placedStickers.removeAll { $0.id == sticker.id }
+                } label: {
+                    Label("삭제", systemImage: "trash")
+                }
+            }
+    }
+}
+
 struct EditView: View {
     @State var selectedIndex: Int = 0
     @State var stickers: [Int] = Array(0..<9)
     @State var draggingItem: Int? = nil
     @State var scrollOffset: CGFloat = 0
+    @State var placedStickers: [StickerItem] = []
+    @State var showTip: Bool = false
     
     var body: some View {
         NavigationStack {
@@ -35,7 +79,7 @@ struct EditView: View {
                         .foregroundColor(.white)
                         
                         Spacer()
-                        NavigationLink(destination: DetailView()) {
+                        NavigationLink(destination: LayoutText(selectedImageName: "photo 1")) {
                             Text("완료")
                                 .padding(.horizontal, 15)
                                 .padding(.vertical, 3)
@@ -44,6 +88,7 @@ struct EditView: View {
                                 .foregroundColor(.black)
                         }
                     }
+                    .padding(.top, 30)
                     
                     // 되돌리기 / 편집 / 물음표
                     ZStack {
@@ -66,7 +111,7 @@ struct EditView: View {
                             .cornerRadius(20)
                             
                             Spacer()
-                            Button(action: {}) {
+                            Button(action: { showTip = true }) {
                                 Image(systemName: "questionmark")
                                     .foregroundColor(.white)
                                     .font(.system(size: 16))
@@ -85,6 +130,20 @@ struct EditView: View {
                         .overlay(
                             RoundedRectangle(cornerRadius: 15)
                                 .stroke(Color.white, lineWidth: 5)
+                        )
+                        .overlay(
+                            GeometryReader { geo in
+                                ZStack {
+                                    ForEach(placedStickers) { sticker in
+                                        PlacedStickerView(
+                                            sticker: sticker,
+                                            geoSize: geo.size,
+                                            placedStickers: $placedStickers
+                                        )
+                                    }
+                                }
+                                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                            }
                         )
                     
                     // 하단 텍스트
@@ -114,11 +173,16 @@ struct EditView: View {
                                         }
                                         .onDrop(of: [.text], delegate: StickerDropDelegate(item: index, stickers: $stickers, draggingItem: $draggingItem))
                                 }
-                                .onTapGesture(count: 2) {  // ← 더블탭 삭제
-                                    stickers.removeAll { $0 == index }
+                                .contextMenu {
+                                    Button(role: .destructive) {
+                                        stickers.removeAll { $0 == index }
+                                    } label: {
+                                        Label("삭제", systemImage: "trash")
+                                    }
                                 }
                                 .onTapGesture {
                                     selectedIndex = index
+                                    placedStickers.append(StickerItem(id: index))
                                 }
                             }
                         }
@@ -153,12 +217,19 @@ struct EditView: View {
                 }
                 .padding(.horizontal)
                 .foregroundColor(.white)
+                .ignoresSafeArea(edges: .top)
+            }
+            .sheet(isPresented: $showTip) {
+                TipView()
+                    .presentationDetents([.medium])
             }
             .navigationBarBackButtonHidden(true)
+            .statusBarHidden(true)
         }
     }
 }
 
+//드래그 순서 바꾸는 함쑤
 struct StickerDropDelegate: DropDelegate {
     let item: Int
     @Binding var stickers: [Int]
@@ -180,6 +251,7 @@ struct StickerDropDelegate: DropDelegate {
     }
 }
 
+//스크롤바 위치 계산 함수
 struct ScrollOffsetKey: PreferenceKey {
     static var defaultValue: CGFloat = 0
     static func reduce(value: inout CGFloat, nextValue: () -> CGFloat) {

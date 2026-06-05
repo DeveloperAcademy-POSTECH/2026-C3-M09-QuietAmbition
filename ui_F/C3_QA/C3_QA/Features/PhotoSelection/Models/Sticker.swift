@@ -9,14 +9,22 @@ import SwiftUI
 import PhotosUI
 
 struct Sticker {
+    enum StickerLabel {
+        case people
+        case animal
+        case food
+        case drink
+        case other
+    }
     enum StickerCategory {
         case main
         case sub
         case decoration
     }
-    var imageWithStroke: Image
-    var imageWithoutStroke: Image
+    var imageWithStroke: UIImage
+    var imageWithoutStroke: UIImage
     var isStroke: Bool
-    var labels: [String]
+    var score: Float
+    var labels: Set<StickerLabel>
     var category: StickerCategory
 }
