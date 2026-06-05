@@ -32,7 +32,7 @@ class SegmentationHelper {
             var segmentedImages: [CIImage] = []
             
             do {
-                let maskedImage = try result.generateMaskedImage(ofInstances: result.allInstances, from: handler, croppedToInstancesExtent: false)
+                let maskedImage = try result.generateMaskedImage(ofInstances: result.allInstances, from: handler, croppedToInstancesExtent: true)
                 
                 let ciImage = CIImage(cvPixelBuffer: maskedImage)
                 

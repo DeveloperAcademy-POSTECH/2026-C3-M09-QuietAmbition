@@ -12,6 +12,17 @@ struct LoadingView: View {
     // 프로그레스 바 진행률
     @State private var progress: CGFloat = 0.0
     
+    let backgroundState: BackgroundImageState
+    let stickers: [Sticker]
+    
+    init(
+        backgroundState: BackgroundImageState = BackgroundImageState(imageData: nil, ratio: "1:1", scale: 1.0, offset: .zero),
+        stickers: [Sticker] = []
+    ) {
+        self.backgroundState = backgroundState
+        self.stickers = stickers
+    }
+    
     var body: some View {
             ZStack {
                 // 0. 앱 전체 배경색 (원하는 색상으로 변경 가능합니다)
@@ -67,7 +78,7 @@ struct LoadingView: View {
                 }
             }
             .navigationDestination(isPresented: $isFinished) {
-                LayoutSelect()
+                LayoutSelect(backgroundState: backgroundState, stickers: stickers)
             }
             .navigationBarBackButtonHidden(true)
     }

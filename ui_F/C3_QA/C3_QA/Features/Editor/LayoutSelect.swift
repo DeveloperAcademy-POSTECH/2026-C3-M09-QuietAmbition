@@ -7,120 +7,119 @@
 
 import SwiftUI
 
-struct LayoutThumbnailButton: View {
-    let imageName: String
-    let isSelected: Bool
-    let action: () -> Void
-
-    var body: some View {
-        Button(action: action) {
-            Image(imageName)
-                .resizable()
-                .aspectRatio(3/4, contentMode: .fit)
-                .frame(width: 90, height: 120)
-                .clipShape(RoundedRectangle(cornerRadius: 13))
-                .overlay {
-                    RoundedRectangle(cornerRadius: 13)
-                        .stroke(isSelected ? Color.white : Color.clear, lineWidth: 2)
-                }
-        }
-    }
-}
-
+// 레이아웃 선택 화면입니다.
+// 배경 이미지와 누끼 스티커들을 받아서 3가지 배치안을 미리 보여주고,
+// 사용자가 선택한 배치안을 다음 화면(LayoutText)으로 넘깁니다.
 struct LayoutSelect: View {
+    // 현재 화면을 닫거나 이전 화면으로 돌아가기 위한 dismiss 환경값입니다.
+    @Environment(\.dismiss) private var dismiss
+
+    // 현재 선택된 레이아웃 번호입니다.
+    // 0, 1, 2 중 하나를 저장합니다.
     @State private var selectedLayoutIndex = 0
-    @State private var goToPickPhotosView = false
-    
-    private var selectedImageName: String {
-        if selectedLayoutIndex == 0 {
-            return "photo1"
-        } else if selectedLayoutIndex == 1 {
-            return "photo2"
-        } else {
-            return "photo3"
-        }
+
+    // 사용자가 선택한 배경 이미지 상태입니다.
+    // 이미지 데이터, 비율, 확대/축소값, 위치값을 포함합니다.
+    let backgroundState: BackgroundImageState
+
+    // 사용자가 선택한 누끼 스티커 배열입니다.
+    // 메인, 보조, 장식 카테고리로 나누어 사용됩니다.
+    let stickers: [Sticker]
+
+    // LayoutSelect를 만들 때 필요한 데이터를 받는 초기화 함수입니다.
+    // 기본값을 넣어두면 프리뷰나 테스트 시에도 화면을 쉽게 띄울 수 있습니다.
+    init(
+        backgroundState: BackgroundImageState = BackgroundImageState(imageData: nil, ratio: "1:1", scale: 1.0, offset: .zero),
+        stickers: [Sticker] = []
+    ) {
+        self.backgroundState = backgroundState
+        self.stickers = stickers
     }
-    
+
     var body: some View {
         VStack {
+            // 상단 네비게이션 영역입니다.
+            // 왼쪽에는 뒤로가기 버튼, 가운데에는 화면 제목을 둡니다.
             HStack {
+                // 이전 화면으로 돌아가는 버튼입니다.
                 Button {
-                    goToPickPhotosView = true
+                    dismiss()
                 } label: {
                     Image(systemName: "chevron.left")
                         .font(.title2)
                         .foregroundStyle(.white)
                 }
-                
+
                 Spacer()
-                
+
+                // 화면 제목입니다.
                 Text("레이아웃 선택")
                     .font(.title2)
                     .fontWeight(.bold)
                     .foregroundStyle(.white)
-                
+
                 Spacer()
-                
+
+                // 왼쪽 뒤로가기 버튼과 균형을 맞추기 위한 빈 공간입니다.
                 Color.clear
                     .frame(width: 24, height: 24)
             }
             .padding(.horizontal)
             .padding(.top, 8)
-            ZStack {
-                LayoutPreviewImage(imageName: selectedImageName)
-                LayoutPreviewBorder()
-            }
+
+            // 현재 선택된 레이아웃을 크게 보여주는 메인 미리보기입니다.
+            LayoutOptionPreview(
+                backgroundState: backgroundState,
+                stickers: stickers,
+                optionIndex: selectedLayoutIndex,
+                previewWidth: 270
+            )
             .padding(20)
-            
-            // Spacer()
-            
-            Text("3가지 배치 중 가장 마음에 드는 사진을 선택해주세요. ")
+
+            // 사용자에게 선택 방법을 알려주는 안내 문구입니다.
+            Text("3가지 배치 중 가장 마음에 드는 사진을 선택해주세요.")
                 .font(.caption)
                 .foregroundStyle(.white.opacity(0.8))
                 .padding(.horizontal)
-            
+
             Spacer()
-            
-            HStack(spacing: 30) {
-                LayoutThumbnailButton(
-                    imageName: "photo1",
-                    isSelected: selectedLayoutIndex == 0
-                ) {
-                    selectedLayoutIndex = 0
-                }
 
-                LayoutThumbnailButton(
-                    imageName: "photo2",
-                    isSelected: selectedLayoutIndex == 1
-                ) {
-                    selectedLayoutIndex = 1
-                }
-
-                LayoutThumbnailButton(
-                    imageName: "photo3",
-                    isSelected: selectedLayoutIndex == 2
-                ) {
-                    selectedLayoutIndex = 2
+            // 하단의 3가지 레이아웃 썸네일 버튼 영역입니다.
+            HStack(spacing: 20) {
+                ForEach(0..<3, id: \.self) { index in
+                    LayoutThumbnailButton(
+                        backgroundState: backgroundState,
+                        stickers: stickers,
+                        optionIndex: index,
+                        isSelected: selectedLayoutIndex == index
+                    ) {
+                        // 썸네일을 누르면 해당 레이아웃 번호가 선택됩니다.
+                        selectedLayoutIndex = index
+                    }
                 }
             }
             .padding(.horizontal)
-            
+
             Spacer()
-            
+
+            // 선택한 레이아웃 번호를 가지고 다음 화면으로 이동하는 버튼입니다.
             PrimaryNavigationButton(title: "선택하기") {
-                LayoutText(selectedImageName: "photo1")
+                LayoutText(
+                    backgroundState: backgroundState,
+                    stickers: stickers,
+                    selectedLayoutIndex: selectedLayoutIndex
+                )
             }
             .padding(.top, 8)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(Color.black)
-        .navigationDestination(isPresented: $goToPickPhotosView) {
-            PickPhotosView()
-        }
+        // 기본 네비게이션 백버튼을 숨기고, 위에서 만든 커스텀 뒤로가기 버튼을 사용합니다.
         .navigationBarBackButtonHidden(true)
     }
 }
 
+// Xcode Canvas에서 LayoutSelect 화면을 미리보기로 확인하기 위한 코드입니다.
 #Preview {
     NavigationStack {
         LayoutSelect()
