@@ -36,8 +36,7 @@ struct PickPhotosView: View {
     }
     
     var body: some View {
-        NavigationStack {
-            ZStack {
+        ZStack {
                 ScrollView {
                     BackgroundPhotoPicker(imageData: $BGImageData, newImage: $newBGImage, currentRatio: $currentRatio, showBasicBackgroundModal: $showBasicBackgroundModal)
                         .padding(.bottom, 4)
@@ -82,10 +81,11 @@ struct PickPhotosView: View {
                     }
                 }
             }
-        }
     }
 }
 
 #Preview {
-    PickPhotosView()
+    NavigationStack {
+        PickPhotosView()
+    }
 }

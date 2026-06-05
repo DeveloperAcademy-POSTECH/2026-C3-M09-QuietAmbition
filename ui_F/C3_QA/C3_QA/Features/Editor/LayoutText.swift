@@ -89,19 +89,10 @@ struct LayoutText: View {
                 
                 Spacer()
                 
-                NavigationLink {
+                PrimaryNavigationButton(title: "완성하기") {
                     DetailView()
-                } label: {
-                    Text("완성하기")
-                        .font(.headline)
-                        .fontWeight(.bold)
-                        .foregroundStyle(.black)
-                        .frame(maxWidth: .infinity)
-                        .frame(height: 50)
-                        .background(Color.white)
-                        .clipShape(Capsule())
                 }
-                .padding(.horizontal, 24)
+                .padding(.top, 8)
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .background(Color.black)

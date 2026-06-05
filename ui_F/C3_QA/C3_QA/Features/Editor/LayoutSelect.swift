@@ -139,19 +139,10 @@ struct LayoutSelect: View {
             
             Spacer()
             
-            NavigationLink {
-                LayoutText(selectedImageName: selectedImageName)
-            } label: {
-                Text("선택하기")
-                    .font(.title3)
-                    .fontWeight(.bold)
-                    .foregroundStyle(.black)
-                    .frame(maxWidth: 346)
-                    .frame(height: 53)
-                    .background(Color.white)
-                    .clipShape(Capsule())
+            PrimaryNavigationButton(title: "오늘의 하루 한 장 만들기") {
+                LayoutText(selectedImageName: "photo1")
             }
-            .padding(.horizontal, 24)
+            .padding(.top, 8)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(Color.black)
