@@ -74,6 +74,12 @@ struct LayoutSelect: View {
                 optionIndex: selectedLayoutIndex,
                 previewWidth: 270
             )
+//            AnyLayoutPreview(
+//                backgroundState: backgroundState,
+//                stickers: stickers,
+//                optionIndex: selectedLayoutIndex,
+//                previewWidth: 270
+//            )
             .padding(20)
 
             // 사용자에게 선택 방법을 알려주는 안내 문구입니다.
