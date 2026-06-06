@@ -47,11 +47,20 @@ final class PlayerUIView: UIView {
     }
 
     func configure(url: URL) {
+        // .ambient + .mixWithOthers lets background music keep playing
+        do {
+            try AVAudioSession.sharedInstance().setCategory(.ambient, mode: .default, options: [.mixWithOthers])
+            try AVAudioSession.sharedInstance().setActive(true, options: [])
+        } catch {
+            // Silently ignore — fallback to default behavior
+        }
+
         let item = AVPlayerItem(url: url)
 
         let queuePlayer = AVQueuePlayer()
         queuePlayer.isMuted = true
         queuePlayer.actionAtItemEnd = .none
+        queuePlayer.preventsDisplaySleepDuringVideoPlayback = false
 
         let layer = AVPlayerLayer(player: queuePlayer)
         layer.videoGravity = .resizeAspectFill
