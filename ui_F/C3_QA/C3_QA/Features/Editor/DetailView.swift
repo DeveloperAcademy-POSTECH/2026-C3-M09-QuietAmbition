@@ -106,7 +106,7 @@ struct DetailView: View {
                 .scaledToFit()
                 .clipShape(RoundedRectangle(cornerRadius: 15))
         } else {
-            LayoutOptionPreview(
+            AnyLayoutPreview(
                 backgroundState: backgroundState,
                 stickers: stickers,
                 optionIndex: selectedLayoutIndex,
@@ -121,12 +121,12 @@ struct DetailView: View {
         }
 
         let renderer = ImageRenderer(content:
-            LayoutOptionPreview(
-                backgroundState: backgroundState,
-                stickers: stickers,
-                optionIndex: selectedLayoutIndex,
-                previewWidth: 326
-            )
+                                        AnyLayoutPreview(
+                                            backgroundState: backgroundState,
+                                            stickers: stickers,
+                                            optionIndex: selectedLayoutIndex,
+                                            previewWidth: min(UIScreen.main.bounds.width - 32, 326)
+                                        )
         )
         return renderer.uiImage ?? UIImage()
     }

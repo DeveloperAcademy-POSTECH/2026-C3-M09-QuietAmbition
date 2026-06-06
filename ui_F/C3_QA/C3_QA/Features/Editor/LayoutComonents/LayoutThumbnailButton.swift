@@ -37,6 +37,14 @@ struct LayoutThumbnailButton: View {
                 cornerRadius: 13,
                 showsBorder: false
             )
+//            AnyLayoutPreview(
+//                backgroundState: backgroundState,
+//                stickers: stickers,
+//                optionIndex: optionIndex,
+//                previewWidth: 90,
+//                cornerRadius: 13,
+//                showsBorder: false
+//            )
             .overlay {
                 // 선택된 썸네일이면 흰색 테두리를 보여주고,
                 // 선택되지 않은 썸네일이면 테두리를 숨깁니다.
