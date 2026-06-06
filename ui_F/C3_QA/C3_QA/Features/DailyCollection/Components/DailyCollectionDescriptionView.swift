@@ -38,8 +38,10 @@ struct DailyCollectionDescriptionView: View {
                 .font(.body)
                 .foregroundStyle(.white)
                 .scrollContentBackground(.hidden)
+                .padding(.horizontal, 10)
+                .padding(.vertical, 6) // 텍스트 박스 여백 조율
                 .background(.white.opacity(0.08))
-                .clipShape(RoundedRectangle(cornerRadius: 12))
+                .clipShape(RoundedRectangle(cornerRadius: 15)) // 상단 이미지의 곡률과 동일하게 조정
                 .frame(minHeight: 120)
 
             HStack(spacing: 12) {

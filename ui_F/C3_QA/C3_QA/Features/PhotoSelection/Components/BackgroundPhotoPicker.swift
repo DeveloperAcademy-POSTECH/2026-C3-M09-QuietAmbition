@@ -191,7 +191,7 @@ struct BackgroundPhotoPicker: View {
                 .onTapGesture {
                     isPickerPresented = true
                 }
-                .photosPicker(isPresented: $isPickerPresented, selection: $newImage)
+                .photosPicker(isPresented: $isPickerPresented, selection: $newImage, matching: .images)
                 
             } else {
                 // 이미지가 없을 때의 초기 픽커 버튼
@@ -202,7 +202,7 @@ struct BackgroundPhotoPicker: View {
     
     // 이미지가 없을 때 보이는 버튼용 픽커
     private var photoPicker: some View {
-        PhotosPicker(selection: $newImage) {
+        PhotosPicker(selection: $newImage, matching: .images) {
             Image(systemName: "plus.circle.fill")
                 .font(.largeTitle)
                 .foregroundStyle(Color(hue: 0, saturation: 0, brightness: 0.88, opacity: 0.7))
