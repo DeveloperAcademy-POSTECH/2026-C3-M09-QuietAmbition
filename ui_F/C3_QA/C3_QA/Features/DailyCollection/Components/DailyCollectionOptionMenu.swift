@@ -38,8 +38,8 @@ struct DailyCollectionOptionMenu: View {
                 )
             }
         }
-        .frame(width: 112)
-        .background(.white.opacity(0.8))
+        .frame(width: 110)
+        .background(.white.opacity(0.85)) // 수정/삭제 버튼이 더 잘 보이도록 투명도 조절 (0.8 -> 0.85)
         .clipShape(RoundedRectangle(cornerRadius: 18))
         .shadow(radius: 8)
     }
@@ -57,7 +57,7 @@ private struct DailyCollectionOptionMenuRow: View {
             Image(systemName: iconName)
         }
         .font(.caption)
-        .bold()
+        //.bold()
         .foregroundStyle(foregroundColor)
         .padding()
     }
