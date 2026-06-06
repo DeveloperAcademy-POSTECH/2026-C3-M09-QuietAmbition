@@ -23,13 +23,14 @@ struct PlacedStickerView: View {
     @GestureState private var dragOffset: CGSize = .zero
     @GestureState private var magnification: CGFloat = 1.0
     @GestureState private var rotationAngle: Angle = .zero
+    var canvasSize: CGSize
     var onChanged: () -> Void
     
     var body: some View {
         Image(uiImage: item.sticker.isStroke ? item.sticker.imageWithStroke : item.sticker.imageWithoutStroke)
             .resizable()
             .scaledToFit()
-            .frame(width: 80, height: 80)
+            .frame(width: canvasSize.width * 0.3, height: canvasSize.width * 0.3)
             .overlay(
                 RoundedRectangle(cornerRadius: 8)
                     .stroke(selectedStickerID == item.id ? Color.blue : Color.clear, lineWidth: 3)
@@ -195,11 +196,16 @@ struct EditView: View {
                                 item: item,
                                 placedStickers: $placedStickers,
                                 selectedStickerID: $selectedStickerID,
-                                onChanged: {saveHistory()}
+                                canvasSize: canvasGeoSize, // 추가
+                                onChanged: { saveHistory() }
                             )
                         }
                     }
-                    .onAppear { canvasGeoSize = geo.size } // 실제 캔버스 크기 저장
+                    .onChange(of: geo.size) { newSize in
+                        canvasGeoSize = newSize
+                    }
+                    .onAppear { canvasGeoSize = geo.size }
+                    
                     .clipShape(RoundedRectangle(cornerRadius: 15)) //캔버스 밖으로 스티커가 나오지 않도록 함.
                     .overlay(
                         RoundedRectangle(cornerRadius: 15)
@@ -309,12 +315,15 @@ struct EditView: View {
             }
 
         }
-        .onAppear {
-            print("stickers count: \(stickers.count)")
-            placedStickers = stickers.map { sticker in
+        .onChange(of: canvasGeoSize) { newSize in
+            guard newSize != .zero else { return }
+            let placements = SmallLayoutPlacement.placements(for: stickers, canvasSize: newSize, optionIndex: selectedLayoutIndex)
+            placedStickers = stickers.enumerated().map { index, sticker in
                 StickerItem(
                     sticker: sticker,
-                    position: CGPoint(x: 150, y: 200)
+                    position: index < placements.count ? placements[index].position : CGPoint(x: newSize.width / 2, y: newSize.height / 2),
+                    scale: index < placements.count ? placements[index].scale : 1.0,
+                    rotation: index < placements.count ? placements[index].rotation : .zero
                 )
             }
         }
