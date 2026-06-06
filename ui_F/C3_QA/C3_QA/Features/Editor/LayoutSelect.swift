@@ -36,8 +36,20 @@ struct LayoutSelect: View {
         self.stickers = stickers
     }
 
+    // LayoutOptionPreview와 같은 비율 계산을 사용해서,
+    // 가운데 영역 안에서 미리보기들이 넘치지 않도록 가로 길이를 정합니다.
+    private var previewHeightMultiplier: CGFloat {
+        switch backgroundState.ratio {
+        case "3:4": return 420 / 326
+        case "4:3": return 244 / 326
+        case "9:16": return 580 / 326
+        case "16:9": return 184 / 326
+        default: return 1
+        }
+    }
+
     var body: some View {
-        VStack {
+        VStack(spacing: 0) {
             // 상단 네비게이션 영역입니다.
             // 왼쪽에는 뒤로가기 버튼, 가운데에는 화면 제목을 둡니다.
             HStack {
@@ -66,41 +78,62 @@ struct LayoutSelect: View {
             }
             .padding(.horizontal)
             .padding(.top, 8)
+            .padding(.bottom, 12)
 
-            // 현재 선택된 레이아웃을 크게 보여주는 메인 미리보기입니다.
-            LayoutOptionPreview(
-                backgroundState: backgroundState,
-                stickers: stickers,
-                optionIndex: selectedLayoutIndex,
-                previewWidth: 270
-            )
-            .padding(20)
+            GeometryReader { geometry in
+                let horizontalPadding: CGFloat = 24
+                let thumbnailSpacing: CGFloat = 12
+                let contentSpacing: CGFloat = 14
+                let guideTextHeight: CGFloat = 34
+                let maxContentWidth = geometry.size.width - horizontalPadding * 2
+                let thumbnailWidth = max(64, (maxContentWidth - thumbnailSpacing * 2) / 3)
+                let thumbnailHeight = thumbnailWidth * previewHeightMultiplier
+                let remainingHeight = geometry.size.height - thumbnailHeight - guideTextHeight - contentSpacing * 4
+                let mainPreviewWidth = min(maxContentWidth, max(120, remainingHeight / previewHeightMultiplier))
 
-            // 사용자에게 선택 방법을 알려주는 안내 문구입니다.
-            Text("3가지 배치 중 가장 마음에 드는 사진을 선택해주세요.")
-                .font(.caption)
-                .foregroundStyle(.white.opacity(0.8))
-                .padding(.horizontal)
+                VStack(spacing: contentSpacing) {
+                    Spacer(minLength: 0)
 
-            Spacer()
-
-            // 하단의 3가지 레이아웃 썸네일 버튼 영역입니다.
-            HStack(spacing: 20) {
-                ForEach(0..<3, id: \.self) { index in
-                    LayoutThumbnailButton(
+                    // 현재 선택된 레이아웃을 크게 보여주는 메인 미리보기입니다.
+                    LayoutOptionPreview(
                         backgroundState: backgroundState,
                         stickers: stickers,
-                        optionIndex: index,
-                        isSelected: selectedLayoutIndex == index
-                    ) {
-                        // 썸네일을 누르면 해당 레이아웃 번호가 선택됩니다.
-                        selectedLayoutIndex = index
-                    }
-                }
-            }
-            .padding(.horizontal)
+                        optionIndex: selectedLayoutIndex,
+                        previewWidth: mainPreviewWidth
+                    )
 
-            Spacer()
+                    // 사용자에게 선택 방법을 알려주는 안내 문구입니다.
+                    Text("3가지 배치 중 가장 마음에 드는 사진을 선택해주세요.")
+                        .font(.caption)
+                        .foregroundStyle(.white.opacity(0.8))
+                        .frame(maxWidth: .infinity, minHeight: guideTextHeight, alignment: .center)
+                        .multilineTextAlignment(.center)
+                        .padding(.horizontal)
+
+                    // 하단의 3가지 레이아웃 썸네일 버튼 영역입니다.
+                    HStack(spacing: thumbnailSpacing) {
+                        ForEach(0..<3, id: \.self) { index in
+                            LayoutThumbnailButton(
+                                backgroundState: backgroundState,
+                                stickers: stickers,
+                                optionIndex: index,
+                                isSelected: selectedLayoutIndex == index,
+                                previewWidth: thumbnailWidth
+                            ) {
+                                // 썸네일을 누르면 해당 레이아웃 번호가 선택됩니다.
+                                selectedLayoutIndex = index
+                            }
+                            .frame(width: thumbnailWidth, height: thumbnailHeight)
+                            .clipped()
+                            .contentShape(Rectangle())
+                        }
+                    }
+                    .frame(width: maxContentWidth, height: thumbnailHeight, alignment: .center)
+
+                    Spacer(minLength: 0)
+                }
+                .frame(width: geometry.size.width, height: geometry.size.height)
+            }
 
             // 선택한 레이아웃 번호를 가지고 다음 화면으로 이동하는 버튼입니다.
             PrimaryNavigationButton(title: "선택하기") {
@@ -110,7 +143,8 @@ struct LayoutSelect: View {
                     selectedLayoutIndex: selectedLayoutIndex
                 )
             }
-            .padding(.top, 8)
+            .padding(.top, 12)
+            .padding(.bottom, 20)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(Color.black)
