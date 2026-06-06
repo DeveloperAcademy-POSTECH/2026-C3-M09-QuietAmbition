@@ -301,6 +301,13 @@ struct EditView: View {
             .padding(.horizontal)
             .foregroundColor(.white)
             .ignoresSafeArea(edges: .top)
+            
+            //TipView 연결
+            if showTip{
+                TipView(isPresented: $showTip)
+                    .ignoresSafeArea()
+            }
+
         }
         .onAppear {
             print("stickers count: \(stickers.count)")
@@ -310,10 +317,6 @@ struct EditView: View {
                     position: CGPoint(x: 150, y: 200)
                 )
             }
-        }
-        .sheet(isPresented: $showTip) {
-            TipView()
-                .presentationDetents([.medium])
         }
         .navigationBarBackButtonHidden(true)
         .statusBarHidden(true)

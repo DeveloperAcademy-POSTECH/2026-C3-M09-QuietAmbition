@@ -8,79 +8,89 @@
 import SwiftUI
 
 struct TipView: View {
-    @Environment(\.dismiss) private var dismiss
-    @State private var appeared = false
+    @Binding var isPresented: Bool
     
-    let tips: [(icon: String, title: String, description: String)] = [
-        ("hand.tap", "스티커 추가", "하단 스티커를 탭하면\n이미지 위에 올라와요"),
-        ("hand.draw", "위치 이동", "스티커를 드래그해서\n원하는 위치로 이동해요"),
-        ("hand.point.up.left", "순서 변경", "하단 스티커를 꾹 눌러서\n드래그하면 순서를 바꿀 수 있어요"),
-        ("trash", "스티커 삭제", "스티커를 꾹 누르면\n삭제할 수 있어요"),
-        ("arrow.uturn.backward", "되돌리기", "실수했을 때 되돌리기\n버튼으로 이전으로 돌아가요"),
-    ]
+    func spotlightBackground() -> some View {
+        Path { path in
+            path.addRect(CGRect(origin: .zero, size: UIScreen.main.bounds.size))
+            
+            // 완료 버튼 구멍 (노치 옆으로 더 올리기)
+            path.addRoundedRect(in: CGRect(x: UIScreen.main.bounds.width - 90, y: 20, width: 80, height: 35), cornerSize: CGSize(width: 16, height: 20))
+
+            // undo/redo 구멍 (더 작게)
+            path.addRoundedRect(in: CGRect(x: 15, y: 70, width: 90, height: 36), cornerSize: CGSize(width: 18, height: 18))
+
+            // 스티커 목록 구멍
+            path.addRoundedRect(in: CGRect(x: 12, y: UIScreen.main.bounds.height - 230, width: UIScreen.main.bounds.width - 24, height: 104), cornerSize: CGSize(width: 18, height: 18))
+        }
+        .fill(Color.black.opacity(0.7), style: FillStyle(eoFill: true))
+        .ignoresSafeArea()
+    }
     
     var body: some View {
         ZStack {
-            Color.black.ignoresSafeArea()
-            
-            VStack(spacing: 0) {
-                Text("편집 도움말")
-                    .font(.subheadline)
-                    .fontWeight(.bold)
-                    .foregroundColor(.white)
-                    .frame(maxWidth: .infinity, alignment: .center)
-                    .padding(.top, 24)
-                    .padding(.bottom, 20)
-                
-                TabView {
-                    ForEach(tips.indices, id: \.self) { i in
-                        VStack(spacing: 20) {
-                            Spacer()
-                            
-                            // 아이콘 + 원
-                            ZStack {
-                                Circle()
-                                    .stroke(Color.white.opacity(0.2), lineWidth: 1)
-                                    .frame(width: 100, height: 100)
-                                Circle()
-                                    .fill(Color.white.opacity(0.08))
-                                    .frame(width: 80, height: 80)
-                                Image(systemName: tips[i].icon)
-                                    .font(.system(size: 36))
-                                    .foregroundColor(.white)
-                            }
-                            .scaleEffect(appeared ? 1 : 0.5)
-                            .opacity(appeared ? 1 : 0)
-                            .animation(.spring(response: 0.5, dampingFraction: 0.6).delay(Double(i) * 0.05), value: appeared)
-                            
-                            // 제목
-                            Text(tips[i].title)
-                                .font(.title2)
-                                .fontWeight(.bold)
-                                .foregroundColor(.white)
-                            
-                            // 설명
-                            Text(tips[i].description)
-                                .font(.body)
-                                .foregroundColor(.white.opacity(0.7))
-                                .multilineTextAlignment(.center)
-                                .lineSpacing(6)
-                            
-                            Spacer()
-                        }
-                        .padding(.horizontal, 40)
-                    }
+            // 검은 반투명 배경
+            spotlightBackground()
+                .onTapGesture {
+                    isPresented = false
                 }
-                .tabViewStyle(.page)
-                .indexViewStyle(.page(backgroundDisplayMode: .always))
+            
+            //완료 버튼
+            VStack(spacing: 4){
+                Image(systemName: "arrow.up")
+                Text("편집 결과를 저장하고 \n완료 화면으로 이동해요")
+                    .multilineTextAlignment(.center)
             }
-        }
-        .onAppear {
-            appeared = true
+            .foregroundColor(.white)
+            .font(.caption2.weight(.semibold))
+            .position(x: UIScreen.main.bounds.width - 60, y: 80)
+            
+            //undo/redo 버튼
+            VStack(spacing: 4){
+                Image(systemName: "arrow.up")
+                Text("편집을 되돌리거나\n다시 실행할 수 있어요")
+                    .multilineTextAlignment(.center)
+            }
+            .foregroundColor(.white)
+            .font(.caption2.weight(.semibold))
+            .position(x: 60, y: 130)
+            
+            //캔버스 설명
+            VStack(spacing: 4){
+                Image(systemName: "hand.draw")
+                    .font(.system(size: 44))
+                Text("드래그로 이동하고 두 손가락으로\n크기와 각도를 조절할 수 있어요")
+                    .multilineTextAlignment(.center)
+            }
+            .foregroundColor(.white)
+            .font(.caption2.weight(.semibold))
+            .position(x: UIScreen.main.bounds.width / 2, y: 360)
+            
+            //스티커 목록 설명
+            VStack(spacing: 4){
+                Text("탭해서 테두리를 바꾸고 길게 눌러\n삭제하거나 순서를 변경할 수 있어요")
+                    .multilineTextAlignment(.center)
+                Image(systemName: "arrow.down")
+            }
+            .foregroundColor(.white)
+            .font(.caption2.weight(.semibold))
+            .position(x: UIScreen.main.bounds.width / 2, y: 600)
+            
+            //화면 하단 닫기
+            VStack {
+                Spacer()
+                Text("화면을 눌러 닫기")
+                    .font(.caption)
+                    .foregroundColor(.white)
+                    .padding(.bottom,30)
+            }
         }
     }
 }
 
 #Preview {
-    TipView()
+    ZStack {
+        Color.gray.ignoresSafeArea()
+        TipView(isPresented: .constant(true))
+    }
 }
