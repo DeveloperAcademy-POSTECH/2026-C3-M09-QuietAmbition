@@ -62,18 +62,12 @@ struct LayoutText: View {
                 .padding(.top, 8)
 
                 ZStack(alignment: .topTrailing) {
-                    LayoutOptionPreview(
+                    AnyLayoutPreview(
                         backgroundState: backgroundState,
                         stickers: stickers,
                         optionIndex: selectedLayoutIndex,
                         previewWidth: isDiaryTextFocused ? 210 : 270
                     )
-//                    AnyLayoutPreview(
-//                        backgroundState: backgroundState,
-//                        stickers: stickers,
-//                        optionIndex: selectedLayoutIndex,
-//                        previewWidth: isDiaryTextFocused ? 210 : 270
-//                    )
 
                     //2. 수정
                     NavigationLink {

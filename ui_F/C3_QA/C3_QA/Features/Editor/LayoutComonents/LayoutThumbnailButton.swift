@@ -29,7 +29,7 @@ struct LayoutThumbnailButton: View {
     var body: some View {
         Button(action: action) {
             // 작은 크기의 레이아웃 미리보기입니다.
-            LayoutOptionPreview(
+            AnyLayoutPreview(
                 backgroundState: backgroundState,
                 stickers: stickers,
                 optionIndex: optionIndex,
@@ -37,14 +37,6 @@ struct LayoutThumbnailButton: View {
                 cornerRadius: 13,
                 showsBorder: false
             )
-//            AnyLayoutPreview(
-//                backgroundState: backgroundState,
-//                stickers: stickers,
-//                optionIndex: optionIndex,
-//                previewWidth: 90,
-//                cornerRadius: 13,
-//                showsBorder: false
-//            )
             .overlay {
                 // 선택된 썸네일이면 흰색 테두리를 보여주고,
                 // 선택되지 않은 썸네일이면 테두리를 숨깁니다.
