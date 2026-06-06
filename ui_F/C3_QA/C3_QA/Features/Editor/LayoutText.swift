@@ -62,7 +62,12 @@ struct LayoutText: View {
                     )
 
                     NavigationLink {
-                        EditView()
+                        EditView(
+                                backgroundState: .constant(backgroundState),
+                                stickers: .constant(stickers),
+                                diaryText: diaryText,
+                                selectedLayoutIndex: selectedLayoutIndex
+                            )
                     } label: {
                         Text("편집")
                             .font(.headline)
