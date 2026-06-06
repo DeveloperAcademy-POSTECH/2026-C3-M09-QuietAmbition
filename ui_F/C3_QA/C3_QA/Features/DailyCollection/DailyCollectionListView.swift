@@ -38,12 +38,12 @@ struct DailyCollectionListView: View {
                 Color.black.ignoresSafeArea()
 
                 VStack(spacing: 0) {
-                    DailyCollectionHeaderView(
-                        title: "하루 모음",
-                        rightIconName: "calendar"
-                    ) {
-                        isShowingMonthPicker = true
-                    }
+//                    DailyCollectionHeaderView(
+//                        title: "하루 모음",
+//                        rightIconName: "calendar"
+//                    ) {
+//                        isShowingMonthPicker = true
+//                    }
 
                     DailyCollectionMonthScrollView(
                         dailyCollections: completedCollections,
@@ -52,7 +52,20 @@ struct DailyCollectionListView: View {
                     )
                 }
             }
-            .toolbar(.hidden, for: .navigationBar)
+            .navigationTitle(Text("하루 모음"))
+            .toolbar {
+                ToolbarItem(placement: .navigationBarTrailing) {
+                    Button {
+                        isShowingMonthPicker = true
+                    } label: {
+                        Image(systemName: "calendar")
+                            .font(.title3)
+                            .foregroundStyle(.white)
+                            .padding(10)
+                    }
+                    .buttonStyle(.plain)
+                }
+            }
             .sheet(isPresented: $isShowingMonthPicker) {
                 MonthYearPickerView(
                     selectedYear: $selectedYear,
