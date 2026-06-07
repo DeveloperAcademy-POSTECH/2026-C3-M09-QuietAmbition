@@ -35,72 +35,70 @@ struct LayoutText: View {
     }
 
     var body: some View {
-        NavigationStack {
-            VStack {
-                ZStack(alignment: .topTrailing) {
-                    AnyLayoutPreview(
+        VStack {
+            ZStack(alignment: .topTrailing) {
+                AnyLayoutPreview(
+                    backgroundState: backgroundState,
+                    stickers: stickers,
+                    optionIndex: selectedLayoutIndex,
+                    previewWidth: isDiaryTextFocused ? 210 : 270
+                )
+
+                //2. 수정
+                NavigationLink {
+                    EditView(
+                            //backgroundState: .constant(backgroundState),
+                            //stickers: .constant(stickers),
+                            backgroundState: $backgroundState,
+                            stickers: $stickers,
+                            diaryText: diaryText,
+                            selectedLayoutIndex: selectedLayoutIndex
+                        )
+                } label: {
+                    Text("편집")
+                        .font(.headline)
+                        .foregroundStyle(.white)
+                        .frame(maxWidth: 80)
+                        .frame(height: 44)
+                        .background(Color.black.opacity(0.6))
+                        .clipShape(Capsule())
+                }
+                .padding(.top, 16)
+                .padding(.trailing, 16)
+            }
+            .padding(20)
+
+            HStack(spacing: 30) {
+                TextField(
+                    "",
+                    text: $diaryText,
+                    prompt: Text("(선택)오늘의 기록을 입력하세요")
+                        .foregroundStyle(.white)
+                )
+                .foregroundStyle(.white)
+                .focused($isDiaryTextFocused)
+            }
+            .padding(.horizontal, 40)
+
+            Spacer()
+
+            //3. 수정
+            PrimaryNavigationButton(title: "완성하기") {
+                DetailView(
                         backgroundState: backgroundState,
                         stickers: stickers,
-                        optionIndex: selectedLayoutIndex,
-                        previewWidth: isDiaryTextFocused ? 210 : 270
+                        selectedLayoutIndex: selectedLayoutIndex,
+                        diaryText: diaryText,
+                        finalImage: nil
                     )
-
-                    //2. 수정
-                    NavigationLink {
-                        EditView(
-                                //backgroundState: .constant(backgroundState),
-                                //stickers: .constant(stickers),
-                                backgroundState: $backgroundState,
-                                stickers: $stickers,
-                                diaryText: diaryText,
-                                selectedLayoutIndex: selectedLayoutIndex
-                            )
-                    } label: {
-                        Text("편집")
-                            .font(.headline)
-                            .foregroundStyle(.white)
-                            .frame(maxWidth: 80)
-                            .frame(height: 44)
-                            .background(Color.black.opacity(0.6))
-                            .clipShape(Capsule())
-                    }
-                    .padding(.top, 16)
-                    .padding(.trailing, 16)
-                }
-                .padding(20)
-
-                HStack(spacing: 30) {
-                    TextField(
-                        "",
-                        text: $diaryText,
-                        prompt: Text("(선택)오늘의 기록을 입력하세요")
-                            .foregroundStyle(.white)
-                    )
-                    .foregroundStyle(.white)
-                    .focused($isDiaryTextFocused)
-                }
-                .padding(.horizontal, 40)
-
-                Spacer()
-
-                //3. 수정
-                PrimaryNavigationButton(title: "완성하기") {
-                    DetailView(
-                            backgroundState: backgroundState,
-                            stickers: stickers,
-                            selectedLayoutIndex: selectedLayoutIndex,
-                            diaryText: diaryText,
-                            finalImage: nil
-                        )
-                }
-                .padding(.top, 8)
             }
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .background(Color.black)
-            .animation(.easeInOut(duration: 0.25), value: isDiaryTextFocused)
-            .navigationTitle("기록 작성")
-            .navigationBarTitleDisplayMode(.inline)
+            .padding(.top, 8)
         }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .background(Color.black)
+        .animation(.easeInOut(duration: 0.25), value: isDiaryTextFocused)
+        .navigationTitle("기록 작성")
+        .navigationBarTitleDisplayMode(.inline)
     }
 }
 

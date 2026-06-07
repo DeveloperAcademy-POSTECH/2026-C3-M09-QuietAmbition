@@ -8,7 +8,7 @@
 import SwiftUI
 import PhotosUI
 
-struct Sticker {
+struct Sticker: Hashable {
     enum StickerLabel {
         case people
         case animal

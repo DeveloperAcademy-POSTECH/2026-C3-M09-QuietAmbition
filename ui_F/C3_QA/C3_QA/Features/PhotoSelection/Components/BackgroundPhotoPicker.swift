@@ -9,7 +9,7 @@ import SwiftUI
 import PhotosUI
 
 // 사용자가 편집한 배경의 최종 상태를 담는 구조체
-struct BackgroundImageState {
+struct BackgroundImageState: Hashable {
     var imageData: Data?       // 원본 이미지 데이터
     var ratio: String          // 선택한 비율 (예: "9:16")
     var scale: CGFloat         // 사용자가 확대한 배율

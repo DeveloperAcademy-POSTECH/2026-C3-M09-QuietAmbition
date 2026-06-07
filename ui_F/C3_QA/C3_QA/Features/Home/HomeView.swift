@@ -9,6 +9,8 @@
 import SwiftUI
 
 struct HomeView: View {
+    @State private var path: [AppRoute] = []
+    
     private let carouselImages = ["reference1", "reference2", "reference3"] // 실제 사용자 사진
     
     private func formattedDate() -> String {
@@ -19,55 +21,57 @@ struct HomeView: View {
     }
     
     var body: some View {
-        VStack(spacing: 0) {
-            // Header row: title + date on left, chevron on right
-            HStack(alignment: .center) {
-                VStack(alignment: .leading, spacing: 8) {
-                    Text("지난 날들의 한 장")
-                        .font(.title2)
-                        .bold()
-                        .foregroundStyle(.white)
-                    Text(formattedDate())
-                        .font(.body)
-                        .foregroundStyle(.white)
+        NavigationStack(path: $path) {
+            VStack(spacing: 0) {
+                // Header row: title + date on left, chevron on right
+                HStack(alignment: .center) {
+                    VStack(alignment: .leading, spacing: 8) {
+                        Text("지난 날들의 한 장")
+                            .font(.title2)
+                            .bold()
+                            .foregroundStyle(.white)
+                        Text(formattedDate())
+                            .font(.body)
+                            .foregroundStyle(.white)
+                    }
+                    Spacer()
+                    NavigationLink {
+                        DailyCollectionListView()
+                    } label: {
+                        Image(systemName: "chevron.right")
+                            .font(.system(size: 17))
+                            .foregroundStyle(.white)
+                            .frame(width: 50, height: 50)
+                    }
+                    .buttonStyle(.plain)
                 }
+                .padding(.leading, 45)
+                .padding(.trailing, 29)
+                .padding(.top, 158)
+                
+                // Carousel reused from onboarding
+                CarouselView(images: carouselImages)
+                    .padding(.top, 20)
+                
                 Spacer()
-                NavigationLink {
-                    DailyCollectionListView()
-                } label: {
-                    Image(systemName: "chevron.right")
-                        .font(.system(size: 17))
-                        .foregroundStyle(.white)
-                        .frame(width: 50, height: 50)
+                Spacer()
+                
+                // Bottom section
+                Text("당신의 하루를 한 장으로 만들어보세요")
+                    .font(.caption)
+                    .foregroundStyle(.white.opacity(0.8))
+                    .multilineTextAlignment(.center)
+                
+                PrimaryNavigationButton(title: "오늘의 하루 한 장 만들기") {
+                    PickPhotosView()
                 }
-                .buttonStyle(.plain)
+                .padding(.top, 8)
             }
-            .padding(.leading, 45)
-            .padding(.trailing, 29)
-            .padding(.top, 158)
-            
-            // Carousel reused from onboarding
-            CarouselView(images: carouselImages)
-                .padding(.top, 20)
-            
-            Spacer()
-            Spacer()
-            
-            // Bottom section
-            Text("당신의 하루를 한 장으로 만들어보세요")
-                .font(.caption)
-                .foregroundStyle(.white.opacity(0.8))
-                .multilineTextAlignment(.center)
-            
-            PrimaryNavigationButton(title: "오늘의 하루 한 장 만들기") {
-                PickPhotosView()
-            }
-            .padding(.top, 8)
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .ignoresSafeArea(edges: .top)
+            .background(Color.black)
+            .navigationBarBackButtonHidden(true)
         }
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .ignoresSafeArea(edges: .top)
-        .background(Color.black)
-        .navigationBarBackButtonHidden(true)
     }
     
 }
