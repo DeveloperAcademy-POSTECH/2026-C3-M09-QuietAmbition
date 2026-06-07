@@ -8,6 +8,25 @@
 import SwiftUI
 import UniformTypeIdentifiers
 
+enum DecorationShape {
+    case star
+    case dot
+}
+
+struct DecorationItem {
+    let position: CGPoint
+    let shape: DecorationShape
+    let size: CGFloat
+    let color: Color
+    let rotation: Angle
+}
+
+struct SmallLayoutResult {
+    let stickerPlacements: [SmallPlacementResult]
+    let decorations: [DecorationItem]
+}
+
+
 struct StickerItem: Identifiable {
     let id: UUID = UUID()
     var sticker: Sticker
@@ -190,6 +209,27 @@ struct EditView: View {
                                 .aspectRatio(contentMode: .fill)
                                 .frame(width: geo.size.width, height: geo.size.height)
                         }
+                        // 별/도트 장식
+                        if placedStickers.count <= 3 && selectedLayoutIndex == 0 {
+                            let result = SmallLayoutPlacement.placements(for: stickers, canvasSize: canvasGeoSize, optionIndex: selectedLayoutIndex)
+                            ForEach(result.decorations.indices, id: \.self) { i in
+                                let deco = result.decorations[i]
+                                if deco.shape == .star {
+                                    Image(systemName: "star.fill")
+                                        .resizable()
+                                        .frame(width: deco.size, height: deco.size)
+                                        .foregroundColor(deco.color)
+                                        .rotationEffect(deco.rotation)
+                                        .position(deco.position)
+                                } else {
+                                    Circle()
+                                        .fill(deco.color)
+                                        .frame(width: deco.size, height: deco.size)
+                                        .position(deco.position)
+                                }
+                            }
+                        }
+                        
                         //스티커 (reversed: 배열 맨 앞이 화면 맨 위에 쌓임)
                         ForEach(placedStickers.reversed()) { item in
                             PlacedStickerView(
@@ -350,14 +390,70 @@ struct EditView: View {
     }
     
     func applyLayout(canvasSize: CGSize) {
-        let placements = SmallLayoutPlacement.placements(for: stickers, canvasSize: canvasSize, optionIndex: selectedLayoutIndex)
-        placedStickers = stickers.enumerated().map { index, sticker in
-            StickerItem(
-                sticker: sticker,
-                position: index < placements.count ? placements[index].position : CGPoint(x: canvasSize.width / 2, y: canvasSize.height / 2),
-                scale: index < placements.count ? placements[index].scale : 1.0,
-                rotation: index < placements.count ? placements[index].rotation : .zero
-            )
+        let mainStickers = stickers.filter { $0.category == .main }
+        let subStickers = stickers.filter { $0.category == .sub }
+        let decoStickers = stickers.filter { $0.category == .decoration }
+        let ordered = mainStickers + subStickers + decoStickers
+
+        let cx = canvasSize.width / 2
+        let cy = canvasSize.height / 2
+        let w = canvasSize.width
+        let h = canvasSize.height
+
+        if stickers.count <= 3 {
+            let result = SmallLayoutPlacement.placements(for: stickers, canvasSize: canvasSize, optionIndex: selectedLayoutIndex)
+            let placements = result.stickerPlacements
+            placedStickers = stickers.enumerated().map { index, sticker in
+                StickerItem(
+                    sticker: sticker,
+                    position: index < placements.count ? placements[index].position : CGPoint(x: cx, y: cy),
+                    scale: index < placements.count ? placements[index].scale : 1.0,
+                    rotation: index < placements.count ? placements[index].rotation : .zero
+                )
+            }
+        } else if stickers.count <= 6 {
+            let positions: [CGPoint]
+            switch selectedLayoutIndex {
+            case 0:
+                positions = [
+                    CGPoint(x: cx, y: cy),
+                    CGPoint(x: cx - w * 0.18, y: cy + h * 0.16),
+                    CGPoint(x: cx + w * 0.20, y: cy - h * 0.10),
+                    CGPoint(x: cx - w * 0.20, y: cy - h * 0.18),
+                    CGPoint(x: cx + w * 0.16, y: cy + h * 0.18),
+                    CGPoint(x: cx, y: cy - h * 0.24)
+                ]
+            case 1:
+                positions = [
+                    CGPoint(x: cx, y: cy),
+                    CGPoint(x: cx - w * 0.24, y: cy + h * 0.22),
+                    CGPoint(x: cx + w * 0.24, y: cy - h * 0.18),
+                    CGPoint(x: cx - w * 0.28, y: cy - h * 0.08),
+                    CGPoint(x: cx + w * 0.26, y: cy + h * 0.10),
+                    CGPoint(x: cx, y: cy - h * 0.30)
+                ]
+            default:
+                positions = Array(repeating: CGPoint(x: cx, y: cy), count: 6)
+            }
+            let scales: [CGFloat] = [2.2, 1.4, 1.4, 0.9, 0.9, 0.9]
+            placedStickers = ordered.enumerated().map { index, sticker in
+                StickerItem(
+                    sticker: sticker,
+                    position: index < positions.count ? positions[index] : CGPoint(x: cx, y: cy),
+                    scale: index < scales.count ? scales[index] : 1.0,
+                    rotation: .zero
+                )
+            }
+        } else {
+            let placements = LargeLayoutPlacement.placements(for: stickers, canvasSize: canvasSize, optionIndex: selectedLayoutIndex)
+            placedStickers = stickers.enumerated().map { index, sticker in
+                StickerItem(
+                    sticker: sticker,
+                    position: index < placements.count ? placements[index].position : CGPoint(x: cx, y: cy),
+                    scale: index < placements.count ? placements[index].scale : 1.0,
+                    rotation: index < placements.count ? placements[index].rotation : .zero
+                )
+            }
         }
     }
 
@@ -389,6 +485,27 @@ struct EditedCanvasSnapshot: View {
                     .resizable()
                     .aspectRatio(contentMode: .fill)
                     .frame(width: canvasSize.width, height: canvasSize.height)
+            }
+            
+            // 별/도트 장식 (1장일 때)
+            if placedStickers.count == 1 {
+                let result = SmallLayoutPlacement.placements(for: placedStickers.map { $0.sticker }, canvasSize: canvasSize, optionIndex: 0)
+                ForEach(result.decorations.indices, id: \.self) { i in
+                    let deco = result.decorations[i]
+                    if deco.shape == .star {
+                        Image(systemName: "star.fill")
+                            .resizable()
+                            .frame(width: deco.size, height: deco.size)
+                            .foregroundColor(deco.color)
+                            .rotationEffect(deco.rotation)
+                            .position(deco.position)
+                    } else {
+                        Circle()
+                            .fill(deco.color)
+                            .frame(width: deco.size, height: deco.size)
+                            .position(deco.position)
+                    }
+                }
             }
 
             //스티커 (reversed: 배열 맨 앞이 화면 맨 위에 쌓임)
