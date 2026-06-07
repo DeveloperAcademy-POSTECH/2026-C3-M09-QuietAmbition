@@ -1,6 +1,8 @@
 import SwiftUI
 
 struct EditorTopBar: View { //취소,완료,Undo,Redo,도움말
+    @Binding var path: [AppRoute]
+    
     let backgroundState: BackgroundImageState
     let stickers: [Sticker]
     let selectedLayoutIndex: Int
@@ -15,7 +17,7 @@ struct EditorTopBar: View { //취소,완료,Undo,Redo,도움말
         VStack(spacing: 16) {
             HStack {
                 Button("취소") {
-                    dismiss()
+                    path.removeLast()
                 }
                 .padding(.horizontal, 15)
                 .padding(.vertical, 3)
@@ -25,14 +27,8 @@ struct EditorTopBar: View { //취소,완료,Undo,Redo,도움말
 
                 Spacer()
 
-                NavigationLink {
-                    DetailView(
-                        backgroundState: backgroundState,
-                        stickers: stickers,
-                        selectedLayoutIndex: selectedLayoutIndex,
-                        diaryText: diaryText,
-                        finalImage: makeFinalImage()
-                    )
+                Button {
+                    path.append(.detailView(backgroundState: backgroundState, stickers: stickers, selectedLayoutIndex: selectedLayoutIndex, diaryText: diaryText, finalImage: makeFinalImage()))
                 } label: {
                     Text("완료")
                         .padding(.horizontal, 15)
