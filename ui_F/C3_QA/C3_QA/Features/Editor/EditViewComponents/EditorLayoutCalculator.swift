@@ -134,7 +134,14 @@ enum EditorLayoutCalculator {
                 CGPoint(x: center.x, y: center.y - height * 0.30)
             ]
         default:
-            return Array(repeating: center, count: 6)
+            return [
+                CGPoint(x: center.x, y: center.y - height * 0.05),
+                CGPoint(x: center.x - width * 0.22, y: center.y + height * 0.20),
+                CGPoint(x: center.x + width * 0.22, y: center.y + height * 0.20),
+                CGPoint(x: center.x - width * 0.28, y: center.y - height * 0.22),
+                CGPoint(x: center.x + width * 0.28, y: center.y - height * 0.22),
+                CGPoint(x: center.x, y: center.y + height * 0.32)
+            ]
         }
     }
 
