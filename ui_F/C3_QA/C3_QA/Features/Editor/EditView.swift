@@ -317,15 +317,11 @@ struct EditView: View {
         }
         .onChange(of: canvasGeoSize) { newSize in
             guard newSize != .zero else { return }
-            let placements = SmallLayoutPlacement.placements(for: stickers, canvasSize: newSize, optionIndex: selectedLayoutIndex)
-            placedStickers = stickers.enumerated().map { index, sticker in
-                StickerItem(
-                    sticker: sticker,
-                    position: index < placements.count ? placements[index].position : CGPoint(x: newSize.width / 2, y: newSize.height / 2),
-                    scale: index < placements.count ? placements[index].scale : 1.0,
-                    rotation: index < placements.count ? placements[index].rotation : .zero
-                )
-            }
+            applyLayout(canvasSize: newSize)
+        }
+        .onAppear {
+            guard canvasGeoSize != .zero else { return }
+            applyLayout(canvasSize: canvasGeoSize)
         }
         .navigationBarBackButtonHidden(true)
         .statusBarHidden(true)
@@ -351,6 +347,18 @@ struct EditView: View {
         guard !redoHistory.isEmpty else { return }
         undohistory.append(placedStickers)
         placedStickers = redoHistory.removeLast()
+    }
+    
+    func applyLayout(canvasSize: CGSize) {
+        let placements = SmallLayoutPlacement.placements(for: stickers, canvasSize: canvasSize, optionIndex: selectedLayoutIndex)
+        placedStickers = stickers.enumerated().map { index, sticker in
+            StickerItem(
+                sticker: sticker,
+                position: index < placements.count ? placements[index].position : CGPoint(x: canvasSize.width / 2, y: canvasSize.height / 2),
+                scale: index < placements.count ? placements[index].scale : 1.0,
+                rotation: index < placements.count ? placements[index].rotation : .zero
+            )
+        }
     }
 
     func renderEditedImage() -> UIImage {
