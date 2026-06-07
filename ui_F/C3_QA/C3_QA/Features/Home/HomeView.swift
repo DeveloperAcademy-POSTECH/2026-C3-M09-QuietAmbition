@@ -35,8 +35,8 @@ struct HomeView: View {
                             .foregroundStyle(.white)
                     }
                     Spacer()
-                    NavigationLink {
-                        DailyCollectionListView()
+                    Button {
+                        path.append(.dailyCollectionListView)
                     } label: {
                         Image(systemName: "chevron.right")
                             .font(.system(size: 17))
@@ -71,6 +71,30 @@ struct HomeView: View {
             .ignoresSafeArea(edges: .top)
             .background(Color.black)
             .navigationBarBackButtonHidden(true)
+            .navigationDestination(for: AppRoute.self) { screen in
+                switch screen {
+                case .dailyCollectionListView:
+                    DailyCollectionListView(path: $path)
+                case .dailyCollectionDetailView(let dailyCollections, let selectedDailyCollection):
+                    DailyCollectionDetailView(dailyCollections: dailyCollections, selectedDailyCollection: selectedDailyCollection)
+                case .pickPhotosView:
+                    PickPhotosView()
+                case .loadingView:
+                    LoadingView()
+                case .layoutSelectView:
+                    LayoutSelect()
+                case .layoutTextView:
+                    LayoutText()
+                case .detailView(let backgroundState, let stickers, let selectedLayoutIndex, let diaryText, let finalImage):
+                    DetailView(
+                        backgroundState: backgroundState,
+                        stickers: stickers,
+                        selectedLayoutIndex: selectedLayoutIndex,
+                        diaryText: diaryText,
+                        finalImage: finalImage
+                    )
+                }
+            }
         }
     }
     

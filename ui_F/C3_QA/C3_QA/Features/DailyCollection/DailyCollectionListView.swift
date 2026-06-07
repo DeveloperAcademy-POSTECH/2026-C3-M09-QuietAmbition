@@ -9,6 +9,8 @@ import SwiftUI
 import SwiftData
 
 struct DailyCollectionListView: View {
+    @Binding var path: [AppRoute]
+    
     /// SwiftData 저장, 수정, 삭제 작업에 사용하는 context
     @Environment(\.modelContext) private var modelContext
 
@@ -38,6 +40,7 @@ struct DailyCollectionListView: View {
 
             VStack(spacing: 0) {
                 DailyCollectionMonthScrollView(
+                    path: $path,
                     dailyCollections: completedCollections,
                     selectedYear: selectedYear,
                     selectedMonth: selectedMonth
@@ -91,5 +94,5 @@ struct DailyCollectionListView: View {
 }
 
 #Preview {
-    DailyCollectionListView()
+    DailyCollectionListView(path: .constant([]))
 }
