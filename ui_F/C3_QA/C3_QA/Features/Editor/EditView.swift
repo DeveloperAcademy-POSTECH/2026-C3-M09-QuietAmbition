@@ -6,9 +6,27 @@
 //
 
 import SwiftUI
-import UniformTypeIdentifiers
 
-struct StickerItem: Identifiable {
+enum DecorationShape { //별과 도트 종류
+    case star
+    case dot
+}
+
+struct DecorationItem { //별/도트/위치/크기/색상/회전 정보
+    let position: CGPoint
+    let shape: DecorationShape
+    let size: CGFloat
+    let color: Color
+    let rotation: Angle
+}
+
+struct SmallLayoutResult { //스티커 배치 및 장식 결과
+    let stickerPlacements: [SmallPlacementResult]
+    let decorations: [DecorationItem]
+}
+
+
+struct StickerItem: Identifiable { //캔버스에 배치된 스티커 하나
     let id: UUID = UUID()
     var sticker: Sticker
     var position: CGPoint = .zero
@@ -16,99 +34,28 @@ struct StickerItem: Identifiable {
     var rotation: Angle = .zero
 }
 
-struct PlacedStickerView: View {
-    let item: StickerItem
-    @Binding var placedStickers: [StickerItem] //전체 스티커 목록
-    @Binding var selectedStickerID: UUID? //선택된 스티커의 ID, 탭하면 값이 바뀌고, 선택된 스티커에 파란 테두리, UUID?는 ?는 아무것도 선택 안됐을 때 nil이 될 수 있다.
-    @GestureState private var dragOffset: CGSize = .zero
-    @GestureState private var magnification: CGFloat = 1.0
-    @GestureState private var rotationAngle: Angle = .zero
-    var canvasSize: CGSize
-    var onChanged: () -> Void
-    
-    var body: some View {
-        Image(uiImage: item.sticker.isStroke ? item.sticker.imageWithStroke : item.sticker.imageWithoutStroke)
-            .resizable()
-            .scaledToFit()
-            .frame(width: canvasSize.width * 0.3, height: canvasSize.width * 0.3)
-            .overlay(
-                RoundedRectangle(cornerRadius: 8)
-                    .stroke(selectedStickerID == item.id ? Color.blue : Color.clear, lineWidth: 3)
-            )
-            .scaleEffect(item.scale * magnification)
-            .rotationEffect(item.rotation + rotationAngle)
-            .position(
-                x: item.position.x + dragOffset.width,
-                y: item.position.y + dragOffset.height
-            )
-            .onTapGesture {
-                selectedStickerID = item.id
-                if let i = placedStickers.firstIndex(where: { $0.id == item.id }) {
-                    placedStickers[i].sticker.isStroke.toggle() // 테두리 토글
-                }
-            }
-            .gesture(
-                DragGesture() //손가락으로 끌 때 감지
-                    .updating($dragOffset) { value, state, _ in
-                        state = value.translation
-                    }
-                    .onEnded { value in //드래그가 끝났을 때 실행
-                        if let i = placedStickers.firstIndex(where: { $0.id == item.id }) { //전체 스티커 배열에서 내 스티커가 몇번째인지 찾는거
-                            placedStickers[i].position.x += value.translation.width //드래그 한 만큼 스티커 x 위치를 옮긴다.
-                            placedStickers[i].position.y += value.translation.height //드래그 한 만큼 스티커 y 위치를 옮긴다.
-                        }
-                        onChanged()
-                    }
-                    .simultaneously(with:
-                        MagnificationGesture()
-                            .updating($magnification) { value, state, _ in
-                                state = value
-                            }
-                            .onEnded { value in
-                                if let i = placedStickers.firstIndex(where: { $0.id == item.id }) {
-                                    placedStickers[i].scale *= value
-                                }
-                                onChanged()
-                            }
-                    )
-                    .simultaneously(with:
-                        RotationGesture()
-                            .updating($rotationAngle) { value, state, _ in
-                                state = value
-                            }
-                            .onEnded { value in
-                                if let i = placedStickers.firstIndex(where: { $0.id == item.id }) {
-                                    placedStickers[i].rotation += value
-                                }
-                                onChanged()
-                            }
-                    )
-            )
-    }
-}
-
 struct EditView: View {
     @Binding var path: [AppRoute]
-    
-    let backgroundState: BackgroundImageState
-    let stickers: [Sticker]
-    var diaryText: String
-    var selectedLayoutIndex: Int
+  
+    let backgroundState: BackgroundImageState //배경 이미지
+    let stickers: [Sticker] //원본 스티커 배열
+    var diaryText: String //일기 텍스트
+    var selectedLayoutIndex: Int //선택된 레이아웃 번호
 
-    @State var selectedStickerID: UUID? = nil
-    @State var draggingItem: Int? = nil
-    @State var scrollOffset: CGFloat = 0
-    @State var placedStickers: [StickerItem] = []
-    @State var showTip: Bool = false
-    @State var undohistory: [[StickerItem]] = []
-    @State var redoHistory: [[StickerItem]] = []
-    @State var canvasGeoSize: CGSize = .zero
-    @Environment(\.dismiss) private var dismiss
+    @State var selectedStickerID: UUID? = nil //선택된 스티커 ID
+    @State var draggingItem: Int? = nil //드래그 중인 스티커 인덱스
+    @State var scrollOffset: CGFloat = 0 //스크롤 위치
+    @State var placedStickers: [StickerItem] = [] //캔버스에 배치된 스티커들
+    @State var showTip: Bool = false //도움말 표시 여부
+    @State var undohistory: [[StickerItem]] = [] //undo
+    @State var redoHistory: [[StickerItem]] = [] //redo
+    @State var canvasGeoSize: CGSize = .zero //캔버스 실제 크기
 
+    //배경 비율
     var canvasAspectRatio: CGFloat {
-        let parts = backgroundState.ratio.split(separator: ":").compactMap { Double($0) }
-        guard parts.count == 2, parts[1] != 0 else { return 1 }
-        return CGFloat(parts[0] / parts[1])
+        let parts = backgroundState.ratio.split(separator: ":").compactMap { Double($0) } // "3:4" → ["3", "4"]
+        guard parts.count == 2, parts[1] != 0 else { return 1 }// → [3.0, 4.0]
+        return CGFloat(parts[0] / parts[1]) // → 0.75
     }
     
     var body: some View {
@@ -116,187 +63,41 @@ struct EditView: View {
             Color.black.ignoresSafeArea()
 
             VStack(spacing: 16) {
-                // 취소 / 완료
-                HStack {
-                    Button("취소") {
-                        path.removeLast()
-                    }
-                        .padding(.horizontal, 15)
-                        .padding(.vertical, 3)
-                        .background(Color.gray.opacity(0.4))
-                        .cornerRadius(20)
-                        .foregroundColor(.white)
+                EditorTopBar( //상단 취소/완료/undo/redo/도움말
+                    backgroundState: backgroundState,
+                    stickers: stickers,
+                    selectedLayoutIndex: selectedLayoutIndex,
+                    diaryText: diaryText,
+                    makeFinalImage: renderEditedImage,
+                    onUndo: undo,
+                    onRedo: redo,
+                    onShowTip: { showTip = true }
+                )
 
-                    Spacer()
-
-                    Button {
-                        path.append(.detailView(backgroundState: backgroundState, stickers: stickers, selectedLayoutIndex: selectedLayoutIndex, diaryText: diaryText, finalImage: renderEditedImage()))
-                    } label: {
-                        Text("완료")
-                            .padding(.horizontal, 15)
-                            .padding(.vertical, 3)
-                            .background(Color.white)
-                            .cornerRadius(20)
-                            .foregroundColor(.black)
-                    }
-                }
-                .padding(.top, 25)
-
-                // 되돌리기 / 편집 / 물음표
-                ZStack {
-                    Text("편집")
-                        .fontWeight(.semibold)
-                        .frame(maxWidth: .infinity, alignment: .center)
-
-                    HStack {
-                        HStack(spacing: 16) {
-                            Button(action: { undo() }) {
-                                Image(systemName: "arrow.uturn.backward")
-                            }
-                            Button(action: { redo()}) {
-                                Image(systemName: "arrow.uturn.forward")
-                            }
-                        }
-                        .padding(.horizontal, 15)
-                        .padding(.vertical, 8)
-                        .background(Color.gray.opacity(0.4))
-                        .cornerRadius(20)
-
-                        Spacer()
-
-                        Button(action: { showTip = true }) {
-                            Image(systemName: "questionmark")
-                                .foregroundColor(.white)
-                                .font(.system(size: 16))
-                                .frame(width: 36, height: 36)
-                                .background(Color.gray.opacity(0.4))
-                                .clipShape(Circle())
-                        }
-                    }
-                }
-
-                // 중앙 캔버스
-                GeometryReader { geo in //캔버스의 실제 크기를 알아내기 위한 컨테이너
-                    ZStack {
-                        //배경 이미지
-                        if let imageData = backgroundState.imageData, //배경 이미지가 있을때만 보여주기. 없으면 검은 배경
-                           let uiImage = UIImage(data: imageData) {
-                            Image(uiImage: uiImage)
-                                .resizable()
-                                .aspectRatio(contentMode: .fill)
-                                .frame(width: geo.size.width, height: geo.size.height)
-                        }
-                        //스티커 (reversed: 배열 맨 앞이 화면 맨 위에 쌓임)
-                        ForEach(placedStickers.reversed()) { item in
-                            PlacedStickerView(
-                                item: item,
-                                placedStickers: $placedStickers,
-                                selectedStickerID: $selectedStickerID,
-                                canvasSize: canvasGeoSize, // 추가
-                                onChanged: { saveHistory() }
-                            )
-                        }
-                    }
-                    .onChange(of: geo.size) { newSize in
-                        canvasGeoSize = newSize
-                    }
-                    .onAppear { canvasGeoSize = geo.size }
-                    
-                    .clipShape(RoundedRectangle(cornerRadius: 15)) //캔버스 밖으로 스티커가 나오지 않도록 함.
-                    .overlay(
-                        RoundedRectangle(cornerRadius: 15)
-                            .stroke(Color.white, lineWidth: 5)
-                    )
-                }
+                EditorCanvasView( //중앙 캔버스
+                    backgroundState: backgroundState,
+                    stickers: stickers,
+                    selectedLayoutIndex: selectedLayoutIndex,
+                    placedStickers: $placedStickers,
+                    selectedStickerID: $selectedStickerID,
+                    canvasSize: $canvasGeoSize,
+                    onStickerWillChange: saveHistory
+                )
                 .aspectRatio(canvasAspectRatio, contentMode: .fit) //캔버스 비율을 포토픽커 선택 비율에 맞게 유지
 
                 Spacer()
 
                 Text("스티커를 눌러서 레이아웃을 변경해보세요.")
-                    .font(.subheadline)
+                    .font(.caption)
                     .foregroundColor(.gray)
 
-                //하단 스티커 목록
-                ScrollView(.horizontal, showsIndicators: false) {
-                    HStack(spacing: 12) {
-                        ForEach(placedStickers.indices, id: \.self) { index in
-                            ZStack(alignment: .topTrailing) {
-                                Image(uiImage: placedStickers[index].sticker.imageWithoutStroke)
-                                    .resizable()
-                                    .scaledToFit()
-                                    .frame(width: 80, height: 80)
-                                    .background(Color.gray)
-                                    .clipShape(RoundedRectangle(cornerRadius: 15))
-                                    .overlay(
-                                        RoundedRectangle(cornerRadius: 15)
-                                            .stroke(selectedStickerID == placedStickers[index].id ? Color.blue : Color.clear, lineWidth: 3)
-                                    )
-                                
-                                // 테두리 on일 때 뱃지 표시
-                                if placedStickers[index].sticker.isStroke {
-                                    Image(systemName: "circle.fill")
-                                        .font(.system(size: 10))
-                                        .foregroundColor(.white)
-                                        .padding(4)
-                                }
-                            }
-                            .onTapGesture {
-                                selectedStickerID = placedStickers[index].id
-                                placedStickers[index].sticker.isStroke.toggle() // 테두리 토글
-                            }
-                            .onDrag { //꾹 누르면 드래그
-                                draggingItem = index //지금 드래그 중인 인덱스가 몇번째인지 저장
-                                return NSItemProvider(object: "\(index)" as NSString) //인덱스 번호를 문자열로 담기
-                            } preview: {
-                                Color.clear
-                                    .frame(width: 1, height: 1)
-                            }
-                            .onDrop(of: [.text], delegate: StickerDropDelegate(
-                                item: index,
-                                placedStickers: $placedStickers,
-                                draggingItem: $draggingItem
-                            ))
-                            .contextMenu {
-                                Button(role: .destructive) {
-                                    saveHistory()
-                                    if selectedStickerID == placedStickers[index].id {
-                                        selectedStickerID = nil
-                                    }
-                                    placedStickers.removeAll { $0.id == placedStickers[index].id }
-                                } label: {
-                                    Label("삭제", systemImage: "trash")
-                                }
-                            }
-                        }                    }
-                    .padding(.horizontal)
-                    .background(
-                        GeometryReader { geo in
-                            Color.clear.preference(key: ScrollOffsetKey.self,
-                                value: -geo.frame(in: .named("scroll")).minX)
-                        }
-                    )
-                }
-                .coordinateSpace(name: "scroll") // ScrollView에 좌표 공간 지정
-                .onPreferenceChange(ScrollOffsetKey.self) { scrollOffset = $0 }
-
-                // 스크롤 바
-                GeometryReader { barGeo in
-                    let contentWidth = CGFloat(placedStickers.count) * 92 + 32
-                    let viewWidth = barGeo.size.width
-                    let barWidth = max(40, viewWidth * viewWidth / contentWidth)
-                    let maxOffset = viewWidth - barWidth
-                    let ratio = contentWidth > viewWidth ? scrollOffset / (contentWidth - viewWidth) : 0
-                    let barOffset = maxOffset * min(max(ratio, 0), 1)
-
-                    ZStack(alignment: .leading) {
-                        Capsule().fill(Color.gray.opacity(0.3)).frame(height: 3)
-                        Capsule().fill(Color.white)
-                            .frame(width: barWidth, height: 3)
-                            .offset(x: barOffset)
-                    }
-                }
-                .frame(height: 3)
-                .padding(.horizontal)
+                StickerToolbarView( //하단 스티커 목록
+                    placedStickers: $placedStickers,
+                    selectedStickerID: $selectedStickerID,
+                    draggingItem: $draggingItem,
+                    scrollOffset: $scrollOffset,
+                    onWillChange: saveHistory
+                )
                 
                 Spacer()
             }
@@ -313,15 +114,11 @@ struct EditView: View {
         }
         .onChange(of: canvasGeoSize) { newSize in
             guard newSize != .zero else { return }
-            let placements = SmallLayoutPlacement.placements(for: stickers, canvasSize: newSize, optionIndex: selectedLayoutIndex)
-            placedStickers = stickers.enumerated().map { index, sticker in
-                StickerItem(
-                    sticker: sticker,
-                    position: index < placements.count ? placements[index].position : CGPoint(x: newSize.width / 2, y: newSize.height / 2),
-                    scale: index < placements.count ? placements[index].scale : 1.0,
-                    rotation: index < placements.count ? placements[index].rotation : .zero
-                )
-            }
+            applyLayout(canvasSize: newSize) //캔버스 크기 바뀌면 배치 다시 계산
+        }
+        .onAppear {
+            guard canvasGeoSize != .zero else { return }
+            applyLayout(canvasSize: canvasGeoSize) //처음 나타날 때 배치 계산
         }
         .navigationBarBackButtonHidden(true)
         .statusBarHidden(true)
@@ -329,18 +126,18 @@ struct EditView: View {
 
     // 현재 상태를 history에 저장
     func saveHistory() {
-        undohistory.append(placedStickers)
-        redoHistory = []
-        if undohistory.count > 20 {
+        undohistory.append(placedStickers) //현재 상태 저장
+        redoHistory = [] //redo 기록 초기화
+        if undohistory.count > 20 { //최대 20개
             undohistory.removeFirst()
         }
     }
 
     // 마지막 저장 상태로 되돌리기
     func undo() {
-        guard !undohistory.isEmpty else { return }
-        redoHistory.append(placedStickers)
-        placedStickers = undohistory.removeLast()
+        guard !undohistory.isEmpty else { return } //guard는 조건이 거짓이면 else를 실행한다. undo 기록이 비어있다면 return, 비어있지 않다면 계속 진행한다.
+        redoHistory.append(placedStickers) //현재 상태를 redo에 저장
+        placedStickers = undohistory.removeLast() //마지막 저장 상태로 복원
     }
     
     func redo() {
@@ -348,90 +145,26 @@ struct EditView: View {
         undohistory.append(placedStickers)
         placedStickers = redoHistory.removeLast()
     }
+    
+    func applyLayout(canvasSize: CGSize) {
+        placedStickers = EditorLayoutCalculator.makeStickerItems(
+            stickers: stickers,
+            canvasSize: canvasSize,
+            selectedLayoutIndex: selectedLayoutIndex
+        )
+    }
 
     func renderEditedImage() -> UIImage {
         let renderer = ImageRenderer(
             content: EditedCanvasSnapshot(
                 backgroundState: backgroundState,
                 placedStickers: placedStickers,
-                canvasSize: canvasGeoSize // 실제 캔버스 크기 사용
+                canvasSize: canvasGeoSize, // 실제 캔버스 크기 사용
+                selectedLayoutIndex: selectedLayoutIndex
             )
         )
         renderer.scale = UIScreen.main.scale
         return renderer.uiImage ?? UIImage()
-    }
-}
-
-struct EditedCanvasSnapshot: View {
-    let backgroundState: BackgroundImageState
-    let placedStickers: [StickerItem]
-    let canvasSize: CGSize
-
-    var body: some View {
-        ZStack {
-            Color.black
-
-            if let imageData = backgroundState.imageData,
-               let uiImage = UIImage(data: imageData) {
-                Image(uiImage: uiImage)
-                    .resizable()
-                    .aspectRatio(contentMode: .fill)
-                    .frame(width: canvasSize.width, height: canvasSize.height)
-            }
-
-            //스티커 (reversed: 배열 맨 앞이 화면 맨 위에 쌓임)
-            ForEach(placedStickers.reversed()) { item in
-                Image(uiImage: item.sticker.isStroke ? item.sticker.imageWithStroke : item.sticker.imageWithoutStroke)
-                    .resizable()
-                    .scaledToFit()
-                    .frame(width: 80, height: 80)
-                    .scaleEffect(item.scale)
-                    .rotationEffect(item.rotation)
-                    .position(item.position)
-            }
-        }
-        .frame(width: canvasSize.width, height: canvasSize.height)
-        .clipShape(RoundedRectangle(cornerRadius: 15))
-        .overlay(
-            RoundedRectangle(cornerRadius: 15)
-                .stroke(Color.white, lineWidth: 5)
-        )
-    }
-}
-
-//드래그 순서 바꾸는 함수
-struct StickerDropDelegate: DropDelegate {
-    let item: Int //스티커 인덱스
-    @Binding var placedStickers: [StickerItem]
-    @Binding var draggingItem: Int? //지금 드래그 중인 스티커의 인덱스, 없으면 nil
-
-    func performDrop(info: DropInfo) -> Bool { //드래그가 완전히 끝났을 때 실행
-        draggingItem = nil
-        return true
-    }
-
-    func dropEntered(info: DropInfo) { //드래그하다가 다른 스티커 위로 올라갔을 때 실행된다.
-        guard let dragging = draggingItem,
-              dragging != item else { return } //드래그중인게 없거나, 자기 자신 위에 올라간 거면 아무것도 하지말라
-
-        withAnimation {
-            placedStickers.move( //배열에서 요소를 다른 위치로 옮기는 함수
-                fromOffsets: IndexSet(integer: dragging), //dragging번째 스티커를 옮기는거
-                toOffset: item > dragging ? item + 1 : item //어디로 옮길지
-            )
-            //스티커가 1, 2, 3, 4 순서로 있을 때
-            //1번을 3번 자리로 옮기면 → item(3) > dragging(1) 이니까 3 + 1 = 4
-            //3번을 1번 자리로 옮기면 → item(1) > dragging(3) 이 아니니까 그냥 1
-            draggingItem = item //순서가 바뀌었으니 드래그 중인 인덱스를 새 위치로 업데이트
-        }
-    }
-}
-
-//스크롤 위치 바 추적
-struct ScrollOffsetKey: PreferenceKey {
-    static var defaultValue: CGFloat = 0
-    static func reduce(value: inout CGFloat, nextValue: () -> CGFloat) {
-        value = nextValue()
     }
 }
 

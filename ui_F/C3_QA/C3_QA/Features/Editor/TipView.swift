@@ -12,10 +12,11 @@ struct TipView: View {
     
     func spotlightBackground() -> some View {
         Path { path in
+            //1. 전체 화면을 검은 사각형으로 채우기
             path.addRect(CGRect(origin: .zero, size: UIScreen.main.bounds.size))
             
             // 완료 버튼 구멍 (노치 옆으로 더 올리기)
-            path.addRoundedRect(in: CGRect(x: UIScreen.main.bounds.width - 90, y: 20, width: 80, height: 35), cornerSize: CGSize(width: 16, height: 20))
+            path.addRoundedRect(in: CGRect(x: UIScreen.main.bounds.width - 90, y: 20, width: 80, height: 35), cornerSize: CGSize(width: 16, height: 20))//x: 화면 오른쪽 끝에서 90pt. y: 위에서 20pt
 
             // undo/redo 구멍 (더 작게)
             path.addRoundedRect(in: CGRect(x: 15, y: 70, width: 90, height: 36), cornerSize: CGSize(width: 18, height: 18))
@@ -23,8 +24,8 @@ struct TipView: View {
             // 스티커 목록 구멍
             path.addRoundedRect(in: CGRect(x: 12, y: UIScreen.main.bounds.height - 230, width: UIScreen.main.bounds.width - 24, height: 104), cornerSize: CGSize(width: 18, height: 18))
         }
-        .fill(Color.black.opacity(0.7), style: FillStyle(eoFill: true))
-        .ignoresSafeArea()
+        .fill(Color.black.opacity(0.7), style: FillStyle(eoFill: true)) //eoFill: true가 겹치는 부분을 구멍으로 만든다.
+        .ignoresSafeArea() //Safe Area를 무시하고 화면 끝까지 채우기
     }
     
     var body: some View {
