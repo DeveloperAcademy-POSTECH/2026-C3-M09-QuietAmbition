@@ -12,8 +12,16 @@ struct LayoutText: View {
     @State private var diaryText = ""
     @FocusState private var isDiaryTextFocused: Bool
 
-    let backgroundState: BackgroundImageState
-    let stickers: [Sticker]
+// ++바뀐 부분++
+//1. 변수 상태 수정함! let -> @State private var로 수정.
+//2. EditView 연결 부분을 수정함!,backgroundState: .constant(backgroundState) ->  backgroundState: $backgroundState,로 수정 stickers도 똑같이 수정
+//3. 완성하기 버튼에서 finalImage: nil 받아오기 추가!(detailView에서 사용함)
+    
+    //    let backgroundState: BackgroundImageState
+    //    let stickers: [Sticker]
+    //1. 수정
+    @State private var backgroundState: BackgroundImageState
+    @State private var stickers: [Sticker]
     let selectedLayoutIndex: Int
 
     init(
@@ -36,9 +44,23 @@ struct LayoutText: View {
                         optionIndex: selectedLayoutIndex,
                         previewWidth: isDiaryTextFocused ? 210 : 270
                     )
+//                    AnyLayoutPreview(
+//                        backgroundState: backgroundState,
+//                        stickers: stickers,
+//                        optionIndex: selectedLayoutIndex,
+//                        previewWidth: isDiaryTextFocused ? 210 : 270
+//                    )
 
+                    //2. 수정
                     NavigationLink {
-                        EditView()
+                        EditView(
+                                //backgroundState: .constant(backgroundState),
+                                //stickers: .constant(stickers),
+                                backgroundState: $backgroundState,
+                                stickers: $stickers,
+                                diaryText: diaryText,
+                                selectedLayoutIndex: selectedLayoutIndex
+                            )
                     } label: {
                         Text("편집")
                             .font(.headline)
@@ -67,14 +89,15 @@ struct LayoutText: View {
 
                 Spacer()
 
+                //3. 수정
                 PrimaryNavigationButton(title: "완성하기") {
                     DetailView(
-                        diaryText: diaryText
-                        // TODO : 이 변수들 가져가시면 됩니다
-//                        backgroundState: backgroundState, 배경
-//                        stickers: stickers, 스티커
-//                        selectedLayoutIndex: selectedLayoutIndex 사용자가 선택한 사진
-                    )
+                            backgroundState: backgroundState,
+                            stickers: stickers,
+                            selectedLayoutIndex: selectedLayoutIndex,
+                            diaryText: diaryText,
+                            finalImage: nil
+                        )
                 }
                 .padding(.top, 8)
             }

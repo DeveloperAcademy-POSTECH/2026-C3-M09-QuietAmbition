@@ -17,33 +17,33 @@ struct OnboardingView: View {
     
     var body: some View {
         VStack(spacing: 0) {
-                HStack {
-                    ForEach(texts.indices, id: \.self) {
-                        Circle()
-                            .fill(self.selection == $0 ? Color(.systemGray6) : Color(.systemGray6).opacity(0.3))
-                            .frame(width: 8, height: 8)
-                    }
+            HStack {
+                ForEach(texts.indices, id: \.self) {
+                    Circle()
+                        .fill(self.selection == $0 ? Color(.systemGray6) : Color(.systemGray6).opacity(0.3))
+                        .frame(width: 8, height: 8)
                 }
-                .padding(.top, 70)
-                
-                TabView(selection: $selection) {
-                    onboardingFirstPage(text: self.texts[0])
-                        .tag(0)
-                    
-                    onboardingSecondPage(text: self.texts[1])
-                        .tag(1)
-                    
-                    onboardingThirdPage(
-                        text: self.texts[2],
-                        onboardingImages: onBoardingImages
-                    )
-                    .tag(2)
-                }
-                .tabViewStyle(.page(indexDisplayMode: .never))
-                .padding(.top, 76)
             }
-            .ignoresSafeArea()
-            .background(.black)
+            .padding(.top, 70)
+            
+            TabView(selection: $selection) {
+                onboardingFirstPage(text: self.texts[0])
+                    .tag(0)
+                
+                onboardingSecondPage(text: self.texts[1])
+                    .tag(1)
+                
+                onboardingThirdPage(
+                    text: self.texts[2],
+                    onboardingImages: onBoardingImages
+                )
+                .tag(2)
+            }
+            .tabViewStyle(.page(indexDisplayMode: .never))
+            .padding(.top, 76)
+        }
+        .ignoresSafeArea(edges: .top)
+        .background(.black)
     }
 }
 
@@ -94,7 +94,7 @@ struct onboardingSecondPage: View {
 struct onboardingThirdPage: View {
     var text: String
     var onboardingImages: [String]
-
+    
     var body: some View {
         VStack(alignment: .center, spacing: 0) {
             Text(self.text)

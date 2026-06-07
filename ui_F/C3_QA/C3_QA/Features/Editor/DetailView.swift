@@ -9,8 +9,11 @@ import SwiftUI
 import Photos
 
 struct DetailView: View {
-    var diaryText: String = ""
-    var selectedImageName: String = "photo1"
+    var backgroundState: BackgroundImageState = BackgroundImageState(imageData: nil, ratio: "1:1", scale: 1.0, offset: .zero)
+    var stickers: [Sticker] = []
+    var selectedLayoutIndex: Int = 0
+    var diaryText: String
+    var finalImage: UIImage? = nil
     
     var body: some View {
         ZStack {
@@ -25,10 +28,7 @@ struct DetailView: View {
                     .frame(maxWidth: .infinity, alignment: .center)
                 
                 // 중앙 이미지
-                ZStack {
-                    LayoutPreviewImage(imageName: selectedImageName)
-                    LayoutPreviewBorder()
-                }
+                finalPreview
                 .padding(.top, 20)
                 .padding(.bottom, 16)
                 
@@ -45,14 +45,7 @@ struct DetailView: View {
                     Spacer()
                     VStack(spacing: 6) {
                         Button(action: {
-                            let renderer = ImageRenderer(content:
-                                                            RoundedRectangle(cornerRadius: 15)
-                                .fill(Color.gray.opacity(1))
-                                .frame(width: 300, height: 400)
-                            )
-                            if let image = renderer.uiImage {
-                                UIImageWriteToSavedPhotosAlbum(image, nil, nil, nil)
-                            }
+                            UIImageWriteToSavedPhotosAlbum(imageToSave(), nil, nil, nil)
                         }){
                             Image(systemName: "square.and.arrow.down")
                                 .font(.system(size: 22))
@@ -104,8 +97,41 @@ struct DetailView: View {
         }
         .navigationBarBackButtonHidden(true)
     }
+
+    @ViewBuilder
+    private var finalPreview: some View {
+        if let finalImage {
+            Image(uiImage: finalImage)
+                .resizable()
+                .scaledToFit()
+                .clipShape(RoundedRectangle(cornerRadius: 15))
+        } else {
+            AnyLayoutPreview(
+                backgroundState: backgroundState,
+                stickers: stickers,
+                optionIndex: selectedLayoutIndex,
+                previewWidth: min(UIScreen.main.bounds.width - 32, 326)
+            )
+        }
+    }
+
+    private func imageToSave() -> UIImage {
+        if let finalImage {
+            return finalImage
+        }
+
+        let renderer = ImageRenderer(content:
+                                        AnyLayoutPreview(
+                                            backgroundState: backgroundState,
+                                            stickers: stickers,
+                                            optionIndex: selectedLayoutIndex,
+                                            previewWidth: min(UIScreen.main.bounds.width - 32, 326)
+                                        )
+        )
+        return renderer.uiImage ?? UIImage()
+    }
 }
 
 #Preview {
-    DetailView(diaryText: "오늘의 기록입니다.", selectedImageName: "photo1")
+    DetailView(diaryText: "오늘의 기록입니다.")
 }
