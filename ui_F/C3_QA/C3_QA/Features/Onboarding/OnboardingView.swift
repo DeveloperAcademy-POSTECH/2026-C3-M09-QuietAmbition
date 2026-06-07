@@ -35,6 +35,7 @@ struct OnboardingView: View {
                     .tag(1)
                 
                 onboardingThirdPage(
+                    isFirstLaunch: $isFirstLaunch,
                     text: self.texts[2],
                     onboardingImages: onBoardingImages
                 )
@@ -93,6 +94,7 @@ struct onboardingSecondPage: View {
 }
 
 struct onboardingThirdPage: View {
+    @Binding var isFirstLaunch: Bool
     var text: String
     var onboardingImages: [String]
     
@@ -107,9 +109,17 @@ struct onboardingThirdPage: View {
                 .padding(.top, 33)
             Spacer()
             PrimaryNavigationButton(title: "나만의 하루 한 장 만들기") {
-                HomeView()
-                    .navigationBarBackButtonHidden(true)
+            Button {
+                isFirstLaunch = false
+            } label: {
+                Text("나만의 하루 한 장 만들기")
+                    .font(.title3.bold())
+                    .frame(maxWidth: .infinity, maxHeight: 40)
             }
+            .buttonStyle(.borderedProminent)
+            .padding(.horizontal, 28)
+            .tint(.white)
+            .foregroundStyle(.black)
         }
     }
 }
