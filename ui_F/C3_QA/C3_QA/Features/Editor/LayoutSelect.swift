@@ -95,7 +95,7 @@ struct LayoutSelect: View {
                     Spacer(minLength: 0)
 
                     // 현재 선택된 레이아웃을 크게 보여주는 메인 미리보기입니다.
-                    LayoutOptionPreview(
+                    AnyLayoutPreview(
                         backgroundState: backgroundState,
                         stickers: stickers,
                         optionIndex: selectedLayoutIndex,
