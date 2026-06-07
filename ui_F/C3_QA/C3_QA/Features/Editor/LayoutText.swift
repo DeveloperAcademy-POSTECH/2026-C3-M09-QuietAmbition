@@ -37,30 +37,6 @@ struct LayoutText: View {
     var body: some View {
         NavigationStack {
             VStack {
-                HStack {
-                    Button {
-                        dismiss()
-                    } label: {
-                        Image(systemName: "chevron.left")
-                            .font(.title2)
-                            .foregroundStyle(.white)
-                    }
-
-                    Spacer()
-
-                    Text("기록 작성")
-                        .font(.title2)
-                        .fontWeight(.bold)
-                        .foregroundStyle(.white)
-
-                    Spacer()
-
-                    Color.clear
-                        .frame(width: 24, height: 24)
-                }
-                .padding(.horizontal)
-                .padding(.top, 8)
-
                 ZStack(alignment: .topTrailing) {
                     AnyLayoutPreview(
                         backgroundState: backgroundState,
@@ -122,7 +98,8 @@ struct LayoutText: View {
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .background(Color.black)
             .animation(.easeInOut(duration: 0.25), value: isDiaryTextFocused)
-            .navigationBarBackButtonHidden(true)
+            .navigationTitle("기록 작성")
+            .navigationBarTitleDisplayMode(.inline)
         }
     }
 }

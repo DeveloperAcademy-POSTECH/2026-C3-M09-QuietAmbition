@@ -29,12 +29,6 @@ struct DailyCollectionDetailView: View {
             Color.black.ignoresSafeArea()
 
             VStack(spacing: 0) {
-                DailyCollectionHeaderView(
-                    title: "하루 모음",
-                    rightIconName: nil,
-                    rightButtonDidTap: nil
-                )
-            
                 TabView(selection: $selectedIndex) {
                     ForEach(dailyCollections.indices, id: \.self) { index in
                         DailyCollectionDetailContentView(
@@ -48,7 +42,8 @@ struct DailyCollectionDetailView: View {
                 .tabViewStyle(.page(indexDisplayMode: .never))
             }
         }
-        .toolbar(.hidden, for: .navigationBar)
+        .navigationTitle("하루 모음")
+        .navigationBarTitleDisplayMode(.inline)
         .onAppear {
             selectedIndex = dailyCollections.firstIndex {
                 $0.id == selectedDailyCollection.id
