@@ -108,7 +108,6 @@ struct onboardingThirdPage: View {
             CarouselView(images: onboardingImages)
                 .padding(.top, 33)
             Spacer()
-            PrimaryNavigationButton(title: "나만의 하루 한 장 만들기") {
             Button {
                 isFirstLaunch = false
             } label: {
