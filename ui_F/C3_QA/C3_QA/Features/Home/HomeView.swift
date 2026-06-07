@@ -62,9 +62,17 @@ struct HomeView: View {
                     .foregroundStyle(.white.opacity(0.8))
                     .multilineTextAlignment(.center)
                 
-                PrimaryNavigationButton(title: "오늘의 하루 한 장 만들기") {
-                    PickPhotosView()
+                Button {
+                    path.append(.pickPhotosView)
+                } label: {
+                    Text("오늘의 하루 한 장 만들기")
+                        .font(.title3.bold())
+                        .frame(maxWidth: .infinity, maxHeight: 40)
                 }
+                .buttonStyle(.borderedProminent)
+                .padding(.horizontal, 28)
+                .tint(.white)
+                .foregroundStyle(.black)
                 .padding(.top, 8)
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -78,15 +86,24 @@ struct HomeView: View {
                 case .dailyCollectionDetailView(let dailyCollections, let selectedDailyCollection):
                     DailyCollectionDetailView(dailyCollections: dailyCollections, selectedDailyCollection: selectedDailyCollection)
                 case .pickPhotosView:
-                    PickPhotosView()
-                case .loadingView:
-                    LoadingView()
-                case .layoutSelectView:
-                    LayoutSelect()
-                case .layoutTextView:
-                    LayoutText()
+                    PickPhotosView(path: $path)
+                case .loadingView(let backgroundState, let stickers):
+                    LoadingView(path: $path, backgroundState: backgroundState, stickers: stickers)
+                case .layoutSelectView(let backgroundState, let stickers):
+                    LayoutSelect(path: $path, backgroundState: backgroundState, stickers: stickers)
+                case .layoutTextView(let backgroundState, let stickers, let selectedLayoutIndex):
+                    LayoutText(path: $path, backgroundState: backgroundState, stickers: stickers, selectedLayoutIndex: selectedLayoutIndex)
+                case .editView(let backgroundState, let stickers, let diaryText, let selectedLayoutIndex):
+                    EditView(
+                        path: $path,
+                        backgroundState: backgroundState,
+                        stickers: stickers,
+                        diaryText: diaryText,
+                        selectedLayoutIndex: selectedLayoutIndex
+                    )
                 case .detailView(let backgroundState, let stickers, let selectedLayoutIndex, let diaryText, let finalImage):
                     DetailView(
+                        path: $path,
                         backgroundState: backgroundState,
                         stickers: stickers,
                         selectedLayoutIndex: selectedLayoutIndex,

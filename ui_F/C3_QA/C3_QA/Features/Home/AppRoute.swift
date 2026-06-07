@@ -15,9 +15,25 @@ enum AppRoute: Hashable {
         selectedDailyCollection: DailyCollection
     )
     case pickPhotosView
-    case loadingView
-    case layoutSelectView
-    case layoutTextView
+    case loadingView(
+        backgroundState: BackgroundImageState,
+        stickers: [Sticker]
+    )
+    case layoutSelectView(
+        backgroundState: BackgroundImageState,
+        stickers: [Sticker]
+    )
+    case layoutTextView(
+        backgroundState: BackgroundImageState,
+        stickers: [Sticker],
+        selectedLayoutIndex: Int
+    )
+    case editView(
+        backgroundState: BackgroundImageState,
+        stickers: [Sticker],
+        diaryText: String,
+        selectedLayoutIndex: Int
+    )
     case detailView(
         backgroundState: BackgroundImageState,
         stickers: [Sticker],

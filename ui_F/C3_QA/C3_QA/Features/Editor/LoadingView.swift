@@ -1,6 +1,8 @@
 import SwiftUI
 
 struct LoadingView: View {
+    @Binding var path: [AppRoute]
+    
     @State private var isStarted = false    // 시작 버튼 클릭 여부
     @State private var isFinished = false   // 5초 애니메이션 종료 여부
     
@@ -16,9 +18,11 @@ struct LoadingView: View {
     let stickers: [Sticker]
     
     init(
+        path: Binding<[AppRoute]>,
         backgroundState: BackgroundImageState = BackgroundImageState(imageData: nil, ratio: "1:1", scale: 1.0, offset: .zero),
         stickers: [Sticker] = []
     ) {
+        self._path = path
         self.backgroundState = backgroundState
         self.stickers = stickers
     }
@@ -77,9 +81,6 @@ struct LoadingView: View {
                     }
                 }
             }
-            .navigationDestination(isPresented: $isFinished) {
-                LayoutSelect(backgroundState: backgroundState, stickers: stickers)
-            }
             .navigationBarBackButtonHidden(true)
     }
     
@@ -106,7 +107,8 @@ struct LoadingView: View {
         // 프로그레스 바가 다 찬 뒤 다음 화면으로 이동
         DispatchQueue.main.asyncAfter(deadline: .now() + 5.0) {
             withAnimation(.easeInOut(duration: 0.5)) {
-                isFinished = true
+                path.removeLast()
+                path.append(.layoutSelectView(backgroundState: backgroundState, stickers: stickers))
             }
         }
     }
@@ -152,6 +154,6 @@ struct SketchyProgressBar: View {
 }
 
 #Preview {
-    LoadingView()
+    LoadingView(path: .constant([]))
 }
  

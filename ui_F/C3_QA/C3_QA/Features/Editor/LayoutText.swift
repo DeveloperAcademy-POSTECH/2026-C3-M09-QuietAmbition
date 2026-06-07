@@ -8,6 +8,8 @@
 import SwiftUI
 
 struct LayoutText: View {
+    @Binding var path: [AppRoute]
+    
     @Environment(\.dismiss) private var dismiss
     @State private var diaryText = ""
     @FocusState private var isDiaryTextFocused: Bool
@@ -25,10 +27,12 @@ struct LayoutText: View {
     let selectedLayoutIndex: Int
 
     init(
+        path: Binding<[AppRoute]>,
         backgroundState: BackgroundImageState = BackgroundImageState(imageData: nil, ratio: "1:1", scale: 1.0, offset: .zero),
         stickers: [Sticker] = [],
         selectedLayoutIndex: Int = 0
     ) {
+        self._path = path
         self.backgroundState = backgroundState
         self.stickers = stickers
         self.selectedLayoutIndex = selectedLayoutIndex
@@ -45,15 +49,8 @@ struct LayoutText: View {
                 )
 
                 //2. 수정
-                NavigationLink {
-                    EditView(
-                            //backgroundState: .constant(backgroundState),
-                            //stickers: .constant(stickers),
-                            backgroundState: $backgroundState,
-                            stickers: $stickers,
-                            diaryText: diaryText,
-                            selectedLayoutIndex: selectedLayoutIndex
-                        )
+                Button {
+                    path.append(.editView(backgroundState: backgroundState, stickers: stickers, diaryText: diaryText, selectedLayoutIndex: selectedLayoutIndex))
                 } label: {
                     Text("편집")
                         .font(.headline)
@@ -83,16 +80,19 @@ struct LayoutText: View {
             Spacer()
 
             //3. 수정
-            PrimaryNavigationButton(title: "완성하기") {
-                DetailView(
-                        backgroundState: backgroundState,
-                        stickers: stickers,
-                        selectedLayoutIndex: selectedLayoutIndex,
-                        diaryText: diaryText,
-                        finalImage: nil
-                    )
+            Button {
+                path.append(.detailView(backgroundState: backgroundState, stickers: stickers, selectedLayoutIndex: selectedLayoutIndex, diaryText: diaryText, finalImage: nil))
+            } label: {
+                Text("완성하기")
+                    .font(.title3.bold())
+                    .frame(maxWidth: .infinity, maxHeight: 40)
             }
+            .buttonStyle(.borderedProminent)
+            .padding(.horizontal, 28)
             .padding(.top, 8)
+            .tint(.white)
+            .foregroundStyle(.black)
+            
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(Color.black)
@@ -103,5 +103,5 @@ struct LayoutText: View {
 }
 
 #Preview {
-    LayoutText()
+    LayoutText(path: .constant([]))
 }

@@ -88,8 +88,10 @@ struct PlacedStickerView: View {
 }
 
 struct EditView: View {
-    @Binding var backgroundState: BackgroundImageState
-    @Binding var stickers: [Sticker]
+    @Binding var path: [AppRoute]
+    
+    let backgroundState: BackgroundImageState
+    let stickers: [Sticker]
     var diaryText: String
     var selectedLayoutIndex: Int
 
@@ -117,7 +119,7 @@ struct EditView: View {
                 // 취소 / 완료
                 HStack {
                     Button("취소") {
-                        dismiss()
+                        path.removeLast()
                     }
                         .padding(.horizontal, 15)
                         .padding(.vertical, 3)
@@ -127,14 +129,8 @@ struct EditView: View {
 
                     Spacer()
 
-                    NavigationLink {
-                        DetailView(
-                            backgroundState: backgroundState,
-                            stickers: stickers,
-                            selectedLayoutIndex: selectedLayoutIndex,
-                            diaryText: diaryText,
-                            finalImage: renderEditedImage()
-                        )
+                    Button {
+                        path.append(.detailView(backgroundState: backgroundState, stickers: stickers, selectedLayoutIndex: selectedLayoutIndex, diaryText: diaryText, finalImage: renderEditedImage()))
                     } label: {
                         Text("완료")
                             .padding(.horizontal, 15)
@@ -442,8 +438,9 @@ struct ScrollOffsetKey: PreferenceKey {
 #Preview {
     NavigationStack {
         EditView(
-            backgroundState: .constant(BackgroundImageState(imageData: nil, ratio: "1:1", scale: 1.0, offset: .zero)), //.constant를 쓰는 이유 -> Preview에서는 실제로 바인딩할 부모뷰가 없어서 .constant()로 임시 바인딩을 만들어서 넘겨준다. .constant는 Binding타입인데 읽기 전용이다.
-            stickers: .constant([]),
+            path: .constant([]),
+            backgroundState: BackgroundImageState(imageData: nil, ratio: "1:1", scale: 1.0, offset: .zero), //.constant를 쓰는 이유 -> Preview에서는 실제로 바인딩할 부모뷰가 없어서 .constant()로 임시 바인딩을 만들어서 넘겨준다. .constant는 Binding타입인데 읽기 전용이다.
+            stickers: [],
             diaryText: "",
             selectedLayoutIndex: 0
         )

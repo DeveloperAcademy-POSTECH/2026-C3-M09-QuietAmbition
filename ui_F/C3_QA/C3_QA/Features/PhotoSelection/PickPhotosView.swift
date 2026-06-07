@@ -11,7 +11,9 @@ import CoreML
 import Vision
 
 struct PickPhotosView: View {
-    init() {
+    init(path: Binding<[AppRoute]>) {
+        self._path = path
+        
         let appearance = UINavigationBarAppearance()
         
         appearance.titleTextAttributes = [
@@ -22,6 +24,8 @@ struct PickPhotosView: View {
         UINavigationBar.appearance().standardAppearance = appearance
         UINavigationBar.appearance().scrollEdgeAppearance = appearance
     }
+    
+    @Binding var path: [AppRoute]
     
     // 1. 기존 BGImageData 대신 전체 상태를 관리할 구조체를 선언
     @State private var backgroundState = BackgroundImageState(imageData: nil, ratio: "1:1", scale: 1.0, offset: .zero)
@@ -57,94 +61,89 @@ struct PickPhotosView: View {
     
     let context = CIContext()
     
-    @State private var showLayoutSelect: Bool = false
-    
     var body: some View {
         ZStack {
-                ScrollView {
-                    // 3. BackgroundPhotoPicker를 호출할 때 바뀐 파라미터에 맞게 값을 넣어줌
-                    BackgroundPhotoPicker(
-                        backgroundState: $backgroundState,
-                        newImage: $newBGImage,
-                        currentRatio: $currentRatio,
-                        showBasicBackgroundModal: $showBasicBackgroundModal
-                    )
-                    .padding(.bottom, 4)
-                    
-                    if isBackgrundPhotoPicked {
-                        RatioSelector(currentRatio: $currentRatio)
-                            .padding(.bottom, 8)
-                        StickerPhotosPicker(imageDatas: $stickerImageDatas, newImages: $newStickerImages)
-                    }
-                    
-                }
-                .padding(.horizontal, 34)
-                .padding(.top, 20)
-                .padding(.bottom, isStickerPhotoPicked ? 60 : 80)
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
-                .navigationTitle(isBackgrundPhotoPicked ? "오늘의 스티커 선택" : "오늘의 배경 선택")
-                .navigationBarTitleDisplayMode(.inline)
-                .background(Color(hue: 0, saturation: 0, brightness: 0.08))
+            ScrollView {
+                // 3. BackgroundPhotoPicker를 호출할 때 바뀐 파라미터에 맞게 값을 넣어줌
+                BackgroundPhotoPicker(
+                    backgroundState: $backgroundState,
+                    newImage: $newBGImage,
+                    currentRatio: $currentRatio,
+                    showBasicBackgroundModal: $showBasicBackgroundModal
+                )
+                .padding(.bottom, 4)
                 
                 if isBackgrundPhotoPicked {
-                    VStack {
-                        Spacer()
-                        
-                        if !isStickerPhotoPicked {
-                            Text("스티커로 사용할 사진은 최대 9장까지 선택할 수 있어요.")
-                                .font(.caption)
-                                .foregroundStyle(.white.opacity(0.8))
-                        }
-                        
-                        Button {
-                            stickers = []
+                    RatioSelector(currentRatio: $currentRatio)
+                        .padding(.bottom, 8)
+                    StickerPhotosPicker(imageDatas: $stickerImageDatas, newImages: $newStickerImages)
+                }
+                
+            }
+            .padding(.horizontal, 34)
+            .padding(.top, 20)
+            .padding(.bottom, isStickerPhotoPicked ? 60 : 80)
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .navigationTitle(isBackgrundPhotoPicked ? "오늘의 스티커 선택" : "오늘의 배경 선택")
+            .navigationBarTitleDisplayMode(.inline)
+            .background(Color(hue: 0, saturation: 0, brightness: 0.08))
+            
+            if isBackgrundPhotoPicked {
+                VStack {
+                    Spacer()
+                    
+                    if !isStickerPhotoPicked {
+                        Text("스티커로 사용할 사진은 최대 9장까지 선택할 수 있어요.")
+                            .font(.caption)
+                            .foregroundStyle(.white.opacity(0.8))
+                    }
+                    
+                    Button {
+                        stickers = []
 
-                            Task {
-                                var collected: [Sticker] = []
-                                await withTaskGroup(of: Sticker?.self) { group in
-                                    for imageData in stickerImageDatas {
-                                        group.addTask {
-                                            await makeSticker(from: imageData)
-                                        }
-                                    }
-                                    for await result in group {
-                                        if let sticker = result {
-                                            collected.append(sticker)
-                                        }
+                        Task {
+                            var collected: [Sticker] = []
+                            await withTaskGroup(of: Sticker?.self) { group in
+                                for imageData in stickerImageDatas {
+                                    group.addTask {
+                                        await makeSticker(from: imageData)
                                     }
                                 }
-
-                                do {
-                                    let classified = try await stickerClassifier.classify(collected)
-                                    await MainActor.run {
-                                        stickers = classified
-                                        showLayoutSelect = true
-                                    }
-                                } catch {
-                                    print("Failed to classify stickers: \(error)")
-                                    await MainActor.run {
-                                        stickers = collected
-                                        showLayoutSelect = true
+                                for await result in group {
+                                    if let sticker = result {
+                                        collected.append(sticker)
                                     }
                                 }
                             }
 
-                        } label: {
-                            Text("하루 한 장 생성 시작하기")
-                                .font(.title3.bold())
-                                .frame(maxWidth: .infinity, maxHeight: 40)
+                            do {
+                                let classified = try await stickerClassifier.classify(collected)
+                                await MainActor.run {
+                                    stickers = classified
+                                    path.append(.loadingView(backgroundState: backgroundState, stickers: stickers))
+                                }
+                            } catch {
+                                print("Failed to classify stickers: \(error)")
+                                await MainActor.run {
+                                    stickers = collected
+                                    path.append(.loadingView(backgroundState: backgroundState, stickers: stickers))
+                                }
+                            }
                         }
-                        .buttonStyle(.borderedProminent)
-                        .padding(.horizontal, 34)
-                        .tint(.white)
-                        .foregroundStyle(isStickerPhotoPicked ? Color(hue: 0, saturation: 0, brightness: 0.15) : Color(hue: 2.4, saturation: 0.03, brightness: 0.58))
-                        .disabled(newStickerImages.count != stickerImageDatas.count || !isStickerPhotoPicked)
-                        .navigationDestination(isPresented: $showLayoutSelect) {
-                            LoadingView(backgroundState: backgroundState, stickers: stickers)
-                        }
+
+                    } label: {
+                        Text("하루 한 장 생성 시작하기")
+                            .font(.title3.bold())
+                            .frame(maxWidth: .infinity, maxHeight: 40)
                     }
+                    .buttonStyle(.borderedProminent)
+                    .padding(.horizontal, 34)
+                    .tint(.white)
+                    .foregroundStyle(isStickerPhotoPicked ? Color(hue: 0, saturation: 0, brightness: 0.15) : Color(hue: 2.4, saturation: 0.03, brightness: 0.58))
+                    .disabled(newStickerImages.count != stickerImageDatas.count || !isStickerPhotoPicked)
                 }
             }
+        }
     }
     
     private func makeSticker(from imageData: Data) async -> Sticker? {
@@ -192,7 +191,5 @@ struct PickPhotosView: View {
 }
 
 #Preview {
-    NavigationStack {
-        PickPhotosView()
-    }
+    PickPhotosView(path: .constant([]))
 }

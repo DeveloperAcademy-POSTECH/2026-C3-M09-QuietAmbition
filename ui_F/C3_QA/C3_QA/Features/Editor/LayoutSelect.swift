@@ -11,8 +11,7 @@ import SwiftUI
 // 배경 이미지와 누끼 스티커들을 받아서 3가지 배치안을 미리 보여주고,
 // 사용자가 선택한 배치안을 다음 화면(LayoutText)으로 넘깁니다.
 struct LayoutSelect: View {
-    // 현재 화면을 닫거나 이전 화면으로 돌아가기 위한 dismiss 환경값입니다.
-    @Environment(\.dismiss) private var dismiss
+    @Binding var path: [AppRoute]
 
     // 현재 선택된 레이아웃 번호입니다.
     // 0, 1, 2 중 하나를 저장합니다.
@@ -29,9 +28,11 @@ struct LayoutSelect: View {
     // LayoutSelect를 만들 때 필요한 데이터를 받는 초기화 함수입니다.
     // 기본값을 넣어두면 프리뷰나 테스트 시에도 화면을 쉽게 띄울 수 있습니다.
     init(
+        path: Binding<[AppRoute]>,
         backgroundState: BackgroundImageState = BackgroundImageState(imageData: nil, ratio: "1:1", scale: 1.0, offset: .zero),
         stickers: [Sticker] = []
     ) {
+        self._path = path
         self.backgroundState = backgroundState
         self.stickers = stickers
     }
@@ -106,15 +107,19 @@ struct LayoutSelect: View {
             }
 
             // 선택한 레이아웃 번호를 가지고 다음 화면으로 이동하는 버튼입니다.
-            PrimaryNavigationButton(title: "선택하기") {
-                LayoutText(
-                    backgroundState: backgroundState,
-                    stickers: stickers,
-                    selectedLayoutIndex: selectedLayoutIndex
-                )
+            Button {
+                path.append(.layoutTextView(backgroundState: backgroundState, stickers: stickers, selectedLayoutIndex: selectedLayoutIndex))
+            } label: {
+                Text("선택하기")
+                    .font(.title3.bold())
+                    .frame(maxWidth: .infinity, maxHeight: 40)
             }
+            .buttonStyle(.borderedProminent)
+            .padding(.horizontal, 28)
             .padding(.top, 12)
             .padding(.bottom, 20)
+            .tint(.white)
+            .foregroundStyle(.black)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(Color.black)
@@ -125,7 +130,5 @@ struct LayoutSelect: View {
 
 // Xcode Canvas에서 LayoutSelect 화면을 미리보기로 확인하기 위한 코드입니다.
 #Preview {
-    NavigationStack {
-        LayoutSelect()
-    }
+    LayoutSelect(path: .constant([]))
 }
