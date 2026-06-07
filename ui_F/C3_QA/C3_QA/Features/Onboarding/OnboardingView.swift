@@ -9,6 +9,7 @@ import SwiftUI
 internal import Combine
 
 struct OnboardingView: View {
+    @Binding var isFirstLaunch: Bool
     @State private var selection: Int = 0
     let texts = ["하루동안 찍은 사진들을 업로드하면",
                  "자동으로 스티커를 생성하고\n사진 다이어리 이미지가 만들어져요",
@@ -115,6 +116,6 @@ struct onboardingThirdPage: View {
 
 #Preview {
     NavigationStack {
-        OnboardingView()
+        OnboardingView(isFirstLaunch: .constant(true))
     }
 }

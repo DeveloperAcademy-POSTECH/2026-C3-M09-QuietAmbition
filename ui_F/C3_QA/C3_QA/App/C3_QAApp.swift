@@ -10,10 +10,14 @@ import SwiftData
 
 @main
 struct C3_QAApp: App {
+    @AppStorage("isFirstLaunch") private var isFirstLaunch: Bool = true
+    
     var body: some Scene {
         WindowGroup {
-            NavigationStack{
-                OnboardingView()
+            if isFirstLaunch {
+                OnboardingView(isFirstLaunch: $isFirstLaunch)
+            } else {
+                HomeView()
             }
         }
         .modelContainer(for: DailyCollection.self)
