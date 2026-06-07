@@ -38,35 +38,6 @@ struct LayoutSelect: View {
 
     var body: some View {
         VStack {
-            // 상단 네비게이션 영역입니다.
-            // 왼쪽에는 뒤로가기 버튼, 가운데에는 화면 제목을 둡니다.
-            HStack {
-                // 이전 화면으로 돌아가는 버튼입니다.
-                Button {
-                    dismiss()
-                } label: {
-                    Image(systemName: "chevron.left")
-                        .font(.title2)
-                        .foregroundStyle(.white)
-                }
-
-                Spacer()
-
-                // 화면 제목입니다.
-                Text("레이아웃 선택")
-                    .font(.title2)
-                    .fontWeight(.bold)
-                    .foregroundStyle(.white)
-
-                Spacer()
-
-                // 왼쪽 뒤로가기 버튼과 균형을 맞추기 위한 빈 공간입니다.
-                Color.clear
-                    .frame(width: 24, height: 24)
-            }
-            .padding(.horizontal)
-            .padding(.top, 8)
-
             // 현재 선택된 레이아웃을 크게 보여주는 메인 미리보기입니다.
             LayoutOptionPreview(
                 backgroundState: backgroundState,
@@ -114,8 +85,8 @@ struct LayoutSelect: View {
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(Color.black)
-        // 기본 네비게이션 백버튼을 숨기고, 위에서 만든 커스텀 뒤로가기 버튼을 사용합니다.
-        .navigationBarBackButtonHidden(true)
+        .navigationTitle("레이아웃 선택")
+        .navigationBarTitleDisplayMode(.inline)
     }
 }
 

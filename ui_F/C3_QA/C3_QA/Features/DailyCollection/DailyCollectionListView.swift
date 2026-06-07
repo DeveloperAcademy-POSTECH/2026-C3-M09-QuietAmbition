@@ -38,13 +38,6 @@ struct DailyCollectionListView: View {
                 Color.black.ignoresSafeArea()
 
                 VStack(spacing: 0) {
-//                    DailyCollectionHeaderView(
-//                        title: "하루 모음",
-//                        rightIconName: "calendar"
-//                    ) {
-//                        isShowingMonthPicker = true
-//                    }
-
                     DailyCollectionMonthScrollView(
                         dailyCollections: completedCollections,
                         selectedYear: selectedYear,
@@ -53,6 +46,7 @@ struct DailyCollectionListView: View {
                 }
             }
             .navigationTitle(Text("하루 모음"))
+            .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .navigationBarTrailing) {
                     Button {
