@@ -1,4 +1,3 @@
-
 import SwiftUI
 
 struct LayoutOptionPreview: View {
@@ -23,7 +22,7 @@ struct LayoutOptionPreview: View {
     // MARK: - 메인, 서브, 장식성 소품 크기 지정
     // 메인 피사체
     private var mainStickerFrameSize: CGSize {
-        CGSize(width: previewWidth * 0.6, height: previewHeight * 0.6)
+        CGSize(width: previewWidth * 0.45, height: previewHeight * 0.45)
     }
 
     // 3안 : 가이드 사각형
@@ -41,7 +40,33 @@ struct LayoutOptionPreview: View {
     
     // 장식성 소품
     private var decorationStickerFrameSize: CGSize {
-        CGSize(width: previewWidth * 0.25, height: previewHeight * 0.25)
+        CGSize(width: previewWidth * 0.2, height: previewHeight * 0.2)
+    }
+
+    private var optionTwoStarPlacements: [(position: CGPoint, size: CGSize, opacity: Double)] {
+        let baseScale = previewWidth / 326
+        let sizes: [CGFloat] = [60, 24, 42, 18, 36, 52, 22, 34, 46, 28].map { $0 * baseScale }
+        let points: [CGPoint] = [
+            CGPoint(x: previewWidth * 0.10, y: previewHeight * 0.13),
+            CGPoint(x: previewWidth * 0.28, y: previewHeight * 0.10),
+            CGPoint(x: previewWidth * 0.18, y: previewHeight * 0.33),
+            CGPoint(x: previewWidth * 0.43, y: previewHeight * 0.27),
+            CGPoint(x: previewWidth * 0.34, y: previewHeight * 0.52),
+            CGPoint(x: previewWidth * 0.60, y: previewHeight * 0.45),
+            CGPoint(x: previewWidth * 0.50, y: previewHeight * 0.70),
+            CGPoint(x: previewWidth * 0.76, y: previewHeight * 0.62),
+            CGPoint(x: previewWidth * 0.68, y: previewHeight * 0.86),
+            CGPoint(x: previewWidth * 0.90, y: previewHeight * 0.82)
+        ]
+
+        return zip(points, sizes).enumerated().map { index, item in
+            let (point, size) = item
+            return (
+                position: point,
+                size: CGSize(width: size, height: size),
+                opacity: index % 2 == 0 ? 0.9 : 0.65
+            )
+        }
     }
 
     // MARK: - 스티커 필터
@@ -82,6 +107,16 @@ struct LayoutOptionPreview: View {
                     .stroke(Color.white, lineWidth: 4)
                     .frame(width: mainGuideFrameSize.width, height: mainGuideFrameSize.height)
                     .position(mainPlacement.position)
+            }
+
+            if optionIndex == 1 {
+                ForEach(Array(optionTwoStarPlacements.enumerated()), id: \.offset) { _, star in
+                    StarShape()
+                        .fill(Color.white)
+                        .frame(width: star.size.width, height: star.size.height)
+                        .position(star.position)
+                        .opacity(star.opacity)
+                }
             }
 
             ForEach(Array(decorationStickers.prefix(layout.decoration.count).enumerated()), id: \.offset) { index, sticker in
@@ -144,20 +179,20 @@ struct LayoutOptionPreview: View {
         case 0:
             return [
                 CGPoint(x: centerX, y: centerY),
-                CGPoint(x: centerX - previewWidth * 0.18, y: centerY + previewHeight * 0.16),
-                CGPoint(x: centerX + previewWidth * 0.20, y: centerY - previewHeight * 0.10),
-                CGPoint(x: centerX - previewWidth * 0.20, y: centerY - previewHeight * 0.18),
-                CGPoint(x: centerX + previewWidth * 0.16, y: centerY + previewHeight * 0.18),
-                CGPoint(x: centerX, y: centerY - previewHeight * 0.24)
+                CGPoint(x: centerX - previewWidth * 0.13, y: centerY + previewHeight * 0.11),
+                CGPoint(x: centerX + previewWidth * 0.15, y: centerY - previewHeight * 0.07),
+                CGPoint(x: centerX - previewWidth * 0.15, y: centerY - previewHeight * 0.13),
+                CGPoint(x: centerX + previewWidth * 0.11, y: centerY + previewHeight * 0.13),
+                CGPoint(x: centerX, y: centerY - previewHeight * 0.17)
             ]
         case 1:
             return [
                 CGPoint(x: centerX, y: centerY),
-                CGPoint(x: centerX - previewWidth * 0.24, y: centerY + previewHeight * 0.22),
-                CGPoint(x: centerX + previewWidth * 0.24, y: centerY - previewHeight * 0.18),
-                CGPoint(x: centerX - previewWidth * 0.28, y: centerY - previewHeight * 0.08),
-                CGPoint(x: centerX + previewWidth * 0.26, y: centerY + previewHeight * 0.10),
-                CGPoint(x: centerX, y: centerY - previewHeight * 0.30)
+                CGPoint(x: centerX - previewWidth * 0.17, y: centerY + previewHeight * 0.15),
+                CGPoint(x: centerX + previewWidth * 0.17, y: centerY - previewHeight * 0.13),
+                CGPoint(x: centerX - previewWidth * 0.20, y: centerY - previewHeight * 0.06),
+                CGPoint(x: centerX + previewWidth * 0.18, y: centerY + previewHeight * 0.07),
+                CGPoint(x: centerX, y: centerY - previewHeight * 0.21)
             ]
         default:
             return [CGPoint(x: centerX, y: centerY)]
@@ -282,7 +317,63 @@ struct LayoutOptionPreview: View {
         return adjustedPlacement(selectedPlacement, placedItems: placedItems)
     }
 
+    private func makeOptionTwoLayoutResult() -> LayoutPreviewResult {
+        let mainOffsetX = -40 * (previewWidth / 326)
+        let mainPosition = clampedPosition(
+            CGPoint(x: previewWidth / 2 + mainOffsetX, y: previewHeight / 2),
+            frameSize: mainStickerFrameSize
+        )
+
+        let mainPlacement: LayoutStickerPlacement? = mainStickers.isEmpty ? nil : LayoutStickerPlacement(
+            position: mainPosition,
+            frameSize: mainStickerFrameSize
+        )
+
+        var placedItems = mainPlacement.map { [$0] } ?? []
+
+        let subBasePositions = [
+            CGPoint(x: previewWidth * 0.74, y: previewHeight * 0.22),
+            CGPoint(x: previewWidth * 0.26, y: previewHeight * 0.80)
+        ]
+
+        let subPlacements = Array(subStickers.prefix(2).enumerated()).map { index, _ in
+            let placement = LayoutStickerPlacement(
+                position: clampedPosition(subBasePositions[index], frameSize: subStickerFrameSize),
+                frameSize: subStickerFrameSize
+            )
+            placedItems.append(placement)
+            return placement
+        }
+
+        let leftDecorationX = decorationStickerFrameSize.width / 2 + 10
+        let rightDecorationX = previewWidth - decorationStickerFrameSize.width / 2 - 10
+        let decorationBasePositions = [
+            CGPoint(x: leftDecorationX, y: previewHeight * 0.25),
+            CGPoint(x: rightDecorationX - 30 , y: previewHeight * 0.80),
+            CGPoint(x: rightDecorationX, y: previewHeight * 0.70)
+        ]
+
+        let decorationPlacements = Array(decorationStickers.prefix(3).enumerated()).map { index, _ in
+            let placement = LayoutStickerPlacement(
+                position: clampedPosition(decorationBasePositions[index], frameSize: decorationStickerFrameSize),
+                frameSize: decorationStickerFrameSize
+            )
+            placedItems.append(placement)
+            return placement
+        }
+
+        return LayoutPreviewResult(
+            main: mainPlacement,
+            sub: subPlacements,
+            decoration: decorationPlacements
+        )
+    }
+
     private func makeLayoutResult(optionIndex: Int) -> LayoutPreviewResult {
+        if optionIndex == 1 {
+            return makeOptionTwoLayoutResult()
+        }
+
         var placedItems: [LayoutStickerPlacement] = []
 
         let mainPlacement: LayoutStickerPlacement?
@@ -337,5 +428,32 @@ struct LayoutOptionPreview: View {
             sub: Array(subPlacements),
             decoration: Array(decorationPlacements)
         )
+    }
+}
+
+private struct StarShape: Shape {
+    func path(in rect: CGRect) -> Path {
+        let center = CGPoint(x: rect.midX, y: rect.midY)
+        let outerRadius = min(rect.width, rect.height) / 2
+        let innerRadius = outerRadius * 0.42
+        var path = Path()
+
+        for index in 0..<10 {
+            let angle = CGFloat(index) * .pi / 5 - .pi / 2
+            let radius = index.isMultiple(of: 2) ? outerRadius : innerRadius
+            let point = CGPoint(
+                x: center.x + cos(angle) * radius,
+                y: center.y + sin(angle) * radius
+            )
+
+            if index == 0 {
+                path.move(to: point)
+            } else {
+                path.addLine(to: point)
+            }
+        }
+
+        path.closeSubpath()
+        return path
     }
 }
