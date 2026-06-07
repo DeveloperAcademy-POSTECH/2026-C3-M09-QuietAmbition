@@ -9,6 +9,8 @@ import SwiftUI
 import SwiftData
 
 struct DailyCollectionListView: View {
+    @Binding var path: [AppRoute]
+    
     /// SwiftData 저장, 수정, 삭제 작업에 사용하는 context
     @Environment(\.modelContext) private var modelContext
 
@@ -33,42 +35,41 @@ struct DailyCollectionListView: View {
     }
 
     var body: some View {
-        NavigationStack {
-            ZStack {
-                Color.black.ignoresSafeArea()
+        ZStack {
+            Color.black.ignoresSafeArea()
 
-                VStack(spacing: 0) {
-                    DailyCollectionMonthScrollView(
-                        dailyCollections: completedCollections,
-                        selectedYear: selectedYear,
-                        selectedMonth: selectedMonth
-                    )
-                }
-            }
-            .navigationTitle(Text("하루 모음"))
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .navigationBarTrailing) {
-                    Button {
-                        isShowingMonthPicker = true
-                    } label: {
-                        Image(systemName: "calendar")
-                            .font(.title3)
-                            .foregroundStyle(.white)
-                            .padding(10)
-                    }
-                    .buttonStyle(.plain)
-                }
-            }
-            .sheet(isPresented: $isShowingMonthPicker) {
-                MonthYearPickerView(
-                    selectedYear: $selectedYear,
-                    selectedMonth: $selectedMonth,
-                    minimumDate: minimumDate,
-                    maximumDate: Date()
+            VStack(spacing: 0) {
+                DailyCollectionMonthScrollView(
+                    path: $path,
+                    dailyCollections: completedCollections,
+                    selectedYear: selectedYear,
+                    selectedMonth: selectedMonth
                 )
-                .presentationDetents([.height(300)])
             }
+        }
+        .navigationTitle(Text("하루 모음"))
+        .navigationBarTitleDisplayMode(.inline)
+        .toolbar {
+            ToolbarItem(placement: .navigationBarTrailing) {
+                Button {
+                    isShowingMonthPicker = true
+                } label: {
+                    Image(systemName: "calendar")
+                        .font(.title3)
+                        .foregroundStyle(.white)
+                        .padding(10)
+                }
+                .buttonStyle(.plain)
+            }
+        }
+        .sheet(isPresented: $isShowingMonthPicker) {
+            MonthYearPickerView(
+                selectedYear: $selectedYear,
+                selectedMonth: $selectedMonth,
+                minimumDate: minimumDate,
+                maximumDate: Date()
+            )
+            .presentationDetents([.height(300)])
         }
         .onAppear {
             insertSampleDataIfNeeded()
@@ -93,5 +94,5 @@ struct DailyCollectionListView: View {
 }
 
 #Preview {
-    DailyCollectionListView()
+    DailyCollectionListView(path: .constant([]))
 }

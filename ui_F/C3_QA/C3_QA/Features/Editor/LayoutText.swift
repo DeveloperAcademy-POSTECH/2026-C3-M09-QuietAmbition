@@ -8,6 +8,8 @@
 import SwiftUI
 
 struct LayoutText: View {
+    @Binding var path: [AppRoute]
+    
     @Environment(\.dismiss) private var dismiss
     @State private var diaryText = ""
     @FocusState private var isDiaryTextFocused: Bool
@@ -25,85 +27,81 @@ struct LayoutText: View {
     let selectedLayoutIndex: Int
 
     init(
+        path: Binding<[AppRoute]>,
         backgroundState: BackgroundImageState = BackgroundImageState(imageData: nil, ratio: "1:1", scale: 1.0, offset: .zero),
         stickers: [Sticker] = [],
         selectedLayoutIndex: Int = 0
     ) {
+        self._path = path
         self.backgroundState = backgroundState
         self.stickers = stickers
         self.selectedLayoutIndex = selectedLayoutIndex
     }
 
     var body: some View {
-        NavigationStack {
-            VStack {
-                ZStack(alignment: .topTrailing) {
-                    AnyLayoutPreview(
-                        backgroundState: backgroundState,
-                        stickers: stickers,
-                        optionIndex: selectedLayoutIndex,
-                        previewWidth: isDiaryTextFocused ? 210 : 270
-                    )
+        VStack {
+            ZStack(alignment: .topTrailing) {
+                AnyLayoutPreview(
+                    backgroundState: backgroundState,
+                    stickers: stickers,
+                    optionIndex: selectedLayoutIndex,
+                    previewWidth: isDiaryTextFocused ? 210 : 270
+                )
 
-                    //2. 수정
-                    NavigationLink {
-                        EditView(
-                                //backgroundState: .constant(backgroundState),
-                                //stickers: .constant(stickers),
-                                backgroundState: $backgroundState,
-                                stickers: $stickers,
-                                diaryText: diaryText,
-                                selectedLayoutIndex: selectedLayoutIndex
-                            )
-                    } label: {
-                        Text("편집")
-                            .font(.headline)
-                            .foregroundStyle(.white)
-                            .frame(maxWidth: 80)
-                            .frame(height: 44)
-                            .background(Color.black.opacity(0.6))
-                            .clipShape(Capsule())
-                    }
-                    .padding(.top, 16)
-                    .padding(.trailing, 16)
+                //2. 수정
+                Button {
+                    path.append(.editView(backgroundState: backgroundState, stickers: stickers, diaryText: diaryText, selectedLayoutIndex: selectedLayoutIndex))
+                } label: {
+                    Text("편집")
+                        .font(.headline)
+                        .foregroundStyle(.white)
+                        .frame(maxWidth: 80)
+                        .frame(height: 44)
+                        .background(Color.black.opacity(0.6))
+                        .clipShape(Capsule())
                 }
-                .padding(20)
-
-                HStack(spacing: 30) {
-                    TextField(
-                        "",
-                        text: $diaryText,
-                        prompt: Text("(선택)오늘의 기록을 입력하세요")
-                            .foregroundStyle(.white)
-                    )
-                    .foregroundStyle(.white)
-                    .focused($isDiaryTextFocused)
-                }
-                .padding(.horizontal, 40)
-
-                Spacer()
-
-                //3. 수정
-                PrimaryNavigationButton(title: "완성하기") {
-                    DetailView(
-                            backgroundState: backgroundState,
-                            stickers: stickers,
-                            selectedLayoutIndex: selectedLayoutIndex,
-                            diaryText: diaryText,
-                            finalImage: nil
-                        )
-                }
-                .padding(.top, 8)
+                .padding(.top, 16)
+                .padding(.trailing, 16)
             }
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .background(Color.black)
-            .animation(.easeInOut(duration: 0.25), value: isDiaryTextFocused)
-            .navigationTitle("기록 작성")
-            .navigationBarTitleDisplayMode(.inline)
+            .padding(20)
+
+            HStack(spacing: 30) {
+                TextField(
+                    "",
+                    text: $diaryText,
+                    prompt: Text("(선택)오늘의 기록을 입력하세요")
+                        .foregroundStyle(.white)
+                )
+                .foregroundStyle(.white)
+                .focused($isDiaryTextFocused)
+            }
+            .padding(.horizontal, 40)
+
+            Spacer()
+
+            //3. 수정
+            Button {
+                path.append(.detailView(backgroundState: backgroundState, stickers: stickers, selectedLayoutIndex: selectedLayoutIndex, diaryText: diaryText, finalImage: nil))
+            } label: {
+                Text("완성하기")
+                    .font(.title3.bold())
+                    .frame(maxWidth: .infinity, maxHeight: 40)
+            }
+            .buttonStyle(.borderedProminent)
+            .padding(.horizontal, 28)
+            .padding(.top, 8)
+            .tint(.white)
+            .foregroundStyle(.black)
+            
         }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .background(Color.black)
+        .animation(.easeInOut(duration: 0.25), value: isDiaryTextFocused)
+        .navigationTitle("기록 작성")
+        .navigationBarTitleDisplayMode(.inline)
     }
 }
 
 #Preview {
-    LayoutText()
+    LayoutText(path: .constant([]))
 }

@@ -9,6 +9,7 @@ import SwiftUI
 internal import Combine
 
 struct OnboardingView: View {
+    @Binding var isFirstLaunch: Bool
     @State private var selection: Int = 0
     let texts = ["하루동안 찍은 사진들을 업로드하면",
                  "자동으로 스티커를 생성하고\n사진 다이어리 이미지가 만들어져요",
@@ -34,6 +35,7 @@ struct OnboardingView: View {
                     .tag(1)
                 
                 onboardingThirdPage(
+                    isFirstLaunch: $isFirstLaunch,
                     text: self.texts[2],
                     onboardingImages: onBoardingImages
                 )
@@ -92,6 +94,7 @@ struct onboardingSecondPage: View {
 }
 
 struct onboardingThirdPage: View {
+    @Binding var isFirstLaunch: Bool
     var text: String
     var onboardingImages: [String]
     
@@ -105,16 +108,23 @@ struct onboardingThirdPage: View {
             CarouselView(images: onboardingImages)
                 .padding(.top, 33)
             Spacer()
-            PrimaryNavigationButton(title: "나만의 하루 한 장 만들기") {
-                HomeView()
-                    .navigationBarBackButtonHidden(true)
+            Button {
+                isFirstLaunch = false
+            } label: {
+                Text("나만의 하루 한 장 만들기")
+                    .font(.title3.bold())
+                    .frame(maxWidth: .infinity, maxHeight: 40)
             }
+            .buttonStyle(.borderedProminent)
+            .padding(.horizontal, 28)
+            .tint(.white)
+            .foregroundStyle(.black)
         }
     }
 }
 
 #Preview {
     NavigationStack {
-        OnboardingView()
+        OnboardingView(isFirstLaunch: .constant(true))
     }
 }

@@ -35,8 +35,10 @@ struct StickerItem: Identifiable { //캔버스에 배치된 스티커 하나
 }
 
 struct EditView: View {
-    @Binding var backgroundState: BackgroundImageState //배경 이미지
-    @Binding var stickers: [Sticker] //원본 스티커 배열
+    @Binding var path: [AppRoute]
+  
+    let backgroundState: BackgroundImageState //배경 이미지
+    let stickers: [Sticker] //원본 스티커 배열
     var diaryText: String //일기 텍스트
     var selectedLayoutIndex: Int //선택된 레이아웃 번호
 
@@ -62,6 +64,7 @@ struct EditView: View {
 
             VStack(spacing: 16) {
                 EditorTopBar( //상단 취소/완료/undo/redo/도움말
+                    path: $path,
                     backgroundState: backgroundState,
                     stickers: stickers,
                     selectedLayoutIndex: selectedLayoutIndex,
@@ -169,8 +172,9 @@ struct EditView: View {
 #Preview {
     NavigationStack {
         EditView(
-            backgroundState: .constant(BackgroundImageState(imageData: nil, ratio: "1:1", scale: 1.0, offset: .zero)), //.constant를 쓰는 이유 -> Preview에서는 실제로 바인딩할 부모뷰가 없어서 .constant()로 임시 바인딩을 만들어서 넘겨준다. .constant는 Binding타입인데 읽기 전용이다.
-            stickers: .constant([]),
+            path: .constant([]),
+            backgroundState: BackgroundImageState(imageData: nil, ratio: "1:1", scale: 1.0, offset: .zero), //.constant를 쓰는 이유 -> Preview에서는 실제로 바인딩할 부모뷰가 없어서 .constant()로 임시 바인딩을 만들어서 넘겨준다. .constant는 Binding타입인데 읽기 전용이다.
+            stickers: [],
             diaryText: "",
             selectedLayoutIndex: 0
         )

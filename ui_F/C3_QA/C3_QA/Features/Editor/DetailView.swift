@@ -9,6 +9,8 @@ import SwiftUI
 import Photos
 
 struct DetailView: View {
+    @Binding var path: [AppRoute]
+    
     var backgroundState: BackgroundImageState = BackgroundImageState(imageData: nil, ratio: "1:1", scale: 1.0, offset: .zero)
     var stickers: [Sticker] = []
     var selectedLayoutIndex: Int = 0
@@ -71,8 +73,8 @@ struct DetailView: View {
                             .foregroundColor(.white)
                     }
                     Spacer()
-                    NavigationLink {
-                        HomeView()
+                    Button {
+                        path.removeAll()
                     } label: {
                         VStack(spacing: 6) {
                             Image(systemName: "house.fill")
@@ -133,5 +135,5 @@ struct DetailView: View {
 }
 
 #Preview {
-    DetailView(diaryText: "오늘의 기록입니다.")
+    DetailView(path: .constant([]), diaryText: "오늘의 기록입니다.")
 }

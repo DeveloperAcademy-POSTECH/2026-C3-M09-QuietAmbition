@@ -11,6 +11,7 @@ import SwiftUI
 /// 하루 모음 데이터를 월별로 묶어 세로 ScrollView로 표시
 /// 사용자가 선택한 연도와 월에 해당하는 섹션으로 자동 스크롤
 struct DailyCollectionMonthScrollView: View {
+    @Binding var path: [AppRoute]
     
     /// 화면에 표시할 하루 모음 배열
     let dailyCollections: [DailyCollection]
@@ -43,6 +44,7 @@ struct DailyCollectionMonthScrollView: View {
 
                     ForEach(monthGroups) { group in
                         DailyCollectionMonthSection(
+                            path: $path,
                             monthText: group.monthText,
                             dailyCollections: group.dailyCollections,
                             allCollections: dailyCollections
