@@ -23,7 +23,7 @@ struct DecorationItem { //별/도트/위치/크기/색상/회전 정보
 struct SmallLayoutResult { //스티커 배치 및 장식 결과
     let stickerPlacements: [SmallPlacementResult]
     let decorations: [DecorationItem]
-}
+}  
 
 
 struct StickerItem: Identifiable { //캔버스에 배치된 스티커 하나
@@ -114,11 +114,11 @@ struct EditView: View {
 
         }
         .onChange(of: canvasGeoSize) { newSize in
-            guard newSize != .zero else { return }
+            guard newSize != .zero else { return } //guard는 조건이 거짓이면 else를 실행한다.
             applyLayout(canvasSize: newSize) //캔버스 크기 바뀌면 배치 다시 계산
         }
         .onAppear {
-            guard canvasGeoSize != .zero else { return }
+            guard canvasGeoSize != .zero else { return } //guard는 조건이 거짓이면 else를 실행한다.
             applyLayout(canvasSize: canvasGeoSize) //처음 나타날 때 배치 계산
         }
         .navigationBarBackButtonHidden(true)
@@ -142,7 +142,7 @@ struct EditView: View {
     }
     
     func redo() {
-        guard !redoHistory.isEmpty else { return }
+        guard !redoHistory.isEmpty else { return } //guard는 조건이 거짓이면 else를 실행한다.
         undohistory.append(placedStickers)
         placedStickers = redoHistory.removeLast()
     }
