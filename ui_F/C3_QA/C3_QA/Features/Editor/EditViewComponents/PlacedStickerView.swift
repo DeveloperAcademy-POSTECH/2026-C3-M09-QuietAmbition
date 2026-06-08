@@ -98,14 +98,15 @@ struct PlacedStickerView: View {
     }
 }
 
-#Preview {
-    NavigationStack {
-        EditView(
-            path: .constant([]),
-            backgroundState: BackgroundImageState(imageData: nil, ratio: "1:1", scale: 1.0, offset: .zero), //.constant를 쓰는 이유 -> Preview에서는 실제로 바인딩할 부모뷰가 없어서 .constant()로 임시 바인딩을 만들어서 넘겨준다. .constant는 Binding타입인데 읽기 전용이다.
-            stickers: [],
-            diaryText: "",
-            selectedLayoutIndex: 0
-        )
-    }
-}
+//#Preview {
+//    NavigationStack {
+//        EditView(
+//            path: .constant([]),
+//            backgroundState: BackgroundImageState(imageData: nil, ratio: "1:1", scale: 1.0, offset: .zero), //.constant를 쓰는 이유 -> Preview에서는 실제로 바인딩할 부모뷰가 없어서 .constant()로 임시 바인딩을 만들어서 넘겨준다. .constant는 Binding타입인데 읽기 전용이다.
+//            stickers: [], editedLayoutState: <#EditedLayoutState?#>,
+//            diaryText: "",
+//            selectedLayoutIndex: 0,
+//            placedStickers: .constant(nil)
+//        )
+//    }
+//}
