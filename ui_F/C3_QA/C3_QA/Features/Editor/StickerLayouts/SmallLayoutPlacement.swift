@@ -72,9 +72,9 @@ struct SmallLayoutPlacement {
                 ]
             default:
                 positionResults = [
-                    make(cx + w * 0.12, cy - h * 0.08, 8, 2.2),
-                    make(cx - w * 0.12, cy + h * 0.1, -12, 1.5),
-                    make(cx + w * 0.15, cy + h * 0.18, -5, 0.9)
+                    make(cx - w * 0.16, cy - h * 0.12, -8, 2.2),
+                    make(cx + w * 0.18, cy + h * 0.08, 12, 1.5),
+                    make(cx + w * 0.28, cy - h * 0.26, 15, 0.9)
                 ]
             }
 
