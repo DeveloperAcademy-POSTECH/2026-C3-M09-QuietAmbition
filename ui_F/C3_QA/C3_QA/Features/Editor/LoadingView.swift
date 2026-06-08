@@ -38,7 +38,7 @@ struct LoadingView: View {
                     VStack(spacing: 30.0) {
                         Spacer()
                         
-                        // 🌟 애니메이션 액자 영역 (화면 높이의 50%, 세로형 비율)
+                        // 애니메이션 액자 영역 (화면 높이의 50%, 세로형 비율)
                         ZStack {
                             // 📸 수정됨: 배경 이미지가 이 박스 안의 가장 아래에 깔립니다.
                             Image("background_pic")
@@ -71,7 +71,7 @@ struct LoadingView: View {
                         
                         // 진행 바
                         SketchyProgressBar(progress: progress)
-                            .frame(width: geo.size.width * 0.8, height: 24.0)
+                            .frame(width: geo.size.width * 0.8, height: 12.0)
                         
                         Spacer()
                     }
@@ -153,7 +153,7 @@ struct SketchyProgressBar: View {
     }
 }
 
-#Preview {
-    LoadingView(path: .constant([]))
-}
- 
+//#Preview {
+//    LoadingView(path: .constant([]))
+//}
+// 
