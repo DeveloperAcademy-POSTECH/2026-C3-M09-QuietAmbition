@@ -79,6 +79,7 @@ struct BackgroundPhotoPicker: View {
                     Spacer()
                 }
             }
+//            .zIndex(1)
             
             RoundedRectangle(cornerRadius: 15)
                 .frame(width: containerWidth + 8, height: backgroundImageHeight + 8)
@@ -187,7 +188,9 @@ struct BackgroundPhotoPicker: View {
                         )
                 }
                 .frame(width: containerWidth, height: backgroundImageHeight)
+                .contentShape(RoundedRectangle(cornerRadius: 15))
                 .clipShape(RoundedRectangle(cornerRadius: 15))
+                .clipped()
                 .onTapGesture {
                     isPickerPresented = true
                 }
