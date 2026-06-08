@@ -1,4 +1,3 @@
-
 import SwiftUI
 
 struct LayoutOptionPreview: View {
@@ -8,7 +7,7 @@ struct LayoutOptionPreview: View {
     let previewWidth: CGFloat // 미리보기 가로
     var cornerRadius: CGFloat = 16 // 미리보기 모서리 둥글기 값
     var showsBorder: Bool = true // 선택된 미리보기에 흰색 테두리
-    
+
 
     private var previewHeight: CGFloat {
         switch backgroundState.ratio {
@@ -23,7 +22,7 @@ struct LayoutOptionPreview: View {
     // MARK: - 메인, 서브, 장식성 소품 크기 지정
     // 메인 피사체
     private var mainStickerFrameSize: CGSize {
-        CGSize(width: previewWidth * 0.6, height: previewHeight * 0.6)
+        CGSize(width: previewWidth * 0.45, height: previewHeight * 0.45)
     }
 
     // 3안 : 가이드 사각형
@@ -33,15 +32,42 @@ struct LayoutOptionPreview: View {
             height: mainStickerFrameSize.height + 20
         )
     }
-    
+
     // 서브
     private var subStickerFrameSize: CGSize {
         CGSize(width: previewWidth * 0.35, height: previewHeight * 0.35)
     }
-    
+
     // 장식성 소품
     private var decorationStickerFrameSize: CGSize {
-        CGSize(width: previewWidth * 0.25, height: previewHeight * 0.25)
+        CGSize(width: previewWidth * 0.2, height: previewHeight * 0.2)
+    }
+
+    // 2번째 레이아웃에서 대각선 방향으로 배치할 별 장식 위치입니다.
+    private var optionTwoStarPlacements: [(position: CGPoint, size: CGSize, opacity: Double)] {
+        let baseScale = previewWidth / 326
+        let sizes: [CGFloat] = [60, 24, 42, 18, 36, 52, 22, 34, 46, 28].map { $0 * baseScale }
+        let points: [CGPoint] = [
+            CGPoint(x: previewWidth * 0.10, y: previewHeight * 0.13),
+            CGPoint(x: previewWidth * 0.28, y: previewHeight * 0.10),
+            CGPoint(x: previewWidth * 0.18, y: previewHeight * 0.33),
+            CGPoint(x: previewWidth * 0.43, y: previewHeight * 0.27),
+            CGPoint(x: previewWidth * 0.34, y: previewHeight * 0.52),
+            CGPoint(x: previewWidth * 0.60, y: previewHeight * 0.45),
+            CGPoint(x: previewWidth * 0.50, y: previewHeight * 0.70),
+            CGPoint(x: previewWidth * 0.76, y: previewHeight * 0.62),
+            CGPoint(x: previewWidth * 0.68, y: previewHeight * 0.86),
+            CGPoint(x: previewWidth * 0.90, y: previewHeight * 0.82)
+        ]
+
+        return zip(points, sizes).enumerated().map { index, item in
+            let (point, size) = item
+            return (
+                position: point,
+                size: CGSize(width: size, height: size),
+                opacity: index % 2 == 0 ? 0.9 : 0.65
+            )
+        }
     }
 
     // MARK: - 스티커 필터
@@ -59,7 +85,18 @@ struct LayoutOptionPreview: View {
 
     // MARK: - 최종 배치 결과, 전체 스티커의 위치 정보
     private var layout: LayoutPreviewResult {
-        makeLayoutResult(optionIndex: optionIndex)
+        MediumLayoutPlacement.makeLayoutResult(
+            mainStickers: mainStickers,
+            subStickers: subStickers,
+            decorationStickers: decorationStickers,
+            previewWidth: previewWidth,
+            previewHeight: previewHeight,
+            mainStickerFrameSize: mainStickerFrameSize,
+            subStickerFrameSize: subStickerFrameSize,
+            decorationStickerFrameSize: decorationStickerFrameSize,
+            mainGuideFrameSize: mainGuideFrameSize,
+            optionIndex: optionIndex
+        )
     }
 
     var body: some View {
@@ -82,6 +119,16 @@ struct LayoutOptionPreview: View {
                     .stroke(Color.white, lineWidth: 4)
                     .frame(width: mainGuideFrameSize.width, height: mainGuideFrameSize.height)
                     .position(mainPlacement.position)
+            }
+
+            if optionIndex == 1 {
+                ForEach(Array(optionTwoStarPlacements.enumerated()), id: \.offset) { _, star in
+                    StarShape()
+                        .fill(Color.white)
+                        .frame(width: star.size.width, height: star.size.height)
+                        .position(star.position)
+                        .opacity(star.opacity)
+                }
             }
 
             ForEach(Array(decorationStickers.prefix(layout.decoration.count).enumerated()), id: \.offset) { index, sticker in
@@ -127,215 +174,31 @@ struct LayoutOptionPreview: View {
     private func stickerImage(for sticker: Sticker) -> UIImage {
         sticker.isStroke ? sticker.imageWithStroke : sticker.imageWithoutStroke
     }
+}
 
-    private func clampedPosition(_ position: CGPoint, frameSize: CGSize) -> CGPoint {
-        let halfWidth = frameSize.width / 2
-        let halfHeight = frameSize.height / 2
-        let clampedX = min(max(position.x, halfWidth), previewWidth - halfWidth)
-        let clampedY = min(max(position.y, halfHeight), previewHeight - halfHeight)
-        return CGPoint(x: clampedX, y: clampedY)
-    }
+private struct StarShape: Shape {
+    func path(in rect: CGRect) -> Path {
+        let center = CGPoint(x: rect.midX, y: rect.midY)
+        let outerRadius = min(rect.width, rect.height) / 2
+        let innerRadius = outerRadius * 0.42
+        var path = Path()
 
-    private func candidatePositions(for optionIndex: Int) -> [CGPoint] {
-        let centerX = previewWidth / 2
-        let centerY = previewHeight / 2
-
-        switch optionIndex {
-        case 0:
-            return [
-                CGPoint(x: centerX, y: centerY),
-                CGPoint(x: centerX - previewWidth * 0.18, y: centerY + previewHeight * 0.16),
-                CGPoint(x: centerX + previewWidth * 0.20, y: centerY - previewHeight * 0.10),
-                CGPoint(x: centerX - previewWidth * 0.20, y: centerY - previewHeight * 0.18),
-                CGPoint(x: centerX + previewWidth * 0.16, y: centerY + previewHeight * 0.18),
-                CGPoint(x: centerX, y: centerY - previewHeight * 0.24)
-            ]
-        case 1:
-            return [
-                CGPoint(x: centerX, y: centerY),
-                CGPoint(x: centerX - previewWidth * 0.24, y: centerY + previewHeight * 0.22),
-                CGPoint(x: centerX + previewWidth * 0.24, y: centerY - previewHeight * 0.18),
-                CGPoint(x: centerX - previewWidth * 0.28, y: centerY - previewHeight * 0.08),
-                CGPoint(x: centerX + previewWidth * 0.26, y: centerY + previewHeight * 0.10),
-                CGPoint(x: centerX, y: centerY - previewHeight * 0.30)
-            ]
-        default:
-            return [CGPoint(x: centerX, y: centerY)]
-        }
-    }
-
-    private func guideFramePositions(center: CGPoint, stickerFrameSize: CGSize) -> [CGPoint] {
-        let halfGuideWidth = mainGuideFrameSize.width / 2
-        let halfGuideHeight = mainGuideFrameSize.height / 2
-        let leftX = center.x - halfGuideWidth
-        let rightX = center.x + halfGuideWidth
-        let topY = center.y - halfGuideHeight
-        let bottomY = center.y + halfGuideHeight
-
-        return [
-            CGPoint(x: leftX, y: topY),
-            CGPoint(x: leftX + halfGuideWidth * 0.35, y: topY),
-            CGPoint(x: leftX, y: topY + halfGuideHeight * 0.35),
-            CGPoint(x: leftX + halfGuideWidth * 0.18, y: topY + halfGuideHeight * 0.18),
-
-            CGPoint(x: rightX, y: bottomY),
-            CGPoint(x: rightX - halfGuideWidth * 0.35, y: bottomY),
-            CGPoint(x: rightX, y: bottomY - halfGuideHeight * 0.35),
-            CGPoint(x: rightX - halfGuideWidth * 0.18, y: bottomY - halfGuideHeight * 0.18)
-        ].map { clampedPosition($0, frameSize: stickerFrameSize) }
-    }
-
-    private func guideFramePlacement(index: Int, center: CGPoint, frameSize: CGSize, placedItems: [LayoutStickerPlacement]) -> LayoutStickerPlacement {
-        let positions = guideFramePositions(center: center, stickerFrameSize: frameSize)
-        let selectedPosition = positions[index % positions.count]
-        let placement = LayoutStickerPlacement(position: selectedPosition, frameSize: frameSize)
-        return adjustedPlacement(placement, placedItems: placedItems)
-    }
-
-    private func overlapArea(_ first: LayoutStickerPlacement, _ second: LayoutStickerPlacement) -> CGFloat {
-        let firstRect = CGRect(
-            x: first.position.x - first.frameSize.width / 2,
-            y: first.position.y - first.frameSize.height / 2,
-            width: first.frameSize.width,
-            height: first.frameSize.height
-        )
-
-        let secondRect = CGRect(
-            x: second.position.x - second.frameSize.width / 2,
-            y: second.position.y - second.frameSize.height / 2,
-            width: second.frameSize.width,
-            height: second.frameSize.height
-        )
-
-        let intersection = firstRect.intersection(secondRect)
-        guard !intersection.isNull else { return 0 }
-        return intersection.width * intersection.height
-    }
-
-    private func placementScore(_ placement: LayoutStickerPlacement, placedItems: [LayoutStickerPlacement], preferCenter: Bool) -> CGFloat {
-        let center = CGPoint(x: previewWidth / 2, y: previewHeight / 2)
-
-        let distanceFromCenter = hypot(placement.position.x - center.x, placement.position.y - center.y)
-
-        let overlapPenalty = placedItems.reduce(CGFloat.zero) { total, item in
-            total + overlapArea(placement, item)
-        }
-
-        return preferCenter ? distanceFromCenter + overlapPenalty * 3 : overlapPenalty * 3 - distanceFromCenter * 0.15
-    }
-
-    private func adjustedPlacement(_ placement: LayoutStickerPlacement, placedItems: [LayoutStickerPlacement]) -> LayoutStickerPlacement {
-        var adjustedPosition = placement.position
-
-        for item in placedItems {
-            let overlap = overlapArea(
-                LayoutStickerPlacement(position: adjustedPosition, frameSize: placement.frameSize),
-                item
+        for index in 0..<10 {
+            let angle = CGFloat(index) * .pi / 5 - .pi / 2
+            let radius = index.isMultiple(of: 2) ? outerRadius : innerRadius
+            let point = CGPoint(
+                x: center.x + cos(angle) * radius,
+                y: center.y + sin(angle) * radius
             )
 
-            let smallerArea = min(
-                placement.frameSize.width * placement.frameSize.height,
-                item.frameSize.width * item.frameSize.height
-            )
-
-            guard smallerArea > 0 else { continue }
-
-            let overlapRatio = overlap / smallerArea
-
-            let allowedOverlapRatio: CGFloat = 0.3
-
-            guard overlapRatio > allowedOverlapRatio else { continue }
-
-            let pushRatio = min((overlapRatio - allowedOverlapRatio) / overlapRatio, 1)
-
-            var directionX = adjustedPosition.x - item.position.x
-            var directionY = adjustedPosition.y - item.position.y
-            let distance = max(hypot(directionX, directionY), 1)
-
-            directionX /= distance
-            directionY /= distance
-
-            let pushDistance = min(placement.frameSize.width, placement.frameSize.height) * pushRatio
-            adjustedPosition.x += directionX * pushDistance
-            adjustedPosition.y += directionY * pushDistance
-            adjustedPosition = clampedPosition(adjustedPosition, frameSize: placement.frameSize)
-        }
-
-        return LayoutStickerPlacement(position: adjustedPosition, frameSize: placement.frameSize)
-    }
-
-    private func bestPlacement(frameSize: CGSize, placedItems: [LayoutStickerPlacement], preferCenter: Bool, optionIndex: Int) -> LayoutStickerPlacement {
-        let candidates = candidatePositions(for: optionIndex).map { position in
-            LayoutStickerPlacement(
-                position: clampedPosition(position, frameSize: frameSize),
-                frameSize: frameSize
-            )
-        }
-
-        let selectedPlacement = candidates.min { first, second in
-            placementScore(first, placedItems: placedItems, preferCenter: preferCenter) < placementScore(second, placedItems: placedItems, preferCenter: preferCenter)
-        } ?? LayoutStickerPlacement(
-            position: clampedPosition(CGPoint(x: previewWidth / 2, y: previewHeight / 2), frameSize: frameSize),
-            frameSize: frameSize
-        )
-
-        return adjustedPlacement(selectedPlacement, placedItems: placedItems)
-    }
-
-    private func makeLayoutResult(optionIndex: Int) -> LayoutPreviewResult {
-        var placedItems: [LayoutStickerPlacement] = []
-
-        let mainPlacement: LayoutStickerPlacement?
-        if !mainStickers.isEmpty {
-            let placement = bestPlacement(frameSize: mainStickerFrameSize, placedItems: placedItems, preferCenter: true, optionIndex: optionIndex)
-            placedItems.append(placement)
-            mainPlacement = placement
-        } else {
-            mainPlacement = nil
-        }
-
-        let subPlacements = Array(subStickers.prefix(2).enumerated()).map { index, _ in
-            let placement: LayoutStickerPlacement
-
-            if optionIndex == 2,
-               let mainPlacement {
-                placement = guideFramePlacement(
-                    index: index * 4,
-                    center: mainPlacement.position,
-                    frameSize: subStickerFrameSize,
-                    placedItems: placedItems
-                )
+            if index == 0 {
+                path.move(to: point)
             } else {
-                placement = bestPlacement(frameSize: subStickerFrameSize, placedItems: placedItems, preferCenter: false, optionIndex: optionIndex)
+                path.addLine(to: point)
             }
-
-            placedItems.append(placement)
-            return placement
         }
 
-        let decorationPlacements = Array(decorationStickers.prefix(3).enumerated()).map { index, _ in
-            let placement: LayoutStickerPlacement
-
-            if optionIndex == 2,
-               let mainPlacement {
-                placement = guideFramePlacement(
-                    index: index + 1,
-                    center: mainPlacement.position,
-                    frameSize: decorationStickerFrameSize,
-                    placedItems: placedItems
-                )
-            } else {
-                placement = bestPlacement(frameSize: decorationStickerFrameSize, placedItems: placedItems, preferCenter: false, optionIndex: optionIndex)
-            }
-
-            placedItems.append(placement)
-            return placement
-        }
-
-        return LayoutPreviewResult(
-            main: mainPlacement,
-            sub: Array(subPlacements),
-            decoration: Array(decorationPlacements)
-        )
+        path.closeSubpath()
+        return path
     }
 }
