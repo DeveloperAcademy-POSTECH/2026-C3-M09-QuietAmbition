@@ -13,15 +13,8 @@ struct LayoutText: View {
     @Environment(\.dismiss) private var dismiss
     @State private var diaryText = ""
     @FocusState private var isDiaryTextFocused: Bool
+    @FocusState private var TextFoucsed: Bool
 
-// ++바뀐 부분++
-//1. 변수 상태 수정함! let -> @State private var로 수정.
-//2. EditView 연결 부분을 수정함!,backgroundState: .constant(backgroundState) ->  backgroundState: $backgroundState,로 수정 stickers도 똑같이 수정
-//3. 완성하기 버튼에서 finalImage: nil 받아오기 추가!(detailView에서 사용함)
-    
-    //    let backgroundState: BackgroundImageState
-    //    let stickers: [Sticker]
-    //1. 수정
     @State private var backgroundState: BackgroundImageState
     @State private var stickers: [Sticker]
     let selectedLayoutIndex: Int
@@ -47,16 +40,18 @@ struct LayoutText: View {
                     optionIndex: selectedLayoutIndex,
                     previewWidth: isDiaryTextFocused ? 210 : 270
                 )
+                .animation(.easeInOut(duration: 0.25), value: isDiaryTextFocused)
 
                 //2. 수정
                 Button {
                     path.append(.editView(backgroundState: backgroundState, stickers: stickers, diaryText: diaryText, selectedLayoutIndex: selectedLayoutIndex))
                 } label: {
                     Text("편집")
-                        .font(.headline)
+                        .font(.system(size:13))
+                        .bold()
                         .foregroundStyle(.white)
-                        .frame(maxWidth: 80)
-                        .frame(height: 44)
+                        .frame(maxWidth: 65)
+                        .frame(height: 30)
                         .background(Color.black.opacity(0.6))
                         .clipShape(Capsule())
                 }
@@ -65,16 +60,21 @@ struct LayoutText: View {
             }
             .padding(20)
 
-            HStack(spacing: 30) {
-                TextField(
-                    "",
-                    text: $diaryText,
-                    prompt: Text("(선택)오늘의 기록을 입력하세요")
-                        .foregroundStyle(.white)
-                )
-                .foregroundStyle(.white)
-                .focused($isDiaryTextFocused)
+            ZStack(alignment: .topLeading) {
+                if diaryText.isEmpty {
+                    Text("(선택)오늘의 기록을 입력하세요")
+                        .foregroundStyle(.white.opacity(0.7))
+                        .padding(.top, 8)
+                        .padding(.leading, 5)
+                }
+
+                TextEditor(text: $diaryText)
+                    .foregroundStyle(.white)
+                    .focused($isDiaryTextFocused)
+                    .scrollContentBackground(.hidden)
+                    .background(Color.clear)
             }
+            .frame(maxHeight: isDiaryTextFocused ? 150 : .infinity)
             .padding(.horizontal, 40)
 
             Spacer()
@@ -96,9 +96,13 @@ struct LayoutText: View {
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(Color.black)
-        .animation(.easeInOut(duration: 0.25), value: isDiaryTextFocused)
+        .onTapGesture {
+            isDiaryTextFocused = false
+            TextFoucsed = false // 빈 배경 클릭 시 포커스 해제
+        }
         .navigationTitle("기록 작성")
         .navigationBarTitleDisplayMode(.inline)
+        .ignoresSafeArea(.keyboard, edges: .bottom)
     }
 }
 

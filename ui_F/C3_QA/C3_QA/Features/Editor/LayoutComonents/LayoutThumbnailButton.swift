@@ -38,10 +38,8 @@ struct LayoutThumbnailButton: View {
                 showsBorder: false
             )
             .overlay {
-                // 선택된 썸네일이면 흰색 테두리를 보여주고,
-                // 선택되지 않은 썸네일이면 테두리를 숨깁니다.
                 RoundedRectangle(cornerRadius: 13)
-                    .stroke(isSelected ? Color.white : Color.clear, lineWidth: 4)
+                    .strokeBorder(isSelected ? Color.white : Color.clear, lineWidth: 2)
             }
         }
         // 버튼 기본 효과를 제거해서 이미지 썸네일처럼 보이게 합니다.

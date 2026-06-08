@@ -95,11 +95,11 @@ struct LayoutSelect: View {
                                 selectedLayoutIndex = index
                             }
                             .frame(width: thumbnailWidth, height: thumbnailHeight)
-                            .clipped()
+                            // .clipped()
                             .contentShape(Rectangle())
                         }
                     }
-                    .frame(width: maxContentWidth, height: thumbnailHeight, alignment: .center)
+                    .frame(width: maxContentWidth+30, height: thumbnailHeight+30, alignment: .center)
 
                     Spacer(minLength: 0)
                 }
