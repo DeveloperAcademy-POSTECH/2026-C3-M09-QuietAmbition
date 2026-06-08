@@ -21,11 +21,11 @@ enum EditorLayoutCalculator {
         }
 
         if stickers.count <= 6 { //4-6장
-            return makeMediumLayout(
+            return MediumLayoutPlacement.stickerItems(
                 stickers: stickers,
                 canvasSize: canvasSize,
-                selectedLayoutIndex: selectedLayoutIndex,
-                center: center
+                optionIndex: selectedLayoutIndex,
+                fallbackPosition: center
             )
         }
 
@@ -65,86 +65,9 @@ enum EditorLayoutCalculator {
             )
             result.append(item) // 배열에 추가
         }
- 
+
         return result // 완성된 배열 반환
     }
-
-    private static func makeMediumLayout(
-        stickers: [Sticker],
-        canvasSize: CGSize,
-        selectedLayoutIndex: Int,
-        center: CGPoint
-    ) -> [StickerItem] {
-        var orderedStickers: [Sticker] = []
-        for sticker in stickers where sticker.category == .main { orderedStickers.append(sticker) }
-        for sticker in stickers where sticker.category == .sub { orderedStickers.append(sticker) }
-        for sticker in stickers where sticker.category == .decoration { orderedStickers.append(sticker) }
-
-        let positions = mediumPositions(
-            canvasSize: canvasSize,
-            selectedLayoutIndex: selectedLayoutIndex,
-            center: center
-        )
-        let scales: [CGFloat] = [2.2, 1.4, 1.4, 0.9, 0.9, 0.9]
-
-        var result: [StickerItem] = []
-
-        for index in orderedStickers.indices {
-            let sticker = orderedStickers[index]
-            let position = index < positions.count ? positions[index] : center
-            let scale = index < scales.count ? scales[index] : 1.0
-
-            let item = StickerItem(
-                sticker: sticker,
-                position: position,
-                scale: scale,
-                rotation: Angle.zero
-            )
-            result.append(item)
-        }
-
-        return result
-    }
-
-    private static func mediumPositions(
-        canvasSize: CGSize,
-        selectedLayoutIndex: Int,
-        center: CGPoint
-    ) -> [CGPoint] {
-        let width = canvasSize.width
-        let height = canvasSize.height
-
-        switch selectedLayoutIndex {
-        case 0:
-            return [
-                center,
-                CGPoint(x: center.x - width * 0.18, y: center.y + height * 0.16),
-                CGPoint(x: center.x + width * 0.20, y: center.y - height * 0.10),
-                CGPoint(x: center.x - width * 0.20, y: center.y - height * 0.18),
-                CGPoint(x: center.x + width * 0.16, y: center.y + height * 0.18),
-                CGPoint(x: center.x, y: center.y - height * 0.24)
-            ]
-        case 1:
-            return [
-                center,
-                CGPoint(x: center.x - width * 0.24, y: center.y + height * 0.22),
-                CGPoint(x: center.x + width * 0.24, y: center.y - height * 0.18),
-                CGPoint(x: center.x - width * 0.28, y: center.y - height * 0.08),
-                CGPoint(x: center.x + width * 0.26, y: center.y + height * 0.10),
-                CGPoint(x: center.x, y: center.y - height * 0.30)
-            ]
-        default:
-            return [
-                CGPoint(x: center.x, y: center.y - height * 0.05),
-                CGPoint(x: center.x - width * 0.22, y: center.y + height * 0.20),
-                CGPoint(x: center.x + width * 0.22, y: center.y + height * 0.20),
-                CGPoint(x: center.x - width * 0.28, y: center.y - height * 0.22),
-                CGPoint(x: center.x + width * 0.28, y: center.y - height * 0.22),
-                CGPoint(x: center.x, y: center.y + height * 0.32)
-            ]
-        }
-    }
-
     private static func makeLargeLayout(
         stickers: [Sticker],
         canvasSize: CGSize,

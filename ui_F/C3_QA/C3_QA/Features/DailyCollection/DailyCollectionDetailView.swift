@@ -42,8 +42,8 @@ struct DailyCollectionDetailView: View {
                 .tabViewStyle(.page(indexDisplayMode: .never))
             }
         }
-        .navigationTitle("하루 모음")
-        .navigationBarTitleDisplayMode(.inline)
+        //.navigationTitle("하루 모음")
+        //.navigationBarTitleDisplayMode(.inline)
         .onAppear {
             selectedIndex = dailyCollections.firstIndex {
                 $0.id == selectedDailyCollection.id
@@ -67,44 +67,121 @@ private struct DailyCollectionDetailContentView: View {
     @State private var isEditingDescription = false
     /// 수정 중인 설명 텍스트 임시 저장 값
     @State private var editedDescription = ""
+    
+    @FocusState private var isDescriptionFocused: Bool /// 키보드 입력 포커스를 가지고 있는지 관리하는 상태값
 
     var body: some View {
-        ScrollView {
-            VStack(spacing: 20) {
-                DailyCollectionDateRow(
-                    dateText: dailyCollection.dateText,
-                    isShowingOptionMenu: $isShowingOptionMenu,
-                    editAction: startEditing,
-                    deleteAction: showDeleteAlert
-                )
-                .zIndex(1)
-
-                DailyCollectionDetailImageView(
-                    dailyCollection: dailyCollection
-                )
-
-                DailyCollectionDescriptionView(
-                    description: dailyCollection.descriptionText,
-                    editedDescription: $editedDescription,
-                    isEditingDescription: $isEditingDescription,
-                    saveAction: saveDescription
-                )
+        ScrollViewReader { proxy in ///ScrollViewReader: 텍스트 박스 위치로 화면 자동 이동
+            ScrollView {
+                VStack(spacing: 20) {
+                    //DailyCollectionDateRow(
+                    //dateText: dailyCollection.dateText,
+                    //isShowingOptionMenu: $isShowingOptionMenu,
+                    //editAction: startEditing,
+                    //deleteAction: showDeleteAlert
+                    //)
+                    //.zIndex(1) /// 레이아웃 우선순위 (이미지 뒤에 메뉴가 가려지지 않게끔)
+                    //.onTapGesture { /// 텍스트 박스 외에 다른 부분을 눌렀을 때 키보드가 내려가게 함.
+                    //isDescriptionFocused = false
+                    //}
+                    
+                    DailyCollectionDetailImageView(
+                        dailyCollection: dailyCollection
+                    )
+                    .onTapGesture {
+                        isDescriptionFocused = false
+                    }
+                    
+                    DailyCollectionDescriptionView(
+                        description: dailyCollection.descriptionText,
+                        editedDescription: $editedDescription,
+                        isEditingDescription: $isEditingDescription,
+                        isDescriptionFocused: $isDescriptionFocused, /// 키보드 입력 포커스 값을 수정 페이지에 넘겨줌
+                        saveAction: saveDescription
+                    )
+                    /// ScrollReader가 View의 위치를 찾을 수 있도록 id 값을 제공
+                    .id("descriptionEditor")
+                }
+                .padding(.horizontal, 32)
+                .padding(.top, 28)
+                /// 수정 모드일 때 아래쪽 여백을 추가
+                /// 키보드가 올라왔을 때 TextField와 저장/취소 버튼이 키보드에 붙거나 가려지는 것을 줄임
+                .padding(.bottom, isEditingDescription ? 180 : 0)
             }
-            .padding(.horizontal, 32)
-            .padding(.top, 28)
-        }
-        .alert("기록 삭제", isPresented: $isShowingDeleteAlert) {
-            Button("삭제", role: .destructive) {
-                deleteDailyCollection()
+            ///옆쪽 배경을 눌렀을 때도 키보드가 내려감
+            .background {
+                Color.black
+                    .contentShape(Rectangle())
+                    .onTapGesture {
+                        isDescriptionFocused = false
+                    }
             }
-
-            Button("취소", role: .cancel) { }
-        } message: {
-            Text("이 기록을 삭제하시겠습니까?")
+            
+            /// isEditingDescription 값이 바뀔 때마다 실행
+            /// false -> true가 되면 수정 화면 진입 시점
+            .onChange(of: isEditingDescription) { _, isEditing in
+                guard isEditing else { return } /// 수정 상태가 아닐 때는 자동 스크롤 비활성화
+                
+                /// 텍스트 필드 수정화면 반영 + 키보드가 올라온 후 자동 focus 되도록 조정
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) {
+                    /// 화면 스크롤 이동을 자연스럽게 하는 애니메이션 효과
+                    withAnimation(.easeInOut) {
+                        proxy.scrollTo("descriptionEditor", anchor: .bottom
+                        ) /// descriptionEditor id의 위치로 이동
+                        /// anchor: -> 이동하는 화면의 기준을 어디로 잡을지 결정하는 값
+                    }
+                }
+            }
         }
-    }
+        .navigationBarTitleDisplayMode(.inline) /// 내비게이션 바의 제목을 상단 중앙에 작고 고정된 형태로 표시
+        
+        .toolbar {
+            ToolbarItem(placement: .principal) {
+                Text(dailyCollection.dateText)
+                    .font(.title2)
+                    .bold()
+                    .foregroundStyle(.white)
+            }
+            
+            /// 더보기 버튼 (우측 정렬)
+            ToolbarItem(placement: .topBarTrailing) {
+                Menu {
+                    Button {
+                        startEditing()
+                    } label: {
+                        Label("수정", systemImage: "square.and.pencil")
+                    }
+                    
+                    Divider() /// 구분선
+                    
+                    Button(role: .destructive) { /// .destructive -> 삭제 등의 되돌릴 수 없는, 주의가 필요한 동작일 때 사용
+                        showDeleteAlert()
+                    } label: {
+                        Label("삭제", systemImage: "trash")
+                    }
+                    
+                } label: {
+                    Image(systemName: "ellipsis")
+                        .font(.title2)
+                        .foregroundStyle(.white)
+                        .frame(width: 44, height: 44)
+                        .contentShape(Rectangle())
+                }
+            }
+        }
+            
+            .alert("기록 삭제", isPresented: $isShowingDeleteAlert) {
+                Button("삭제", role: .destructive) { /// .destructive -> 되돌리기 어렵거나 위험한 동작을 하는 버튼
+                    deleteDailyCollection()
+                }
+                
+                Button("취소", role: .cancel) { }
+            } message: {
+                Text("이 기록을 삭제하시겠습니까?")
+            }
+        }
 
-    /// 삭제 버튼을 눌렀을 때 실행
+    /// 수정 버튼을 눌렀을 때 실행
     private func startEditing() {
         editedDescription = dailyCollection.descriptionText ?? ""
         isShowingOptionMenu = false

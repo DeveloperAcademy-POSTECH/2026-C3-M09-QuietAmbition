@@ -23,10 +23,10 @@ struct DecorationItem { //별/도트/위치/크기/색상/회전 정보
 struct SmallLayoutResult { //스티커 배치 및 장식 결과
     let stickerPlacements: [SmallPlacementResult]
     let decorations: [DecorationItem]
-}
+}  
 
 
-struct StickerItem: Identifiable { //캔버스에 배치된 스티커 하나
+struct StickerItem: Identifiable,Hashable { //캔버스에 배치된 스티커 하나
     let id: UUID = UUID()
     var sticker: Sticker
     var position: CGPoint = .zero
@@ -34,11 +34,17 @@ struct StickerItem: Identifiable { //캔버스에 배치된 스티커 하나
     var rotation: Angle = .zero
 }
 
+struct EditedLayoutState: Hashable {
+    var placedStickers: [StickerItem]
+    var canvasSize: CGSize
+}
+
 struct EditView: View {
     @Binding var path: [AppRoute]
   
     let backgroundState: BackgroundImageState //배경 이미지
     let stickers: [Sticker] //원본 스티커 배열
+    let editedLayoutState: EditedLayoutState?
     var diaryText: String //일기 텍스트
     var selectedLayoutIndex: Int //선택된 레이아웃 번호
 
@@ -70,6 +76,18 @@ struct EditView: View {
                     selectedLayoutIndex: selectedLayoutIndex,
                     diaryText: diaryText,
                     makeFinalImage: renderEditedImage,
+                    onComplete: {
+                        path.removeLast()
+                        path.append(.layoutTextView(
+                            backgroundState: backgroundState,
+                            stickers: stickers,
+                            selectedLayoutIndex: selectedLayoutIndex,
+                            editedLayoutState: EditedLayoutState(
+                                placedStickers: placedStickers,
+                                canvasSize: canvasGeoSize
+                            )
+                        ))
+                    },
                     onUndo: undo,
                     onRedo: redo,
                     onShowTip: { showTip = true }
@@ -114,11 +132,11 @@ struct EditView: View {
 
         }
         .onChange(of: canvasGeoSize) { newSize in
-            guard newSize != .zero else { return }
+            guard newSize != .zero else { return } //guard는 조건이 거짓이면 else를 실행한다.
             applyLayout(canvasSize: newSize) //캔버스 크기 바뀌면 배치 다시 계산
         }
         .onAppear {
-            guard canvasGeoSize != .zero else { return }
+            guard canvasGeoSize != .zero else { return } //guard는 조건이 거짓이면 else를 실행한다.
             applyLayout(canvasSize: canvasGeoSize) //처음 나타날 때 배치 계산
         }
         .navigationBarBackButtonHidden(true)
@@ -142,17 +160,21 @@ struct EditView: View {
     }
     
     func redo() {
-        guard !redoHistory.isEmpty else { return }
+        guard !redoHistory.isEmpty else { return } //guard는 조건이 거짓이면 else를 실행한다.
         undohistory.append(placedStickers)
         placedStickers = redoHistory.removeLast()
     }
     
     func applyLayout(canvasSize: CGSize) {
-        placedStickers = EditorLayoutCalculator.makeStickerItems(
-            stickers: stickers,
-            canvasSize: canvasSize,
-            selectedLayoutIndex: selectedLayoutIndex
-        )
+        if let editedLayoutState {
+            placedStickers = editedLayoutState.placedStickers
+        } else {
+            placedStickers = EditorLayoutCalculator.makeStickerItems(
+                stickers: stickers,
+                canvasSize: canvasSize,
+                selectedLayoutIndex: selectedLayoutIndex
+            )
+        }
     }
 
     func renderEditedImage() -> UIImage {
@@ -169,14 +191,3 @@ struct EditView: View {
     }
 }
 
-#Preview {
-    NavigationStack {
-        EditView(
-            path: .constant([]),
-            backgroundState: BackgroundImageState(imageData: nil, ratio: "1:1", scale: 1.0, offset: .zero), //.constant를 쓰는 이유 -> Preview에서는 실제로 바인딩할 부모뷰가 없어서 .constant()로 임시 바인딩을 만들어서 넘겨준다. .constant는 Binding타입인데 읽기 전용이다.
-            stickers: [],
-            diaryText: "",
-            selectedLayoutIndex: 0
-        )
-    }
-}

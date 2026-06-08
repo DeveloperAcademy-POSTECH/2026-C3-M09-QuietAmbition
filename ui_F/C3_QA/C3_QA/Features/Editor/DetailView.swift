@@ -15,7 +15,7 @@ struct DetailView: View {
     var stickers: [Sticker] = []
     var selectedLayoutIndex: Int = 0
     var diaryText: String
-    var finalImage: UIImage? = nil
+    var finalImage: UIImage = UIImage()
     
     var body: some View {
         ZStack {
@@ -47,7 +47,7 @@ struct DetailView: View {
                     Spacer()
                     VStack(spacing: 6) {
                         Button(action: {
-                            UIImageWriteToSavedPhotosAlbum(imageToSave(), nil, nil, nil)
+                            UIImageWriteToSavedPhotosAlbum(finalImage, nil, nil, nil)
                         }){
                             Image(systemName: "square.and.arrow.down")
                                 .font(.system(size: 22))
@@ -102,36 +102,36 @@ struct DetailView: View {
 
     @ViewBuilder
     private var finalPreview: some View {
-        if let finalImage {
-            Image(uiImage: finalImage)
-                .resizable()
-                .scaledToFit()
-                .clipShape(RoundedRectangle(cornerRadius: 15))
-        } else {
-            AnyLayoutPreview(
-                backgroundState: backgroundState,
-                stickers: stickers,
-                optionIndex: selectedLayoutIndex,
-                previewWidth: min(UIScreen.main.bounds.width - 32, 326)
-            )
-        }
+//        if let finalImage {
+        Image(uiImage: finalImage)
+            .resizable()
+            .scaledToFit()
+            .clipShape(RoundedRectangle(cornerRadius: 15))
+//        } else {
+//            AnyLayoutPreview(
+//                backgroundState: backgroundState,
+//                stickers: stickers,
+//                optionIndex: selectedLayoutIndex,
+//                previewWidth: min(UIScreen.main.bounds.width - 32, 326)
+//            )
+//        }
     }
 
-    private func imageToSave() -> UIImage {
-        if let finalImage {
-            return finalImage
-        }
-
-        let renderer = ImageRenderer(content:
-                                        AnyLayoutPreview(
-                                            backgroundState: backgroundState,
-                                            stickers: stickers,
-                                            optionIndex: selectedLayoutIndex,
-                                            previewWidth: min(UIScreen.main.bounds.width - 32, 326)
-                                        )
-        )
-        return renderer.uiImage ?? UIImage()
-    }
+//    private func imageToSave() -> UIImage {
+//        if let finalImage {
+//            return finalImage
+//        }
+//
+//        let renderer = ImageRenderer(content:
+//                                        AnyLayoutPreview(
+//                                            backgroundState: backgroundState,
+//                                            stickers: stickers,
+//                                            optionIndex: selectedLayoutIndex,
+//                                            previewWidth: min(UIScreen.main.bounds.width - 32, 326)
+//                                        )
+//        )
+//        return renderer.uiImage ?? UIImage()
+//    }
 }
 
 #Preview {

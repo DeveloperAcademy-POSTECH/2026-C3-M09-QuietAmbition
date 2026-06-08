@@ -6,57 +6,84 @@
 //
 
 import SwiftUI
+import SwiftData
 
 struct LayoutText: View {
     @Binding var path: [AppRoute]
     
+    @Environment(\.modelContext) var context
     @Environment(\.dismiss) private var dismiss
+    
     @State private var diaryText = ""
     @FocusState private var isDiaryTextFocused: Bool
+    @FocusState private var textFocused: Bool
 
-// ++바뀐 부분++
-//1. 변수 상태 수정함! let -> @State private var로 수정.
-//2. EditView 연결 부분을 수정함!,backgroundState: .constant(backgroundState) ->  backgroundState: $backgroundState,로 수정 stickers도 똑같이 수정
-//3. 완성하기 버튼에서 finalImage: nil 받아오기 추가!(detailView에서 사용함)
-    
-    //    let backgroundState: BackgroundImageState
-    //    let stickers: [Sticker]
-    //1. 수정
     @State private var backgroundState: BackgroundImageState
     @State private var stickers: [Sticker]
     let selectedLayoutIndex: Int
+    let editedLayoutState: EditedLayoutState?
 
     init(
         path: Binding<[AppRoute]>,
         backgroundState: BackgroundImageState = BackgroundImageState(imageData: nil, ratio: "1:1", scale: 1.0, offset: .zero),
         stickers: [Sticker] = [],
-        selectedLayoutIndex: Int = 0
+        selectedLayoutIndex: Int = 0,
+        editedLayoutState: EditedLayoutState? = nil
     ) {
         self._path = path
         self.backgroundState = backgroundState
         self.stickers = stickers
         self.selectedLayoutIndex = selectedLayoutIndex
+        self.editedLayoutState = editedLayoutState
     }
 
     var body: some View {
         VStack {
             ZStack(alignment: .topTrailing) {
-                AnyLayoutPreview(
-                    backgroundState: backgroundState,
-                    stickers: stickers,
-                    optionIndex: selectedLayoutIndex,
-                    previewWidth: isDiaryTextFocused ? 210 : 270
-                )
+                let previewWidth: CGFloat = isDiaryTextFocused ? 210 : 270
+                let ratioParts = backgroundState.ratio
+                    .split(separator: ":")
+                    .compactMap { Double($0) }
+                let previewHeight: CGFloat = ratioParts.count == 2 && ratioParts[0] != 0
+                    ? previewWidth * CGFloat(ratioParts[1] / ratioParts[0])
+                    : previewWidth
 
-                //2. 수정
+                Group {
+                    if let editedLayoutState {
+                        EditedCanvasSnapshot(
+                            backgroundState: backgroundState,
+                            placedStickers: editedLayoutState.placedStickers,
+                            canvasSize: editedLayoutState.canvasSize,
+                            selectedLayoutIndex: selectedLayoutIndex
+                        )
+                        .scaleEffect(previewWidth / editedLayoutState.canvasSize.width)
+                        .frame(width: previewWidth, height: previewHeight)
+                    } else {
+                        AnyLayoutPreview(
+                            backgroundState: backgroundState,
+                            stickers: stickers,
+                            optionIndex: selectedLayoutIndex,
+                            previewWidth: previewWidth
+                        )
+                    }
+                }
+                .animation(.easeInOut(duration: 0.25), value: isDiaryTextFocused)
+
                 Button {
-                    path.append(.editView(backgroundState: backgroundState, stickers: stickers, diaryText: diaryText, selectedLayoutIndex: selectedLayoutIndex))
+                    path.append(.editView(
+                        backgroundState: backgroundState,
+                        stickers: stickers,
+                        diaryText: diaryText,
+                        selectedLayoutIndex: selectedLayoutIndex,
+                        editedLayoutState: editedLayoutState
+                    ))
                 } label: {
                     Text("편집")
-                        .font(.headline)
+                        .font(.system(size: 13))
+                        .bold()
                         .foregroundStyle(.white)
-                        .frame(maxWidth: 80)
-                        .frame(height: 44)
+                        .frame(maxWidth: 65)
+                        .frame(height: 30)
                         .background(Color.black.opacity(0.6))
                         .clipShape(Capsule())
                 }
@@ -65,23 +92,43 @@ struct LayoutText: View {
             }
             .padding(20)
 
-            HStack(spacing: 30) {
-                TextField(
-                    "",
-                    text: $diaryText,
-                    prompt: Text("(선택)오늘의 기록을 입력하세요")
-                        .foregroundStyle(.white)
-                )
-                .foregroundStyle(.white)
-                .focused($isDiaryTextFocused)
+            ZStack(alignment: .topLeading) {
+                if diaryText.isEmpty {
+                    Text("(선택)오늘의 기록을 입력하세요")
+                        .foregroundStyle(.white.opacity(0.7))
+                        .padding(.top, 8)
+                        .padding(.leading, 5)
+                }
+
+                TextEditor(text: $diaryText)
+                    .foregroundStyle(.white)
+                    .focused($isDiaryTextFocused)
+                    .scrollContentBackground(.hidden)
+                    .background(Color.clear)
             }
+            .frame(maxHeight: isDiaryTextFocused ? 150 : .infinity)
             .padding(.horizontal, 40)
 
             Spacer()
 
-            //3. 수정
             Button {
-                path.append(.detailView(backgroundState: backgroundState, stickers: stickers, selectedLayoutIndex: selectedLayoutIndex, diaryText: diaryText, finalImage: nil))
+                let renderedImage = completeImage()
+                if let data = renderedImage.jpegData(compressionQuality: 0.8) {
+                    let newDiary = Diary(finalImageData: data, diaryText: diaryText)
+                    context.insert(newDiary)
+                    do {
+                        try context.save()
+                        path.append(.detailView(
+                            backgroundState: backgroundState,
+                            stickers: stickers,
+                            selectedLayoutIndex: selectedLayoutIndex,
+                            diaryText: diaryText,
+                            finalImage: renderedImage
+                        ))
+                    } catch {
+                        print("디스크 저장 실패: \(error.localizedDescription)")
+                    }
+                }
             } label: {
                 Text("완성하기")
                     .font(.title3.bold())
@@ -92,16 +139,45 @@ struct LayoutText: View {
             .padding(.top, 8)
             .tint(.white)
             .foregroundStyle(.black)
-            
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(Color.black)
-        .animation(.easeInOut(duration: 0.25), value: isDiaryTextFocused)
+        .onTapGesture {
+            isDiaryTextFocused = false
+            textFocused = false
+        }
         .navigationTitle("기록 작성")
         .navigationBarTitleDisplayMode(.inline)
+        .ignoresSafeArea(.keyboard, edges: .bottom)
+    }
+
+    private func completeImage() -> UIImage {
+        if let editedLayoutState {
+            let renderer = ImageRenderer(content:
+                EditedCanvasSnapshot(
+                    backgroundState: backgroundState,
+                    placedStickers: editedLayoutState.placedStickers,
+                    canvasSize: editedLayoutState.canvasSize,
+                    selectedLayoutIndex: selectedLayoutIndex
+                )
+            )
+            renderer.scale = UIScreen.main.scale
+            return renderer.uiImage ?? UIImage()
+        } else {
+            let renderer = ImageRenderer(content:
+                AnyLayoutPreview(
+                    backgroundState: backgroundState,
+                    stickers: stickers,
+                    optionIndex: selectedLayoutIndex,
+                    previewWidth: min(UIScreen.main.bounds.width - 32, 326)
+                )
+            )
+            renderer.scale = UIScreen.main.scale
+            return renderer.uiImage ?? UIImage()
+        }
     }
 }
 
-#Preview {
-    LayoutText(path: .constant([]))
-}
+//#Preview {
+//    LayoutText(path: .constant([]), makeFinalImage: () -> UIImage)
+//}
