@@ -91,14 +91,20 @@ struct HomeView: View {
                     LoadingView(path: $path, backgroundState: backgroundState, stickers: stickers)
                 case .layoutSelectView(let backgroundState, let stickers):
                     LayoutSelect(path: $path, backgroundState: backgroundState, stickers: stickers)
-                case .layoutTextView(let backgroundState, let stickers, let selectedLayoutIndex):
-                    LayoutText(path: $path, backgroundState: backgroundState, stickers: stickers, selectedLayoutIndex: selectedLayoutIndex)
-                case .editView(let backgroundState, let stickers, let diaryText, let selectedLayoutIndex):
+                case .layoutTextView(let backgroundState, let stickers, let selectedLayoutIndex, let editedLayoutState):
+                    LayoutText(
+                        path: $path,
+                        backgroundState: backgroundState,
+                        stickers: stickers,
+                        selectedLayoutIndex: selectedLayoutIndex,
+                        editedLayoutState: editedLayoutState
+                    )
+                case .editView(let backgroundState, let stickers, let diaryText, let selectedLayoutIndex, let editedLayoutState):
                     EditView(
                         path: $path,
                         backgroundState: backgroundState,
                         stickers: stickers,
-                        diaryText: diaryText,
+                        editedLayoutState: editedLayoutState, diaryText: diaryText,
                         selectedLayoutIndex: selectedLayoutIndex
                     )
                 case .detailView(let backgroundState, let stickers, let selectedLayoutIndex, let diaryText, let finalImage):

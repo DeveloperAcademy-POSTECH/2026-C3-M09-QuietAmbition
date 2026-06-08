@@ -12,45 +12,74 @@ struct LayoutText: View {
     @Binding var path: [AppRoute]
     
     @Environment(\.modelContext) var context
-    
     @Environment(\.dismiss) private var dismiss
+    
     @State private var diaryText = ""
     @FocusState private var isDiaryTextFocused: Bool
-    @FocusState private var TextFoucsed: Bool
+    @FocusState private var textFocused: Bool
 
     @State private var backgroundState: BackgroundImageState
     @State private var stickers: [Sticker]
     let selectedLayoutIndex: Int
+    let editedLayoutState: EditedLayoutState?
 
     init(
         path: Binding<[AppRoute]>,
         backgroundState: BackgroundImageState = BackgroundImageState(imageData: nil, ratio: "1:1", scale: 1.0, offset: .zero),
         stickers: [Sticker] = [],
-        selectedLayoutIndex: Int = 0
+        selectedLayoutIndex: Int = 0,
+        editedLayoutState: EditedLayoutState? = nil
     ) {
         self._path = path
         self.backgroundState = backgroundState
         self.stickers = stickers
         self.selectedLayoutIndex = selectedLayoutIndex
+        self.editedLayoutState = editedLayoutState
     }
 
     var body: some View {
         VStack {
             ZStack(alignment: .topTrailing) {
-                AnyLayoutPreview(
-                    backgroundState: backgroundState,
-                    stickers: stickers,
-                    optionIndex: selectedLayoutIndex,
-                    previewWidth: isDiaryTextFocused ? 210 : 270
-                )
+                let previewWidth: CGFloat = isDiaryTextFocused ? 210 : 270
+                let ratioParts = backgroundState.ratio
+                    .split(separator: ":")
+                    .compactMap { Double($0) }
+                let previewHeight: CGFloat = ratioParts.count == 2 && ratioParts[0] != 0
+                    ? previewWidth * CGFloat(ratioParts[1] / ratioParts[0])
+                    : previewWidth
+
+                Group {
+                    if let editedLayoutState {
+                        EditedCanvasSnapshot(
+                            backgroundState: backgroundState,
+                            placedStickers: editedLayoutState.placedStickers,
+                            canvasSize: editedLayoutState.canvasSize,
+                            selectedLayoutIndex: selectedLayoutIndex
+                        )
+                        .scaleEffect(previewWidth / editedLayoutState.canvasSize.width)
+                        .frame(width: previewWidth, height: previewHeight)
+                    } else {
+                        AnyLayoutPreview(
+                            backgroundState: backgroundState,
+                            stickers: stickers,
+                            optionIndex: selectedLayoutIndex,
+                            previewWidth: previewWidth
+                        )
+                    }
+                }
                 .animation(.easeInOut(duration: 0.25), value: isDiaryTextFocused)
 
-                //2. 수정
                 Button {
-                    path.append(.editView(backgroundState: backgroundState, stickers: stickers, diaryText: diaryText, selectedLayoutIndex: selectedLayoutIndex))
+                    path.append(.editView(
+                        backgroundState: backgroundState,
+                        stickers: stickers,
+                        diaryText: diaryText,
+                        selectedLayoutIndex: selectedLayoutIndex,
+                        editedLayoutState: editedLayoutState
+                    ))
                 } label: {
                     Text("편집")
-                        .font(.system(size:13))
+                        .font(.system(size: 13))
                         .bold()
                         .foregroundStyle(.white)
                         .frame(maxWidth: 65)
@@ -82,26 +111,23 @@ struct LayoutText: View {
 
             Spacer()
 
-            //3. 수정
             Button {
                 let renderedImage = completeImage()
-                
                 if let data = renderedImage.jpegData(compressionQuality: 0.8) {
-                    print("UIImage -> JPEG 변환 성공: \(data)")
-                    
                     let newDiary = Diary(finalImageData: data, diaryText: diaryText)
                     context.insert(newDiary)
-                    
                     do {
                         try context.save()
-                        print("SwiftData 디스크 저장 완료")
-                        
-                        path.append(.detailView(backgroundState: backgroundState, stickers: stickers, selectedLayoutIndex: selectedLayoutIndex, diaryText: diaryText, finalImage: renderedImage))
+                        path.append(.detailView(
+                            backgroundState: backgroundState,
+                            stickers: stickers,
+                            selectedLayoutIndex: selectedLayoutIndex,
+                            diaryText: diaryText,
+                            finalImage: renderedImage
+                        ))
                     } catch {
                         print("디스크 저장 실패: \(error.localizedDescription)")
                     }
-                } else {
-                    print("UIImage -> JPEG 변환 실패")
                 }
             } label: {
                 Text("완성하기")
@@ -113,29 +139,42 @@ struct LayoutText: View {
             .padding(.top, 8)
             .tint(.white)
             .foregroundStyle(.black)
-            
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(Color.black)
         .onTapGesture {
             isDiaryTextFocused = false
-            TextFoucsed = false // 빈 배경 클릭 시 포커스 해제
+            textFocused = false
         }
         .navigationTitle("기록 작성")
         .navigationBarTitleDisplayMode(.inline)
         .ignoresSafeArea(.keyboard, edges: .bottom)
     }
-    
+
     private func completeImage() -> UIImage {
-        let renderer = ImageRenderer(content:
-            AnyLayoutPreview(
-                backgroundState: backgroundState,
-                stickers: stickers,
-                optionIndex: selectedLayoutIndex,
-                previewWidth: min(UIScreen.main.bounds.width - 32, 326)
+        if let editedLayoutState {
+            let renderer = ImageRenderer(content:
+                EditedCanvasSnapshot(
+                    backgroundState: backgroundState,
+                    placedStickers: editedLayoutState.placedStickers,
+                    canvasSize: editedLayoutState.canvasSize,
+                    selectedLayoutIndex: selectedLayoutIndex
+                )
             )
-        )
-        return renderer.uiImage ?? UIImage()
+            renderer.scale = UIScreen.main.scale
+            return renderer.uiImage ?? UIImage()
+        } else {
+            let renderer = ImageRenderer(content:
+                AnyLayoutPreview(
+                    backgroundState: backgroundState,
+                    stickers: stickers,
+                    optionIndex: selectedLayoutIndex,
+                    previewWidth: min(UIScreen.main.bounds.width - 32, 326)
+                )
+            )
+            renderer.scale = UIScreen.main.scale
+            return renderer.uiImage ?? UIImage()
+        }
     }
 }
 
