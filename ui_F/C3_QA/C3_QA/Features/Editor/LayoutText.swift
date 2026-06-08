@@ -6,9 +6,12 @@
 //
 
 import SwiftUI
+import SwiftData
 
 struct LayoutText: View {
     @Binding var path: [AppRoute]
+    
+    @Environment(\.modelContext) var context
     
     @Environment(\.dismiss) private var dismiss
     @State private var diaryText = ""
@@ -81,7 +84,25 @@ struct LayoutText: View {
 
             //3. 수정
             Button {
-                path.append(.detailView(backgroundState: backgroundState, stickers: stickers, selectedLayoutIndex: selectedLayoutIndex, diaryText: diaryText, finalImage: completeImage()))
+                let renderedImage = completeImage()
+                
+                if let data = renderedImage.jpegData(compressionQuality: 0.8) {
+                    print("UIImage -> JPEG 변환 성공: \(data)")
+                    
+                    let newDiary = Diary(finalImageData: data, diaryText: diaryText)
+                    context.insert(newDiary)
+                    
+                    do {
+                        try context.save()
+                        print("SwiftData 디스크 저장 완료")
+                        
+                        path.append(.detailView(backgroundState: backgroundState, stickers: stickers, selectedLayoutIndex: selectedLayoutIndex, diaryText: diaryText, finalImage: renderedImage))
+                    } catch {
+                        print("디스크 저장 실패: \(error.localizedDescription)")
+                    }
+                } else {
+                    print("UIImage -> JPEG 변환 실패")
+                }
             } label: {
                 Text("완성하기")
                     .font(.title3.bold())

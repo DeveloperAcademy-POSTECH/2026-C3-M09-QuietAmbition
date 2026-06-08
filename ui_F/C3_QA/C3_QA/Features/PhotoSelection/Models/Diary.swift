@@ -11,12 +11,13 @@ import SwiftData
 class Diary{
     var id: UUID
     var finalImageData: Data
-    var diaryText = ""
+    var diaryText:String
     var createdAt: Date
     
-    init(finalImageData: Data) {
+    init(finalImageData: Data, diaryText: String) {
         self.id = UUID()
         self.finalImageData = finalImageData
+        self.diaryText = diaryText
         self.createdAt = Date()
     }
 }
