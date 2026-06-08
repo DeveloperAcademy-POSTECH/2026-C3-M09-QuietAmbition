@@ -62,9 +62,15 @@ struct StickerToolbarView: View { //스티커 목록 화면
             }
         }
         .onTapGesture {
-            onWillChange() // history 저장
-            selectedStickerID = placedStickers[index].id // 선택 상태로
-            placedStickers[index].sticker.isStroke.toggle() // 테두리 on/off
+            //guard selectedStickerID == nil || selectedStickerID == placedStickers[index].id else { return }
+            if selectedStickerID == placedStickers[index].id {
+                // 이미 선택된 상태면 테두리 토글
+                onWillChange()
+                placedStickers[index].sticker.isStroke.toggle()
+            } else {
+                // 선택 안 된 상태면 선택만
+                selectedStickerID = placedStickers[index].id
+            }
         }
         .onDrag {
             onWillChange()

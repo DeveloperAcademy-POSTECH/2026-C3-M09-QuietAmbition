@@ -20,21 +20,25 @@ struct LayoutSelect: View {
     // 사용자가 선택한 배경 이미지 상태입니다.
     // 이미지 데이터, 비율, 확대/축소값, 위치값을 포함합니다.
     let backgroundState: BackgroundImageState
+    
 
     // 사용자가 선택한 누끼 스티커 배열입니다.
     // 메인, 보조, 장식 카테고리로 나누어 사용됩니다.
     let stickers: [Sticker]
+    @Binding var editedPlacedStickers: [StickerItem]?
 
     // LayoutSelect를 만들 때 필요한 데이터를 받는 초기화 함수입니다.
     // 기본값을 넣어두면 프리뷰나 테스트 시에도 화면을 쉽게 띄울 수 있습니다.
     init(
         path: Binding<[AppRoute]>,
         backgroundState: BackgroundImageState = BackgroundImageState(imageData: nil, ratio: "1:1", scale: 1.0, offset: .zero),
-        stickers: [Sticker] = []
+        stickers: [Sticker] = [],
+        editedPlacedStickers: Binding<[StickerItem]?> = .constant(nil)
     ) {
         self._path = path
         self.backgroundState = backgroundState
         self.stickers = stickers
+        self._editedPlacedStickers = editedPlacedStickers
     }
 
     // LayoutOptionPreview와 같은 비율 계산을 사용해서,
@@ -66,12 +70,21 @@ struct LayoutSelect: View {
                     Spacer(minLength: 0)
 
                     // 현재 선택된 레이아웃을 크게 보여주는 메인 미리보기입니다.
-                    AnyLayoutPreview(
-                        backgroundState: backgroundState,
-                        stickers: stickers,
-                        optionIndex: selectedLayoutIndex,
-                        previewWidth: mainPreviewWidth
-                    )
+                    if stickers.count <= 3 {
+                        AnyLayoutPreview(
+                            backgroundState: backgroundState,
+                            stickers: stickers,
+                            optionIndex: selectedLayoutIndex,
+                            previewWidth: mainPreviewWidth
+                        )
+                    } else {
+                        LayoutOptionPreview(
+                            backgroundState: backgroundState,
+                            stickers: stickers,
+                            optionIndex: selectedLayoutIndex,
+                            previewWidth: mainPreviewWidth
+                        )
+                    }
 
                     // 사용자에게 선택 방법을 알려주는 안내 문구입니다.
                     Text("3가지 배치 중 가장 마음에 드는 사진을 선택해주세요.")
@@ -95,11 +108,11 @@ struct LayoutSelect: View {
                                 selectedLayoutIndex = index
                             }
                             .frame(width: thumbnailWidth, height: thumbnailHeight)
-                            .clipped()
+                            // .clipped()
                             .contentShape(Rectangle())
                         }
                     }
-                    .frame(width: maxContentWidth, height: thumbnailHeight, alignment: .center)
+                    .frame(width: maxContentWidth+30, height: thumbnailHeight+30, alignment: .center)
 
                     Spacer(minLength: 0)
                 }
@@ -108,7 +121,13 @@ struct LayoutSelect: View {
 
             // 선택한 레이아웃 번호를 가지고 다음 화면으로 이동하는 버튼입니다.
             Button {
-                path.append(.layoutTextView(backgroundState: backgroundState, stickers: stickers, selectedLayoutIndex: selectedLayoutIndex))
+                editedPlacedStickers = nil
+                path.append(.layoutTextView(
+                    backgroundState: backgroundState,
+                    stickers: stickers,
+                    selectedLayoutIndex: selectedLayoutIndex,
+                    editedLayoutState: nil
+                ))
             } label: {
                 Text("선택하기")
                     .font(.title3.bold())

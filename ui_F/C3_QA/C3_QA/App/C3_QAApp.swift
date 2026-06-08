@@ -20,6 +20,6 @@ struct C3_QAApp: App {
                 HomeView()
             }
         }
-        .modelContainer(for: DailyCollection.self)
+        .modelContainer(for: [DailyCollection.self, Diary.self])
     }
 }

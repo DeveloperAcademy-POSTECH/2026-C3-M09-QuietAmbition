@@ -26,13 +26,15 @@ enum AppRoute: Hashable {
     case layoutTextView(
         backgroundState: BackgroundImageState,
         stickers: [Sticker],
-        selectedLayoutIndex: Int
+        selectedLayoutIndex: Int,
+        editedLayoutState: EditedLayoutState?
     )
     case editView(
         backgroundState: BackgroundImageState,
         stickers: [Sticker],
         diaryText: String,
-        selectedLayoutIndex: Int
+        selectedLayoutIndex: Int,
+        editedLayoutState: EditedLayoutState?
     )
     case detailView(
         backgroundState: BackgroundImageState,

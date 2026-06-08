@@ -34,20 +34,33 @@ struct PlacedStickerView: View {
                 x: item.position.x + dragOffset.width,
                 y: item.position.y + dragOffset.height
             )// 저장된 위치 + 드래그 중 이동 거리
-            .onTapGesture {
-                onWillChange() //변경 전 hitstory wjwkd
-                selectedStickerID = item.id // 이 스티커를 선택 상태로
-                if let index = placedStickers.firstIndex(where: { $0.id == item.id }) {  // 전체 배열에서 이 스티커 찾아서
-                    placedStickers[index].sticker.isStroke.toggle()  // 테두리 on/off 토글
-                }
-            }
+        //터치 영역 지정
+            .contentShape(Rectangle())
+            .allowsHitTesting(selectedStickerID == item.id)
+//            .onTapGesture {
+//                guard selectedStickerID == nil || selectedStickerID == item.id else { return }
+//                //이미 선택된 상태면 테두리 토글
+//                if selectedStickerID == item.id{
+//                    onWillChange() //변경 전 hitstory wjwkd
+//                    selectedStickerID = item.id // 이 스티커를 선택 상태로
+//                    if let index = placedStickers.firstIndex(where: { $0.id == item.id }) {  // 전체 배열에서 이 스티커 찾아서
+//                        placedStickers[index].sticker.isStroke.toggle()  // 테두리 on/off 토글
+//                    }
+//                }
+//                else{
+//                    //선택 안 된 상태면 선택만
+//                    selectedStickerID = item.id
+//                }
+//            }
         //드래그
             .gesture(
                 DragGesture()
                     .updating($dragOffset) { value, state, _ in
+                        guard selectedStickerID == item.id else { return }
                         state = value.translation // 드래그 중: dragOffset을 실시간으로 업데이트
                     }
                     .onEnded { value in
+                        guard selectedStickerID == item.id else { return }
                         if let index = placedStickers.firstIndex(where: { $0.id == item.id }) {
                             onWillChange() // history 저장
                             placedStickers[index].position.x += value.translation.width // 드래그 끝: x 위치 저장
@@ -84,3 +97,16 @@ struct PlacedStickerView: View {
             )
     }
 }
+
+//#Preview {
+//    NavigationStack {
+//        EditView(
+//            path: .constant([]),
+//            backgroundState: BackgroundImageState(imageData: nil, ratio: "1:1", scale: 1.0, offset: .zero), //.constant를 쓰는 이유 -> Preview에서는 실제로 바인딩할 부모뷰가 없어서 .constant()로 임시 바인딩을 만들어서 넘겨준다. .constant는 Binding타입인데 읽기 전용이다.
+//            stickers: [], editedLayoutState: <#EditedLayoutState?#>,
+//            diaryText: "",
+//            selectedLayoutIndex: 0,
+//            placedStickers: .constant(nil)
+//        )
+//    }
+//}

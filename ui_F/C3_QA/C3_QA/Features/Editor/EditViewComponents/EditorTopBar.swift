@@ -2,12 +2,13 @@ import SwiftUI
 
 struct EditorTopBar: View { //취소,완료,Undo,Redo,도움말
     @Binding var path: [AppRoute]
-    
+
     let backgroundState: BackgroundImageState
     let stickers: [Sticker]
     let selectedLayoutIndex: Int
     let diaryText: String
     let makeFinalImage: () -> UIImage
+    let onComplete: () -> Void
     let onUndo: () -> Void //함수 담기
     let onRedo: () -> Void
     let onShowTip: () -> Void
@@ -28,7 +29,7 @@ struct EditorTopBar: View { //취소,완료,Undo,Redo,도움말
                 Spacer()
 
                 Button {
-                    path.append(.detailView(backgroundState: backgroundState, stickers: stickers, selectedLayoutIndex: selectedLayoutIndex, diaryText: diaryText, finalImage: makeFinalImage()))
+                    onComplete()
                 } label: {
                     Text("완료")
                         .padding(.horizontal, 15)
