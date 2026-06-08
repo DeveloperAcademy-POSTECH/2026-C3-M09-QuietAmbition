@@ -47,9 +47,17 @@ struct DailyCollectionListView: View {
                 )
             }
         }
-        .navigationTitle(Text("하루 모음"))
+        //.navigationTitle(Text("하루 모음"))
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
+            
+            ToolbarItem(placement: .principal) {
+                Text("하루 모음")
+                    .font(.title2)
+                    .bold()
+                    .foregroundStyle(.white)
+            }
+            
             ToolbarItem(placement: .navigationBarTrailing) {
                 Button {
                     isShowingMonthPicker = true
