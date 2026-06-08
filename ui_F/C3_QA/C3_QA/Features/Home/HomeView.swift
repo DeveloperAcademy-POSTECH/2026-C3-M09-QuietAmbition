@@ -108,7 +108,7 @@ struct HomeView: View {
                         stickers: stickers,
                         selectedLayoutIndex: selectedLayoutIndex,
                         diaryText: diaryText,
-                        finalImage: finalImage
+                        finalImage: finalImage ?? UIImage()
                     )
                 }
             }

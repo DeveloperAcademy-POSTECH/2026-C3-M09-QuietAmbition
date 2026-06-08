@@ -81,7 +81,7 @@ struct LayoutText: View {
 
             //3. 수정
             Button {
-                path.append(.detailView(backgroundState: backgroundState, stickers: stickers, selectedLayoutIndex: selectedLayoutIndex, diaryText: diaryText, finalImage: nil))
+                path.append(.detailView(backgroundState: backgroundState, stickers: stickers, selectedLayoutIndex: selectedLayoutIndex, diaryText: diaryText, finalImage: completeImage()))
             } label: {
                 Text("완성하기")
                     .font(.title3.bold())
@@ -104,8 +104,20 @@ struct LayoutText: View {
         .navigationBarTitleDisplayMode(.inline)
         .ignoresSafeArea(.keyboard, edges: .bottom)
     }
+    
+    private func completeImage() -> UIImage {
+        let renderer = ImageRenderer(content:
+            AnyLayoutPreview(
+                backgroundState: backgroundState,
+                stickers: stickers,
+                optionIndex: selectedLayoutIndex,
+                previewWidth: min(UIScreen.main.bounds.width - 32, 326)
+            )
+        )
+        return renderer.uiImage ?? UIImage()
+    }
 }
 
-#Preview {
-    LayoutText(path: .constant([]))
-}
+//#Preview {
+//    LayoutText(path: .constant([]), makeFinalImage: () -> UIImage)
+//}
