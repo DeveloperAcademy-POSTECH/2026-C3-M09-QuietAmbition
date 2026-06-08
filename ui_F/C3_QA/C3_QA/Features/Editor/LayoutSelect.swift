@@ -66,12 +66,21 @@ struct LayoutSelect: View {
                     Spacer(minLength: 0)
 
                     // 현재 선택된 레이아웃을 크게 보여주는 메인 미리보기입니다.
-                    AnyLayoutPreview(
-                        backgroundState: backgroundState,
-                        stickers: stickers,
-                        optionIndex: selectedLayoutIndex,
-                        previewWidth: mainPreviewWidth
-                    )
+                    if stickers.count <= 3 {
+                        AnyLayoutPreview(
+                            backgroundState: backgroundState,
+                            stickers: stickers,
+                            optionIndex: selectedLayoutIndex,
+                            previewWidth: mainPreviewWidth
+                        )
+                    } else {
+                        LayoutOptionPreview(
+                            backgroundState: backgroundState,
+                            stickers: stickers,
+                            optionIndex: selectedLayoutIndex,
+                            previewWidth: mainPreviewWidth
+                        )
+                    }
 
                     // 사용자에게 선택 방법을 알려주는 안내 문구입니다.
                     Text("3가지 배치 중 가장 마음에 드는 사진을 선택해주세요.")
