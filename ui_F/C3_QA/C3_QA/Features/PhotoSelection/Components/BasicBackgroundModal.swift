@@ -15,6 +15,24 @@ struct BasicBackgroundModal: View {
     var body: some View {
         VStack {
             HStack {
+                Spacer()
+                Button {
+                    if let uiImage = UIImage(named: currentBasicBackgroundName),
+                       let pngData = uiImage.pngData() {
+                        self.imageData = pngData
+                        showBasicBackgroundModal = false
+                    }
+                } label: {
+                    Image(systemName: "checkmark")
+                        .font(.body.bold())
+                        .foregroundStyle(.black)
+                        .frame(width: 24, height: 32)
+                }
+                .buttonStyle(.borderedProminent)
+                .tint(.white.opacity(0.8))
+            }
+            
+            HStack {
                 BasicBackgroundButton(currentBasicBackgroundName: $currentBasicBackgroundName, imageName: "basicBackground1")
                     .padding(.trailing, 4)
                 BasicBackgroundButton(currentBasicBackgroundName: $currentBasicBackgroundName, imageName: "basicBackground2")
@@ -22,23 +40,10 @@ struct BasicBackgroundModal: View {
                 BasicBackgroundButton(currentBasicBackgroundName: $currentBasicBackgroundName, imageName: "basicBackground3")
                 
             }
-            .padding(.bottom, 20)
-            .padding(.top, 30)
-            Button {
-                if let uiImage = UIImage(named: currentBasicBackgroundName),
-                   let pngData = uiImage.pngData() {
-                    self.imageData = pngData
-                    showBasicBackgroundModal = false
-                }
-            } label: {
-                Text("기본 배경 선택하기")
-                    .frame(maxWidth: .infinity)
-            }
-            .buttonStyle(.borderedProminent)
-            .tint(.white)
-            .foregroundStyle(Color(hue: 0, saturation: 0, brightness: 0.15))
+            .padding(.top, 10)
         }
         .padding(.horizontal, 20)
+        .padding(.top, 10)
     }
 }
 
