@@ -47,7 +47,7 @@ struct TipView: View {
             }
             .foregroundColor(.white)
             .font(.caption2.weight(.semibold))
-            .position(x: UIScreen.main.bounds.width - 60, y: 80)
+            .position(x: UIScreen.main.bounds.width - 65, y: 80)
             
             // undo/redo 버튼 설명
             VStack(spacing: 4) {

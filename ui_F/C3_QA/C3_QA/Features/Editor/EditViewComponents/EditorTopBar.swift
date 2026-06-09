@@ -52,11 +52,13 @@ struct EditorTopBar: View { //취소,완료,Undo,Redo,도움말
                     HStack(spacing: 16) {
                         Button(action: onUndo) {
                             Image(systemName: "arrow.uturn.backward")
+                                .opacity(canUndo ? 1.0 : 0.3)
                         }
                         .disabled(!canUndo)
 
                         Button(action: onRedo) {
                             Image(systemName: "arrow.uturn.forward")
+                                .opacity(canRedo ? 1.0 : 0.3)
                         }
                         .disabled(!canRedo)
                     }
