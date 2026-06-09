@@ -7,33 +7,63 @@
 
 
 import SwiftUI
+import SwiftData
 
 struct HomeView: View {
     @State private var path: [AppRoute] = []
-    
-    private let carouselImages = ["reference1", "reference2", "reference3"] // 실제 사용자 사진
-    
-    private func formattedDate() -> String {
+    @State private var currentImageIndex: Int = 0
+    @Query(sort: \Diary.createdAt, order: .reverse)
+    private var diaries: [Diary]
+
+    private func formattedDate(_ date: Date) -> String {
         let formatter = DateFormatter()
         formatter.locale = Locale(identifier: "ko_KR")
         formatter.dateFormat = "yyyy년 M월 d일 EEEE"
-        return formatter.string(from: Date())
+        return formatter.string(from: date)
+    }
+
+    private var hasTodayDiary: Bool {
+        let calendar = Calendar.current
+        return diaries.contains { calendar.isDateInToday($0.createdAt) }
+    }
+
+    private func selectImagesAndDates(_ diaries: [Diary]) -> (images: [UIImage], dates: [Date]) {
+        guard let latestDiary = diaries.first,
+              let latestImage = UIImage(data: latestDiary.finalImageData) else {
+            let fallbackImages = [UIImage(named: "reference1"),
+                                  UIImage(named: "reference2"),
+                                  UIImage(named: "reference3")].compactMap { $0 }
+            let fallbackDates = Array(repeating: Date(), count: fallbackImages.count)
+            return (fallbackImages, fallbackDates)
+        }
+        let pairs: [(UIImage, Date)] = diaries
+            .dropFirst()
+            .shuffled()
+            .prefix(9)
+            .sorted { $0.createdAt > $1.createdAt }
+            .compactMap { diary -> (UIImage, Date)? in
+                guard let img = UIImage(data: diary.finalImageData) else { return nil }
+                return (img, diary.createdAt)
+            }
+        let images = [latestImage] + pairs.map { $0.0 }
+        let dates = [latestDiary.createdAt] + pairs.map { $0.1 }
+        return (images, dates)
     }
     
     var body: some View {
         NavigationStack(path: $path) {
             VStack(spacing: 0) {
-                // Header row: title + date on left, chevron on right
+                let imagesAndDates = selectImagesAndDates(diaries)
+                let safeDate: Date = imagesAndDates.dates.indices.contains(currentImageIndex)
+                    ? imagesAndDates.dates[currentImageIndex]
+                    : (imagesAndDates.dates.first ?? Date())
+
+                // Header row: title + chevron on right
                 HStack(alignment: .center) {
-                    VStack(alignment: .leading, spacing: 8) {
-                        Text("지난 날들의 한 장")
-                            .font(.title2)
-                            .bold()
-                            .foregroundStyle(.white)
-                        Text(formattedDate())
-                            .font(.body)
-                            .foregroundStyle(.white)
-                    }
+                    Text("지난 날들의 한 장")
+                        .font(.title2)
+                        .bold()
+                        .foregroundStyle(.white)
                     Spacer()
                     Button {
                         path.append(.dailyCollectionListView)
@@ -48,24 +78,38 @@ struct HomeView: View {
                 .padding(.leading, 45)
                 .padding(.trailing, 29)
                 .padding(.top, 158)
-                
+
+                Text(formattedDate(safeDate))
+                    .font(.body)
+                    .foregroundStyle(.white)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(.leading, 45)
+                    .padding(.top, 8)
+
                 // Carousel reused from onboarding
-                CarouselView(images: carouselImages)
-                    .padding(.top, 20)
+                CarouselView(
+                    images: imagesAndDates.images,
+                    onIndexChange: { newIndex in
+                        currentImageIndex = newIndex
+                    }
+                )
+                .padding(.top, 20)
                 
                 Spacer()
                 Spacer()
                 
                 // Bottom section
-                Text("당신의 하루를 한 장으로 만들어보세요")
+                Text(hasTodayDiary
+                    ? "오늘의 하루 한 장이 완성되었어요.\n내일 또 새로운 하루를 남겨보세요."
+                    : "당신의 하루를 한 장으로 만들어보세요")
                     .font(.caption)
                     .foregroundStyle(.white.opacity(0.8))
                     .multilineTextAlignment(.center)
-                
+
                 Button {
                     path.append(.pickPhotosView)
                 } label: {
-                    Text("오늘의 하루 한 장 만들기")
+                    Text(hasTodayDiary ? "오늘의 한 장 완성" : "오늘의 하루 한 장 만들기")
                         .font(.title3.bold())
                         .frame(maxWidth: .infinity, maxHeight: 40)
                 }
@@ -74,6 +118,7 @@ struct HomeView: View {
                 .tint(.white)
                 .foregroundStyle(.black)
                 .padding(.top, 8)
+                .disabled(hasTodayDiary)
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .ignoresSafeArea(edges: .top)

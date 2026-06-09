@@ -25,69 +25,70 @@ struct LargeLayoutPlacement {
 
         switch optionIndex {
 
-        // MARK: - optionIndex 0: 균등 그리드 (2줄 배치)
+        // MARK: - optionIndex 0: 중앙 메인 콜라주
         case 0:
-            let tileScale: CGFloat = 0.95
-            let topCount = count >= 8 ? 4 : (count == 7 ? 4 : 5)
-            let bottomCount = count - topCount
+            positionResults.append(make(cx, cy - h * 0.04, -2, 2.35))
 
-            for i in 0..<topCount {
-                let spacing = w / CGFloat(topCount)
-                let x = spacing * CGFloat(i) + spacing / 2
-                let y = cy - h * 0.18
-                let rotations: [Double] = [-6, 5, -4, 7, -5, 3, -7, 6, -3]
-                let rot = rotations[i % rotations.count]
-                positionResults.append(make(x, y, rot, tileScale))
-            }
-            for i in 0..<bottomCount {
-                let spacing = w / CGFloat(bottomCount)
-                let x = spacing * CGFloat(i) + spacing / 2
-                let y = cy + h * 0.18
-                let rotations: [Double] = [5, -6, 4, -7, 6, -3, 7, -5, 3]
-                let rot = rotations[i % rotations.count]
-                positionResults.append(make(x, y, rot, tileScale))
+            let collagePlacements: [(CGFloat, CGFloat, Double, CGFloat)] = [
+                (cx - w * 0.31, cy - h * 0.25, -12, 1.05),
+                (cx + w * 0.31, cy - h * 0.23,  11, 1.00),
+                (cx - w * 0.34, cy + h * 0.18,   8, 1.10),
+                (cx + w * 0.34, cy + h * 0.20,  -9, 1.05),
+                (cx - w * 0.18, cy + h * 0.35, -10, 0.95),
+                (cx + w * 0.18, cy + h * 0.36,  10, 0.95),
+                (cx - w * 0.05, cy - h * 0.37,  -6, 0.85),
+                (cx + w * 0.20, cy - h * 0.35,   7, 0.80)
+            ]
+
+            for index in 1..<count {
+                let placement = collagePlacements[index - 1]
+                positionResults.append(
+                    make(placement.0, placement.1, placement.2, placement.3)
+                )
             }
 
-        // MARK: - optionIndex 1: main 중앙 크게 + 나머지 주변
+        // MARK: - optionIndex 1: 메인 중앙 + 테두리 주변 장식
         case 1:
-            positionResults.append(make(cx, cy, -3, 2.6))
+            positionResults.append(make(cx, cy, 0, 2.15))
+
             let surrounds: [(CGFloat, CGFloat, Double, CGFloat)] = [
-                (cx - w * 0.30, cy - h * 0.30, -15, 1.1),
-                (cx + w * 0.30, cy - h * 0.28,  12, 1.0),
-                (cx - w * 0.32, cy + h * 0.28,  10, 1.0),
-                (cx + w * 0.28, cy + h * 0.30,  -8, 1.1),
-                (cx - w * 0.10, cy - h * 0.38,   5, 0.9),
-                (cx + w * 0.10, cy + h * 0.38, -12, 0.9),
-                (cx - w * 0.32, cy + h * 0.02, -18, 0.85),
-                (cx + w * 0.32, cy + h * 0.05,  14, 0.85),
+                (cx - w * 0.34, cy - h * 0.31, -14, 0.95),
+                (cx + w * 0.34, cy - h * 0.31,  14, 0.95),
+                (cx - w * 0.36, cy + h * 0.30,  10, 1.00),
+                (cx + w * 0.36, cy + h * 0.30, -10, 1.00),
+                (cx,            cy - h * 0.40,  -4, 0.80),
+                (cx,            cy + h * 0.40,   5, 0.80),
+                (cx - w * 0.39, cy,             -9, 0.75),
+                (cx + w * 0.39, cy,              9, 0.75)
             ]
+
             for i in 1..<count {
                 let idx = i - 1
-                if idx < surrounds.count {
-                    let p = surrounds[idx]
-                    positionResults.append(make(p.0, p.1, p.2, p.3))
-                }
+                let placement = surrounds[idx]
+                positionResults.append(
+                    make(placement.0, placement.1, placement.2, placement.3)
+                )
             }
 
-        // MARK: - optionIndex 2: main 약간 위 크게 + 나머지 다른 위치
+        // MARK: - optionIndex 2: 지그재그 스크랩북
         default:
-            positionResults.append(make(cx + w * 0.03, cy - h * 0.05, 5, 2.5))
-            let surrounds: [(CGFloat, CGFloat, Double, CGFloat)] = [
-                (cx - w * 0.28, cy - h * 0.32,  20, 1.1),
-                (cx + w * 0.32, cy - h * 0.25, -18, 1.0),
-                (cx + w * 0.30, cy + h * 0.32,  15, 1.1),
-                (cx - w * 0.30, cy + h * 0.30, -10, 1.0),
-                (cx + w * 0.05, cy - h * 0.40,  -8, 0.9),
-                (cx - w * 0.05, cy + h * 0.40,  10, 0.9),
-                (cx - w * 0.33, cy + h * 0.05,  22, 0.85),
-                (cx + w * 0.33, cy - h * 0.05, -20, 0.85),
+            let scrapbookPlacements: [(CGFloat, CGFloat, Double, CGFloat)] = [
+                (cx - w * 0.30, cy - h * 0.28,  -9, 1.10),
+                (cx - w * 0.08, cy - h * 0.34,   5, 1.05),
+                (cx + w * 0.17, cy - h * 0.26,  -4, 1.10),
+                (cx + w * 0.34, cy - h * 0.15,   8, 0.90),
+                (cx - w * 0.31, cy + h * 0.24,   7, 1.05),
+                (cx - w * 0.04, cy + h * 0.30,  -6, 1.10),
+                (cx + w * 0.25, cy + h * 0.25,   5, 1.00),
+                (cx - w * 0.18, cy + h * 0.02, -10, 0.85),
+                (cx + w * 0.18, cy + h * 0.04,  10, 0.85)
             ]
-            for i in 1..<count {
-                let idx = i - 1
-                if idx < surrounds.count {
-                    let p = surrounds[idx]
-                    positionResults.append(make(p.0, p.1, p.2, p.3))
-                }
+
+            for index in 0..<count {
+                let placement = scrapbookPlacements[index]
+                positionResults.append(
+                    make(placement.0, placement.1, placement.2, placement.3)
+                )
             }
         }
 
