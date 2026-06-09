@@ -117,7 +117,7 @@ struct LayoutOptionPreview: View {
                let mainPlacement = layout.main {
                 Rectangle()
                     .stroke(Color.white, lineWidth: 4)
-                    .frame(width: mainGuideFrameSize.width, height: mainGuideFrameSize.height)
+                    .frame(width: mainGuideFrameSize.width + 30, height: mainGuideFrameSize.height + 30)
                     .position(mainPlacement.position)
             }
 

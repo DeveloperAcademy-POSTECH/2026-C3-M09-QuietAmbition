@@ -52,14 +52,14 @@ struct LargeLayoutPlacement {
             positionResults.append(make(cx, cy, 0, 2.15))
 
             let surrounds: [(CGFloat, CGFloat, Double, CGFloat)] = [
-                (cx - w * 0.34, cy - h * 0.31, -14, 0.95),
-                (cx + w * 0.34, cy - h * 0.31,  14, 0.95),
-                (cx - w * 0.36, cy + h * 0.30,  10, 1.00),
-                (cx + w * 0.36, cy + h * 0.30, -10, 1.00),
-                (cx,            cy - h * 0.40,  -4, 0.80),
-                (cx,            cy + h * 0.40,   5, 0.80),
-                (cx - w * 0.39, cy,             -9, 0.75),
-                (cx + w * 0.39, cy,              9, 0.75)
+                (cx,            cy - h * 0.34,  -3, 0.82),
+                (cx - w * 0.24, cy - h * 0.40, -15, 0.94),
+                (cx - w * 0.42, cy - h * 0.18, -10, 0.98),
+                (cx,            cy + h * 0.43,   3, 0.86),
+                (cx + w * 0.42, cy - h * 0.18,  10, 0.98),
+                (cx + w * 0.24, cy - h * 0.40,  15, 0.94),
+                (cx - w * 0.42, cy + h * 0.11,   9, 0.90),
+                (cx + w * 0.42, cy + h * 0.11,  -9, 0.90)
             ]
 
             for i in 1..<count {
