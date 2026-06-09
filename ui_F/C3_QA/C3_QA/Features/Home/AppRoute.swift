@@ -11,8 +11,8 @@ import PhotosUI
 enum AppRoute: Hashable {
     case dailyCollectionListView
     case dailyCollectionDetailView(
-        dailyCollections: [DailyCollection],
-        selectedDailyCollection: DailyCollection
+        diaries: [Diary],
+        selectedDiary: Diary
     )
     case pickPhotosView
     case loadingView(
