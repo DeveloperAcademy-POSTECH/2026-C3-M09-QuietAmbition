@@ -10,22 +10,9 @@
 		FA03577D2FCD5209009902E6 /* C3_QA.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = C3_QA.app; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
-/* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
-		0E971F182FD7D203008F98A8 /* Exceptions for "C3_QA" folder in "C3_QA" target */ = {
-			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
-			membershipExceptions = (
-				"C3-QA-Info.plist",
-			);
-			target = FA03577C2FCD5209009902E6 /* C3_QA */;
-		};
-/* End PBXFileSystemSynchronizedBuildFileExceptionSet section */
-
 /* Begin PBXFileSystemSynchronizedRootGroup section */
 		FA03577F2FCD5209009902E6 /* C3_QA */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
-			exceptions = (
-				0E971F182FD7D203008F98A8 /* Exceptions for "C3_QA" folder in "C3_QA" target */,
-			);
 			path = C3_QA;
 			sourceTree = "<group>";
 		};
@@ -265,7 +252,7 @@
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
-				DEVELOPMENT_TEAM = K6XS72V3A5;
+				DEVELOPMENT_TEAM = 5MCRVVWA6Z;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = "C3-QA-Info.plist";
@@ -302,7 +289,7 @@
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
-				DEVELOPMENT_TEAM = K6XS72V3A5;
+				DEVELOPMENT_TEAM = 5MCRVVWA6Z;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = "C3-QA-Info.plist";

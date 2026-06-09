@@ -57,14 +57,26 @@ struct PlacedStickerView: View {
                 DragGesture()
                     .updating($dragOffset) { value, state, _ in
                         guard selectedStickerID == item.id else { return }
-                        state = value.translation // 드래그 중: dragOffset을 실시간으로 업데이트
+                        state = value.translation // 드래그 중: dragOffset을 실시간으로 업데이트. value: 현재 드래그 정보, state: dragOffset에 넣을 임시 값, _ 사용하지 않는 제스처 상태 정보, 드래그를 시작한 위치부터 현재 손가락 위치까지 이동한 거리를 임시로 저장
                     }
-                    .onEnded { value in
-                        guard selectedStickerID == item.id else { return }
-                        if let index = placedStickers.firstIndex(where: { $0.id == item.id }) {
-                            onWillChange() // history 저장
-                            placedStickers[index].position.x += value.translation.width // 드래그 끝: x 위치 저장
-                            placedStickers[index].position.y += value.translation.height  // 드래그 끝: y 위치 저장
+                    .onEnded { value in //손가락을 화면에서 뗐을 때 한번 실행된다.
+                        guard selectedStickerID == item.id else { return } //현재 선택된 스티커만 움직이게한다. 다른 스티커라면 종료
+
+                        if let index = placedStickers.firstIndex(where: { $0.id == item.id }) { //placedStickers 배열에서 지금 움직인 스티커 위치 찾기
+                            onWillChange() //좌표 바꾸기 전에 현재 상태 Undo 기록에 저장
+
+                            let newX = placedStickers[index].position.x + value.translation.width //기존 X 좌표에 가로 이동 거리를 더해 새로운 X 좌표를 계산
+                            let newY = placedStickers[index].position.y + value.translation.height //기존 Y 좌표에 세로 이동 거리를 더해 새로운 Y 좌표를 계산
+
+                            placedStickers[index].position.x = min(
+                                max(newX, 0), //좌표가 캔버스 사이즈 밖으로 안나가도록 함
+                                canvasSize.width
+                            )
+
+                            placedStickers[index].position.y = min(
+                                max(newY, 0), //좌표가 캔버스 사이즈 밖으로 안나가도록 함
+                                canvasSize.height
+                            )
                         }
                     }
                 
