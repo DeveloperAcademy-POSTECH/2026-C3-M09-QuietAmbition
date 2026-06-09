@@ -16,6 +16,7 @@ struct DetailView: View {
     var selectedLayoutIndex: Int = 0
     var diaryText: String
     var finalImage: UIImage = UIImage()
+    @State private var showSavedAlert = false
     
     var body: some View {
         ZStack {
@@ -35,10 +36,12 @@ struct DetailView: View {
                 .padding(.bottom, 16)
                 
                 // 본문 텍스트
-                Text(diaryText.isEmpty ? "오늘의 기록을 남겨보세요." : diaryText)
-                    .foregroundColor(Color.white)
-                    .font(.body)
-                    .lineSpacing(6)
+                if !diaryText.isEmpty {
+                    Text(diaryText)
+                        .foregroundColor(Color.white)
+                        .font(.body)
+                        .lineSpacing(6)
+                }
                 
                 Spacer()
                 
@@ -48,6 +51,7 @@ struct DetailView: View {
                     VStack(spacing: 6) {
                         Button(action: {
                             UIImageWriteToSavedPhotosAlbum(finalImage, nil, nil, nil)
+                            showSavedAlert = true
                         }){
                             Image(systemName: "square.and.arrow.down")
                                 .font(.system(size: 22))
@@ -59,6 +63,12 @@ struct DetailView: View {
                             .font(.caption)
                             .foregroundColor(.white)
                     }
+                    .alert("저장 완료", isPresented: $showSavedAlert) {
+                        Button("확인", role: .cancel) {}
+                    } message: {
+                        Text("이미지가 사진 앨범에 저장되었습니다.")
+                    }
+                    
                     Spacer()
                     VStack(spacing: 6) {
                         ShareLink(item: "오늘의 하루 한장") {
