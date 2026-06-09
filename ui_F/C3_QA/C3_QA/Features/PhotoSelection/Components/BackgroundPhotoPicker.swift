@@ -210,7 +210,7 @@ struct BackgroundPhotoPicker: View {
                 .font(.largeTitle)
                 .foregroundStyle(Color(hue: 0, saturation: 0, brightness: 0.88, opacity: 0.7))
                 .frame(maxWidth: containerWidth, maxHeight: backgroundImageHeight)
-                .background(Color(hue: 0, saturation: 0, brightness: 0.08))
+                .background(.black)
                 .clipShape(RoundedRectangle(cornerRadius: 15))
         }
     }
