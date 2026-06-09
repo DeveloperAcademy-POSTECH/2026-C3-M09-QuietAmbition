@@ -36,10 +36,12 @@ struct DetailView: View {
                 .padding(.bottom, 16)
                 
                 // 본문 텍스트
-                Text(diaryText.isEmpty ? "오늘의 기록을 남겨보세요." : diaryText)
-                    .foregroundColor(Color.white)
-                    .font(.body)
-                    .lineSpacing(6)
+                if !diaryText.isEmpty {
+                    Text(diaryText)
+                        .foregroundColor(Color.white)
+                        .font(.body)
+                        .lineSpacing(6)
+                }
                 
                 Spacer()
                 

@@ -56,7 +56,9 @@ struct EditView: View {
     @State var undohistory: [[StickerItem]] = [] //undo
     @State var redoHistory: [[StickerItem]] = [] //redo
     @State var canvasGeoSize: CGSize = .zero //캔버스 실제 크기
-
+    @State var canvasFrame: CGRect = .zero
+    @State var toolbarFrame: CGRect = .zero
+    
     //배경 비율
     var canvasAspectRatio: CGFloat {
         let parts = backgroundState.ratio.split(separator: ":").compactMap { Double($0) } // "3:4" → ["3", "4"]
@@ -103,6 +105,11 @@ struct EditView: View {
                     onStickerWillChange: saveHistory
                 )
                 .aspectRatio(canvasAspectRatio, contentMode: .fit) //캔버스 비율을 포토픽커 선택 비율에 맞게 유지
+                .onGeometryChange(for: CGRect.self) { proxy in
+                    proxy.frame(in: .global)
+                } action: { newFrame in
+                    canvasFrame = newFrame
+                }
 
                 Spacer()
 
@@ -117,6 +124,11 @@ struct EditView: View {
                     scrollOffset: $scrollOffset,
                     onWillChange: saveHistory
                 )
+                .onGeometryChange(for: CGRect.self) { proxy in
+                    proxy.frame(in: .global)
+                } action: { newFrame in
+                    toolbarFrame = newFrame
+                }
                 
                 Spacer()
             }
@@ -126,7 +138,7 @@ struct EditView: View {
             
             //TipView 연결
             if showTip{
-                TipView(isPresented: $showTip)
+                TipView(isPresented: $showTip, canvasFrame: canvasFrame, toolbarFrame: toolbarFrame)
                     .ignoresSafeArea()
             }
 
