@@ -12,6 +12,8 @@ struct EditorTopBar: View { //취소,완료,Undo,Redo,도움말
     let onUndo: () -> Void //함수 담기
     let onRedo: () -> Void
     let onShowTip: () -> Void
+    let canUndo: Bool
+    let canRedo: Bool
     @Environment(\.dismiss) private var dismiss
 
     var body: some View {
@@ -51,10 +53,12 @@ struct EditorTopBar: View { //취소,완료,Undo,Redo,도움말
                         Button(action: onUndo) {
                             Image(systemName: "arrow.uturn.backward")
                         }
+                        .disabled(!canUndo)
 
                         Button(action: onRedo) {
                             Image(systemName: "arrow.uturn.forward")
                         }
+                        .disabled(!canRedo)
                     }
                     .padding(.horizontal, 15)
                     .padding(.vertical, 8)
