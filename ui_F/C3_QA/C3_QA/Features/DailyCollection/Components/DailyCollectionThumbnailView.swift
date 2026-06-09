@@ -13,13 +13,25 @@ import SwiftUI
 struct DailyCollectionThumbnailView: View {
     
     /// 썸네일에 표시할 하루 모음 데이터
-    let dailyCollection: DailyCollection
+    let diary: Diary
+    
+    /// Data 형태로 저장된 이미지를 UI 이미지로 변환
+    private var savedImage: UIImage? {
+        UIImage(data: diary.finalImageData)
+    }
+    
+    /// 저장된 날짜에서 '일자'의 숫자만 추출
+    private var dayText: String {
+        String (
+            Calendar.current.component(.day, from: diary.createdAt)
+        )
+    }
 
     var body: some View {
         ZStack(alignment: .bottomTrailing) {
             thumbnailImage
             thumbnailGradient
-            dayText
+            dayLabel
         }
         .frame(height: 220)
         .clipped()
@@ -27,17 +39,19 @@ struct DailyCollectionThumbnailView: View {
     }
 
     /// 썸네일 이미지
-    /// imageName이 있으면 Assets 이미지 표시, 없으면 기본 배경 표시
+    /// imageName이 있으면 Assets 이미지 표시, 없으면 기본 배경 + 사진 아이콘 표시
+    @ViewBuilder
     private var thumbnailImage: some View {
-        Group {
-            if let imageName = dailyCollection.imageName {
-                Image(imageName)
-                    .resizable()
-                    .scaledToFill()
-                    
-                
-            } else {
+        if let savedImage {
+            Image(uiImage: savedImage)
+                .resizable()
+                .scaledToFill()
+        } else {
+            ZStack {
                 Color.white.opacity(0.08)
+                
+                Image(systemName: "photo")
+                    .foregroundStyle(.white.opacity(0.8))
             }
         }
     }
@@ -52,8 +66,8 @@ struct DailyCollectionThumbnailView: View {
     }
 
     /// 썸네일 우측 하단에 표시되는 날짜 숫자
-    private var dayText: some View {
-        Text(dailyCollection.dayText)
+    private var dayLabel: some View {
+        Text(dayText)
             .font(.headline)
             .fontWeight(.bold)
             .foregroundStyle(.white)

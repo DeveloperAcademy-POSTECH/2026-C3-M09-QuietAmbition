@@ -8,13 +8,23 @@
 import SwiftUI
 // MARK: - DailyCollectionMonthScrollView
 
+/// 같은 연도와 월에 저장된 Diary들을 하나로 묶는 화면용 자료형
+private struct DiaryMonthGroup: Identifiable {
+    let id: String /// ScrollView에서 각 월을 구분하는 값
+
+    let monthText: String /// 화면에 표시할 각 월의 이름
+
+    let diaries: [Diary] /// 해당 월에 저장된 Diary 목록
+}
+
 /// 하루 모음 데이터를 월별로 묶어 세로 ScrollView로 표시
 /// 사용자가 선택한 연도와 월에 해당하는 섹션으로 자동 스크롤
 struct DailyCollectionMonthScrollView: View {
-    @Binding var path: [AppRoute]
+    
+    //@Binding var path: [AppRoute]
     
     /// 화면에 표시할 하루 모음 배열
-    let dailyCollections: [DailyCollection]
+    let diaries: [Diary]
     
     let selectedYear: Int
     let selectedMonth: Int
@@ -25,12 +35,12 @@ struct DailyCollectionMonthScrollView: View {
     }
 
     /// 하루 모음을 월별로 묶은 배열
-    private var monthGroups: [DailyCollectionMonthGroup] {
+    private var monthGroups: [DiaryMonthGroup] {
         makeMonthGroups()
     }
 
     /// 선택한 월에 해당하는 하루 모음이 있는지 확인
-    private var hasSelectedMonthCollections: Bool {
+    private var hasSelectedMonthDiaries: Bool {
         monthGroups.contains { $0.id == selectedMonthKey }
     }
 
@@ -38,17 +48,19 @@ struct DailyCollectionMonthScrollView: View {
         ScrollViewReader { proxy in
             ScrollView {
                 VStack(spacing: 0) {
-                    if !hasSelectedMonthCollections {
+                    /// 저장 기록이 없거나 선택한 월에 기록이 없을 때 빈 화면 표시
+                    if diaries.isEmpty || !hasSelectedMonthDiaries {
                         DailyCollectionEmptyMonthView()
                     }
 
+                    /// 월별 그룹을 화면에 표시
                     ForEach(monthGroups) { group in
                         DailyCollectionMonthSection(
-                            path: $path,
                             monthText: group.monthText,
-                            dailyCollections: group.dailyCollections,
-                            allCollections: dailyCollections
+                            diaries: group.diaries,
+                            allDiaries: diaries
                         )
+                        /// 자동 스크롤이 해당 월의 위치를 찾을 수 있도록 id 지정
                         .id(group.id)
                     }
                 }
@@ -67,8 +79,8 @@ struct DailyCollectionMonthScrollView: View {
 
     /// 선택된 연도와 월에 해당하는 섹션으로 스크롤
     /// 선택된 월에 데이터가 없으면 스크롤하지 않음
-    private func scrollToSelectedMonth(_ proxy: ScrollViewProxy) {
-        guard hasSelectedMonthCollections else { return }
+    private func scrollToSelectedMonth( _ proxy: ScrollViewProxy) {
+        guard hasSelectedMonthDiaries else { return }
 
         withAnimation {
             proxy.scrollTo(selectedMonthKey, anchor: .top)
@@ -76,22 +88,23 @@ struct DailyCollectionMonthScrollView: View {
     }
 
     /// 하루 모음 데이터를 월별 그룹으로 변환
-    private func makeMonthGroups() -> [DailyCollectionMonthGroup] {
-        let grouped = Dictionary(grouping: dailyCollections) {
-            makeMonthKey(from: $0.date)
+    private func makeMonthGroups() -> [DiaryMonthGroup] {
+        let groupedDiaries = Dictionary(grouping: diaries) {
+            diary in
+            makeMonthKey(from: diary.createdAt)
         }
 
-        return grouped.map { key, items in
-            DailyCollectionMonthGroup(
+        return groupedDiaries.map { key, items in
+            DiaryMonthGroup(
                 id: key,
-                monthText: makeMonthText(from: items[0].date),
-                dailyCollections: items.sorted { $0.date > $1.date }
+                monthText: makeMonthText(from: items[0].createdAt),
+                diaries: items.sorted { $0.createdAt > $1.createdAt }
             )
         }
         .sorted { $0.id > $1.id }
     }
 
-    /// Date 값을 "연도-월" 형태의 key로 변환
+    /// Date 값을 "연도-월" 형태의 문자열로 변환
     private func makeMonthKey(from date: Date) -> String {
         let components = Calendar.current.dateComponents([.year, .month], from: date)
 
