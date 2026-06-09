@@ -86,7 +86,7 @@ struct PickPhotosView: View {
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .navigationTitle(isBackgrundPhotoPicked ? "오늘의 스티커 선택" : "오늘의 배경 선택")
             .navigationBarTitleDisplayMode(.inline)
-            .background(Color(hue: 0, saturation: 0, brightness: 0.08))
+            .background(.black)
             
             if isBackgrundPhotoPicked {
                 VStack {
