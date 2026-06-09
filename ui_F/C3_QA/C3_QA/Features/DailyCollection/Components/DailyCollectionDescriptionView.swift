@@ -42,28 +42,35 @@ struct DailyCollectionDescriptionView: View {
             TextField(
                 "",
                 text: $editedDescription, axis: .vertical) ///axis: 어느 방향으로 움직이는지에 대한 '기준 축'
-                .font(.body)
-                .foregroundStyle(.white)
-                .lineLimit(4...8) /// 여러 줄 입력 허용
-                .scrollContentBackground(.hidden)
-                .padding(.horizontal, 20)
-                .padding(.vertical, 16) // 텍스트 박스 여백 조율
-                .background(.white.opacity(0.08))
-                .clipShape(RoundedRectangle(cornerRadius: 15)) // 상단 이미지의 곡률과 동일하게 조정
-                .frame(minHeight: 120, alignment: .top)
-                .focused(isDescriptionFocused)
-                /// 키보드에 체크 버튼
-                .toolbar {
-                    ToolbarItemGroup(placement: .keyboard) {
-                        Spacer()
-                        Button {
-                            isDescriptionFocused.wrappedValue = false
-                        } label: {
-                            Image(systemName: "checkmark")
-                        }
+            .font(.body)
+            .foregroundStyle(.white)
+            .lineLimit(4...8) /// 여러 줄 입력 허용
+            .scrollContentBackground(.hidden)
+            .padding(.horizontal, 20)
+            .padding(.vertical, 16) // 텍스트 박스 여백 조율
+            .background(.white.opacity(0.08))
+            .clipShape(RoundedRectangle(cornerRadius: 15)) // 상단 이미지의 곡률과 동일하게 조정
+            .frame(minHeight: 120, alignment: .top)
+            .focused(isDescriptionFocused)
+            
+            .toolbar {
+                ToolbarItemGroup(placement: .keyboard) {
+                    Spacer()
+                    Button {
+                        /// 입력 포커스를 해제해서 키보드 내림
+                        isDescriptionFocused.wrappedValue = false
+                    } label: {
+                        Image(systemName: "checkmark")
+                            .font(.title2)
+                            .bold()
+                            .foregroundStyle(.white)
+                            .frame(width: 44, height: 44) /// 터치 영역 확보
+                            .contentShape(Rectangle())
                     }
+                    .buttonStyle(.plain)
                 }
-
+            }
+            
             HStack(spacing: 12) {
                 cancelButton
                 saveButton
