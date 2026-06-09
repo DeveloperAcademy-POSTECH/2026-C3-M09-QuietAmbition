@@ -14,7 +14,7 @@ struct OnboardingView: View {
     let texts = ["하루동안 찍은 사진들을 업로드하면",
                  "자동으로 스티커를 생성하고\n사진 다이어리 이미지가 만들어져요",
                  "나의 오늘을 기억하는\n하루 한 장의 사진을 만들어 보세요"]
-    let onBoardingImages: [String] = ["reference1", "reference2", "reference3"]
+    let onBoardingImages: [UIImage] = ["reference1", "reference2", "reference3"].compactMap { UIImage(named: $0) }
     
     var body: some View {
         VStack(spacing: 0) {
@@ -96,7 +96,7 @@ struct onboardingSecondPage: View {
 struct onboardingThirdPage: View {
     @Binding var isFirstLaunch: Bool
     var text: String
-    var onboardingImages: [String]
+    var onboardingImages: [UIImage]
     
     var body: some View {
         VStack(alignment: .center, spacing: 0) {
