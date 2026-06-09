@@ -12,10 +12,10 @@ import SwiftData
 struct DailyCollectionDetailView: View {
     
     /// 상세 화면에서 넘겨볼 전체 하루 모음 배열
-    let dailyCollections: [DailyCollection]
+    let diaries: [Diary]
     
     /// 목록에서 사용자가 선택한 하루 모음
-    let selectedDailyCollection: DailyCollection
+    let selectedDiary: Diary
     
     /// 현재 상세 화면을 닫고 이전 화면으로 돌아가기 위한 dismiss 환경값
     @Environment(\.dismiss) private var dismiss
@@ -30,10 +30,11 @@ struct DailyCollectionDetailView: View {
 
             VStack(spacing: 0) {
                 TabView(selection: $selectedIndex) {
-                    ForEach(dailyCollections.indices, id: \.self) { index in
+                    ForEach(diaries.indices, id: \.self) { index in
                         DailyCollectionDetailContentView(
-                            dailyCollection: dailyCollections[index]
+                            diary: diaries[index]
                         ) {
+                            /// 삭제 버튼을 눌러 삭제하면 상세 페이지 닫기
                             dismiss()
                         }
                         .tag(index)
@@ -45,8 +46,8 @@ struct DailyCollectionDetailView: View {
         //.navigationTitle("하루 모음")
         //.navigationBarTitleDisplayMode(.inline)
         .onAppear {
-            selectedIndex = dailyCollections.firstIndex {
-                $0.id == selectedDailyCollection.id
+            selectedIndex = diaries.firstIndex {
+                $0.id == selectedDiary.id
             } ?? 0
         }
     }
@@ -54,46 +55,45 @@ struct DailyCollectionDetailView: View {
 
 // MARK: - DailyCollectionDetailContentView
 
+/// 상세 페이지의 설명 수정 / 삭제 화면
 private struct DailyCollectionDetailContentView: View {
-    let dailyCollection: DailyCollection
+    let diary: Diary
     
     /// 상세 페이지 삭제 완료 후 상위 화면에 알려주는 closure
     let deleteDidComplete: () -> Void
 
     @Environment(\.modelContext) private var modelContext
 
-    @State private var isShowingOptionMenu = false
+    //@State private var isShowingOptionMenu = false
     @State private var isShowingDeleteAlert = false
     @State private var isEditingDescription = false
     /// 수정 중인 설명 텍스트 임시 저장 값
     @State private var editedDescription = ""
     
     @FocusState private var isDescriptionFocused: Bool /// 키보드 입력 포커스를 가지고 있는지 관리하는 상태값
+    
+    /// 결과물의 저장 날짜를 화면 표시용 문자열로 변환
+    private var dateText: String {
+        let formatter = DateFormatter()
+        formatter.locale = Locale(identifier: "en_US")
+        formatter.dateFormat = "d MMMM yyyy"
+        
+        return formatter.string(from: diary.createdAt)
+    }
 
     var body: some View {
         ScrollViewReader { proxy in ///ScrollViewReader: 텍스트 박스 위치로 화면 자동 이동
             ScrollView {
                 VStack(spacing: 20) {
-                    //DailyCollectionDateRow(
-                    //dateText: dailyCollection.dateText,
-                    //isShowingOptionMenu: $isShowingOptionMenu,
-                    //editAction: startEditing,
-                    //deleteAction: showDeleteAlert
-                    //)
-                    //.zIndex(1) /// 레이아웃 우선순위 (이미지 뒤에 메뉴가 가려지지 않게끔)
-                    //.onTapGesture { /// 텍스트 박스 외에 다른 부분을 눌렀을 때 키보드가 내려가게 함.
-                    //isDescriptionFocused = false
-                    //}
-                    
                     DailyCollectionDetailImageView(
-                        dailyCollection: dailyCollection
+                        diary: diary
                     )
                     .onTapGesture {
                         isDescriptionFocused = false
                     }
                     
                     DailyCollectionDescriptionView(
-                        description: dailyCollection.descriptionText,
+                        description: diary.diaryText,
                         editedDescription: $editedDescription,
                         isEditingDescription: $isEditingDescription,
                         isDescriptionFocused: $isDescriptionFocused, /// 키보드 입력 포커스 값을 수정 페이지에 넘겨줌
@@ -137,7 +137,7 @@ private struct DailyCollectionDetailContentView: View {
         
         .toolbar {
             ToolbarItem(placement: .principal) {
-                Text(dailyCollection.dateText)
+                Text(dateText)
                     .font(.title2)
                     .bold()
                     .foregroundStyle(.white)
@@ -183,20 +183,20 @@ private struct DailyCollectionDetailContentView: View {
 
     /// 수정 버튼을 눌렀을 때 실행
     private func startEditing() {
-        editedDescription = dailyCollection.descriptionText ?? ""
-        isShowingOptionMenu = false
+        editedDescription = diary.diaryText
+        //isShowingOptionMenu = false
         isEditingDescription = true
     }
 
     /// 옵션 메뉴를 닫고 삭제 확인 Alert 표시
     private func showDeleteAlert() {
-        isShowingOptionMenu = false
+        //isShowingOptionMenu = false
         isShowingDeleteAlert = true
     }
 
     /// 수정된 설명을 SwiftData에 저장
     private func saveDescription() {
-        dailyCollection.descriptionText = editedDescription
+        diary.diaryText = editedDescription
 
         do {
             try modelContext.save()
@@ -208,7 +208,7 @@ private struct DailyCollectionDetailContentView: View {
 
     /// 현재 하루 모음 기록을 SwiftData에서 삭제
     private func deleteDailyCollection() {
-        modelContext.delete(dailyCollection)
+        modelContext.delete(diary)
 
         do {
             try modelContext.save()
@@ -219,9 +219,9 @@ private struct DailyCollectionDetailContentView: View {
     }
 }
 
-#Preview {
-    DailyCollectionDetailView(
-        dailyCollections: DailyCollectionSampleData.dailyCollections,
-        selectedDailyCollection: DailyCollectionSampleData.dailyCollections[0]
-    )
-}
+//#Preview {
+    //DailyCollectionDetailView(
+        //dailyCollections: DailyCollectionSampleData.dailyCollections,
+        //selectedDailyCollection: DailyCollectionSampleData.dailyCollections[0]
+    //)
+//}

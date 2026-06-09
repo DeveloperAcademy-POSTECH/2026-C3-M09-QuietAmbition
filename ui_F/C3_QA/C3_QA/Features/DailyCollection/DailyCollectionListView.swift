@@ -11,27 +11,33 @@ import SwiftData
 struct DailyCollectionListView: View {
     @Binding var path: [AppRoute]
     
-    /// SwiftData 저장, 수정, 삭제 작업에 사용하는 context
-    @Environment(\.modelContext) private var modelContext
+    /// SwiftData 저장, 수정, 삭제 작업에 사용하는 context <- 샘플 데이터 삭제
+    //@Environment(\.modelContext) private var modelContext
 
-    ///SwiftData에 저장된 하루 모음 전체 조회 (최신순)
-    @Query(sort: \DailyCollection.date, order: .reverse)
-    private var dailyCollections: [DailyCollection]
+    ///SwiftData에 저장된 하루 모음 전체 조회 (최신순) -> 생성일 기준
+    @Query(sort: \Diary.createdAt, order: .reverse)
+    private var diaries: [Diary]
 
     @State private var isShowingMonthPicker = false
-    @State private var selectedYear = 2026
-    @State private var selectedMonth = 5
+    /// 실제 결과물 생성 일자를 받아옴.
+    @State private var selectedYear = Calendar.current.component(.year, from: Date())
+    @State private var selectedMonth = Calendar.current.component(.month, from: Date())
 
-    private var completedCollections: [DailyCollection] {
-        dailyCollections.filter {
-            $0.state == .completed &&
-            ($0.imageName != nil || $0.imagePath != nil)
-        }
-    }
+    //private var completedCollections: [DailyCollection] {
+        //dailyCollections.filter {
+            //$0.state == .completed &&
+            //($0.imageName != nil || $0.imagePath != nil)
+        //}
+    //}
 
-    /// 월 선택 Picker에서 선택 가능한 가장 이른 날짜
+    /// 월 선택 Picker에서 선택 가능한 가장 오래된 날짜
     private var minimumDate: Date {
-        completedCollections.map { $0.date }.min() ?? Date()
+        diaries.map(\.createdAt).min() ?? Date()
+    }
+    
+    /// 월 선택 Picker에서 선택 가능한 가장 최신 날짜
+    private var maximumDate: Date {
+        diaries.map(\.createdAt).max() ?? Date()
     }
 
     var body: some View {
@@ -40,8 +46,7 @@ struct DailyCollectionListView: View {
 
             VStack(spacing: 0) {
                 DailyCollectionMonthScrollView(
-                    path: $path,
-                    dailyCollections: completedCollections,
+                    diaries: diaries,
                     selectedYear: selectedYear,
                     selectedMonth: selectedMonth
                 )
@@ -68,6 +73,8 @@ struct DailyCollectionListView: View {
                         .padding(10)
                 }
                 .buttonStyle(.plain)
+                /// 저장된 기록이 없을 때, 달력 버튼 비활성화
+                .disabled(diaries.isEmpty)
             }
         }
         .sheet(isPresented: $isShowingMonthPicker) {
@@ -75,30 +82,30 @@ struct DailyCollectionListView: View {
                 selectedYear: $selectedYear,
                 selectedMonth: $selectedMonth,
                 minimumDate: minimumDate,
-                maximumDate: Date()
+                maximumDate: maximumDate
             )
             .presentationDetents([.height(300)])
         }
-        .onAppear {
-            insertSampleDataIfNeeded()
-        }
+        //.onAppear {
+            //insertSampleDataIfNeeded()
+        //}
     }
 
     /// 앱 최초 실행 시 샘플 데이터를 SwiftData에 추가
-    // TODO: 실제 데이터 생성 시 삭제해야 함
-    private func insertSampleDataIfNeeded() {
-        guard dailyCollections.isEmpty else { return }
+    /// TODO: 실제 데이터 생성 시 삭제해야 함
+    //private func insertSampleDataIfNeeded() {
+        //guard dailyCollections.isEmpty else { return }
 
-        for item in DailyCollectionSampleData.dailyCollections {
-            modelContext.insert(item)
-        }
+        //for item in DailyCollectionSampleData.dailyCollections {
+            //modelContext.insert(item)
+        //}
 
-        do {
-            try modelContext.save()
-        } catch {
-            print("샘플 데이터 저장 실패: \(error)")
-        }
-    }
+        //do {
+            //try modelContext.save()
+        //} catch {
+            //print("샘플 데이터 저장 실패: \(error)")
+        //}
+    //}
 }
 
 #Preview {

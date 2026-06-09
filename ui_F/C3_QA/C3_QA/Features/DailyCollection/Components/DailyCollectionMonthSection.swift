@@ -11,15 +11,16 @@ import SwiftUI
 /// 특정 월에 해당하는 하루 모음 썸네일 목록
 /// 월 제목과 2열 Grid 썸네일을 표시
 struct DailyCollectionMonthSection: View {
-    @Binding var path: [AppRoute]
+    
+    //@Binding var path: [AppRoute]
     
     let monthText: String
     
     /// 해당 월에 포함된 하루 모음 배열
-    let dailyCollections: [DailyCollection]
+    let diaries: [Diary]
     
     /// 상세 화면에서 좌우 스와이프를 가능하게 하기 위한 전체 하루 모음 배열
-    let allCollections: [DailyCollection]
+    let allDiaries: [Diary]
 
     /// 썸네일 Grid 열 설정
     private let columns = [
@@ -36,16 +37,15 @@ struct DailyCollectionMonthSection: View {
                 .padding(.horizontal, 22)
 
             LazyVGrid(columns: columns, spacing: 14) {
-                ForEach(dailyCollections) { item in
+                ForEach(diaries) { diary in
                     NavigationLink {
                         DailyCollectionDetailView(
-                            dailyCollections: allCollections,
-                            selectedDailyCollection: item
+                            diaries: allDiaries,
+                            selectedDiary: diary
                         )
                     } label: {
                         DailyCollectionThumbnailView(
-                            dailyCollection: item
-                        )
+                            diary: diary                        )
                     }
                 }
             }

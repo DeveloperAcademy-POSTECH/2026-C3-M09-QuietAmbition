@@ -128,8 +128,10 @@ struct HomeView: View {
                 switch screen {
                 case .dailyCollectionListView:
                     DailyCollectionListView(path: $path)
-                case .dailyCollectionDetailView(let dailyCollections, let selectedDailyCollection):
-                    DailyCollectionDetailView(dailyCollections: dailyCollections, selectedDailyCollection: selectedDailyCollection)
+                case .dailyCollectionDetailView(let diaries, let selectedDiary):
+                    DailyCollectionDetailView(
+                       diaries: diaries,
+                       selectedDiary: selectedDiary)
                 case .pickPhotosView:
                     PickPhotosView(path: $path)
                 case .loadingView(let backgroundState, let stickers):
