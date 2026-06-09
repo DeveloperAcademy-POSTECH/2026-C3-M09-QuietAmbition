@@ -92,7 +92,9 @@ struct EditView: View {
                     },
                     onUndo: undo,
                     onRedo: redo,
-                    onShowTip: { showTip = true }
+                    onShowTip: { showTip = true },
+                    canUndo: !undohistory.isEmpty,
+                    canRedo: !redoHistory.isEmpty
                 )
 
                 EditorCanvasView( //중앙 캔버스
