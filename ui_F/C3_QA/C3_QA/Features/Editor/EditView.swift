@@ -50,7 +50,6 @@ struct EditView: View {
 
     @State var selectedStickerID: UUID? = nil //선택된 스티커 ID
     @State var draggingItem: Int? = nil //드래그 중인 스티커 인덱스
-    @State var scrollOffset: CGFloat = 0 //스크롤 위치
     @State var placedStickers: [StickerItem] = [] //캔버스에 배치된 스티커들
     @State var showTip: Bool = false //도움말 표시 여부
     @State var undohistory: [[StickerItem]] = [] //undo
@@ -123,7 +122,6 @@ struct EditView: View {
                     placedStickers: $placedStickers,
                     selectedStickerID: $selectedStickerID,
                     draggingItem: $draggingItem,
-                    scrollOffset: $scrollOffset,
                     onWillChange: saveHistory
                 )
                 .onGeometryChange(for: CGRect.self) { proxy in

@@ -1,86 +1,117 @@
 import SwiftUI
 import UniformTypeIdentifiers
 
-struct StickerToolbarView: View { //스티커 목록 화면
-    @Binding var placedStickers: [StickerItem] //전체 스티커 배열
-    @Binding var selectedStickerID: UUID? //선택된 스티커 ID
-    @Binding var draggingItem: Int? //드래그 중인 스티커 인덱스
-    @Binding var scrollOffset: CGFloat //스크롤 위치
-    let onWillChange: () -> Void //변경 직전 실행한 함수
+struct StickerToolbarView: View {
+    // 편집 캔버스에 배치된 전체 스티커
+    @Binding var placedStickers: [StickerItem]
+
+    // 현재 선택된 스티커 ID
+    @Binding var selectedStickerID: UUID?
+
+    // 순서 변경 중인 스티커의 배열 인덱스
+    @Binding var draggingItem: Int?
+
+    // 현재 스티커 목록의 가로 스크롤 위치
+    @State private var scrollOffset: CGFloat = 0
+
+    // 실제 ScrollView의 화면 너비
+    @State private var scrollViewWidth: CGFloat = 0
+
+    // 스티커 변경 전 Undo 기록을 저장하는 함수
+    let onWillChange: () -> Void
 
     var body: some View {
         VStack(spacing: 12) {
-            //가로 스크롤
+            // 스티커 썸네일을 보여주는 가로 스크롤 영역
             ScrollView(.horizontal, showsIndicators: false) {
-                HStack(spacing: 12) {  // 스티커 썸네일들 가로로 나열
+                HStack(spacing: 12) {
+                    // 현재 존재하는 스티커 수만큼 썸네일 생성
                     ForEach(placedStickers.indices, id: \.self) { index in
-                        stickerThumbnail(at: index)  // 각 스티커 썸네일 그리기
+                        stickerThumbnail(at: index)
                     }
                 }
-                .padding(.horizontal)
-                .background(
-                    GeometryReader { geometry in //실제 크기 계산
-                        Color.clear.preference(
-                            key: ScrollOffsetKey.self, // 스크롤 위치 추적
-                            value: -geometry.frame(in: .named("scroll")).minX
-                        )
-                    }
-                )
+                // 스크롤 콘텐츠의 좌우 여백
+                .padding(.horizontal, 16)
             }
-            .coordinateSpace(name: "scroll")
-            .onPreferenceChange(ScrollOffsetKey.self) {
-                scrollOffset = $0 // 스크롤 위치 저장
+            // 실제 ScrollView의 너비 측정
+            .onGeometryChange(for: CGFloat.self) { proxy in
+                proxy.size.width
+            } action: { newWidth in
+                scrollViewWidth = newWidth
+            }
+            // 실제 ScrollView의 가로 이동 거리 측정
+            .onScrollGeometryChange(for: CGFloat.self) { geometry in
+                max(geometry.contentOffset.x, 0)
+            } action: { _, newOffset in
+                scrollOffset = newOffset
             }
 
-            scrollIndicator //하단 스크롤바
+            // 하단 커스텀 스크롤바
+            scrollIndicator
                 .frame(height: 3)
-                .padding(.horizontal)
+                .padding(.horizontal, 16)
         }
     }
 
+    // 지정한 인덱스에 해당하는 스티커 썸네일 생성
     private func stickerThumbnail(at index: Int) -> some View {
         ZStack(alignment: .topTrailing) {
-            Image(uiImage: placedStickers[index].sticker.imageWithoutStroke)
-                .resizable()
-                .scaledToFit()
-                .frame(width: 80, height: 80)
-                .background(Color.gray)
-                .clipShape(RoundedRectangle(cornerRadius: 15))
-                .overlay(
-                    RoundedRectangle(cornerRadius: 15)
-                        .stroke(
-                            selectedStickerID == placedStickers[index].id ? Color.blue : Color.clear, //선택된 스티커면 파란 테두리 아니라면 투명 테두리
-                            lineWidth: 3
-                        )
-                )
+            Image(
+                uiImage: placedStickers[index]
+                    .sticker
+                    .imageWithoutStroke
+            )
+            .resizable()
+            .scaledToFit()
+            .frame(width: 80, height: 80)
+            .background(Color.gray)
+            .clipShape(RoundedRectangle(cornerRadius: 15))
+            .overlay {
+                // 선택된 스티커에만 파란 테두리 표시
+                RoundedRectangle(cornerRadius: 15)
+                    .stroke(
+                        selectedStickerID == placedStickers[index].id
+                            ? Color.blue
+                            : Color.clear,
+                        lineWidth: 3
+                    )
+            }
 
+            // 테두리 효과가 켜진 스티커에 흰색 상태 표시
             if placedStickers[index].sticker.isStroke {
-                Image(systemName: "circle.fill") //테두리 on이면 뱃지표시
+                Image(systemName: "circle.fill")
                     .font(.system(size: 10))
-                    .foregroundColor(.white)
+                    .foregroundStyle(.white)
                     .padding(4)
             }
         }
         .onTapGesture {
-            //guard selectedStickerID == nil || selectedStickerID == placedStickers[index].id else { return }
             if selectedStickerID == placedStickers[index].id {
-                // 이미 선택된 상태면 테두리 토글
+                // 이미 선택된 스티커를 다시 누르면 테두리 효과 전환
                 onWillChange()
                 placedStickers[index].sticker.isStroke.toggle()
             } else {
-                // 선택 안 된 상태면 선택만
+                // 선택되지 않은 스티커를 누르면 선택 상태로 변경
                 selectedStickerID = placedStickers[index].id
             }
         }
         .onDrag {
+            // 순서 변경 전 현재 상태를 Undo 기록에 저장
             onWillChange()
-            draggingItem = index // 드래그 중인 인덱스 저장
-            return NSItemProvider(object: "\(index)" as NSString) // 드래그 데이터 전달
+
+            // 현재 드래그 중인 스티커 인덱스 저장
+            draggingItem = index
+
+            // DropDelegate에 전달할 인덱스 데이터
+            return NSItemProvider(
+                object: "\(index)" as NSString
+            )
         } preview: {
+            // 기본 드래그 미리보기 숨김
             Color.clear
                 .frame(width: 1, height: 1)
         }
-        .onDrop(  // 드롭 이벤트 처리
+        .onDrop(
             of: [.text],
             delegate: StickerDropDelegate(
                 item: index,
@@ -89,48 +120,88 @@ struct StickerToolbarView: View { //스티커 목록 화면
             )
         )
         .contextMenu {
+            // 길게 눌렀을 때 스티커 삭제 메뉴 표시
             Button(role: .destructive) {
                 onWillChange()
+
                 let stickerID = placedStickers[index].id
+
+                // 삭제할 스티커가 선택 상태라면 선택 해제
                 if selectedStickerID == stickerID {
                     selectedStickerID = nil
                 }
-                placedStickers.removeAll { $0.id == stickerID } // 스티커 삭제
+
+                // 동일한 ID를 가진 스티커 삭제
+                placedStickers.removeAll {
+                    $0.id == stickerID
+                }
             } label: {
                 Label("삭제", systemImage: "trash")
             }
         }
     }
 
-    //스크롤 바
+    // 하단 커스텀 스크롤바
     private var scrollIndicator: some View {
         GeometryReader { geometry in
-            let contentWidth = CGFloat(placedStickers.count) * 92 + 32  // 전체 콘텐츠 너비
-            let viewWidth = geometry.size.width
-            let barWidth = max(40, viewWidth * viewWidth / contentWidth) // 스크롤바 너비 계산
-            let maxOffset = viewWidth - barWidth
-            let ratio = contentWidth > viewWidth ? scrollOffset / (contentWidth - viewWidth) : 0 // 스크롤 비율
-            let barOffset = maxOffset * min(max(ratio, 0), 1) // 스크롤바 위치
+            // 회색 스크롤 트랙의 실제 너비
+            let trackWidth = geometry.size.width
+
+            // 썸네일 너비 + 간격 + 좌우 패딩으로 전체 콘텐츠 너비 계산
+            let contentWidth =
+                CGFloat(placedStickers.count) * 80
+                + CGFloat(max(placedStickers.count - 1, 0)) * 12
+                + 32
+
+            // 0으로 나누는 상황을 막기 위한 최소 너비
+            let visibleWidth = max(scrollViewWidth, 1)
+
+            // 화면에 보이는 비율에 따라 흰색 바 너비 계산
+            let calculatedBarWidth =
+                trackWidth * visibleWidth / max(contentWidth, 1)
+
+            // 흰색 바의 최소 너비는 40, 최대 너비는 트랙의 40%
+            let barWidth = min(
+                trackWidth * 0.25,
+                max(40, calculatedBarWidth)
+            )
+
+            // 스크롤 가능한 전체 거리
+            let scrollableWidth = max(
+                contentWidth - visibleWidth,
+                1
+            )
+
+            // 현재 스크롤 위치를 0~1 범위로 변환
+            let progress = min(
+                max(scrollOffset / scrollableWidth, 0),
+                1
+            )
+
+            // 흰색 바가 이동할 수 있는 최대 거리
+            let maximumBarOffset =
+                trackWidth - barWidth
 
             ZStack(alignment: .leading) {
-                Capsule() // 회색 배경 바
-                    .fill(Color.gray.opacity(0.3))
-                    .frame(height: 3)
+                // 고정된 회색 스크롤 트랙
+                Capsule()
+                    .fill(Color.gray.opacity(0.5))
+                    .frame(
+                        width: trackWidth,
+                        height: 3
+                    )
 
-                Capsule() // 흰색 스크롤바
+                // 실제 스크롤 위치에 따라 이동하는 흰색 바
+                Capsule()
                     .fill(Color.white)
-                    .frame(width: barWidth, height: 3)
-                    .offset(x: barOffset)
+                    .frame(
+                        width: barWidth,
+                        height: 3
+                    )
+                    .offset(
+                        x: maximumBarOffset * progress
+                    )
             }
         }
-    }
-}
-
-//자식 View가 부모 View한테 값을 전달 : PreferenceKey
-private struct ScrollOffsetKey: PreferenceKey {
-    static var defaultValue: CGFloat = 0 // 기본값 0
-
-    static func reduce(value: inout CGFloat, nextValue: () -> CGFloat) {
-        value = nextValue() // 새로운 값으로 업데이트
     }
 }
