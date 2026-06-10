@@ -51,6 +51,7 @@ struct PickPhotosView: View {
     @State private var stickerClassifier: StickerClassifier = {
         do {
             let mlModel = try DrinkClassifier(configuration: MLModelConfiguration()).model
+
             let vnModel = try VNCoreMLModel(for: mlModel)
             return StickerClassifier(model: vnModel)
         } catch {
@@ -190,6 +191,6 @@ struct PickPhotosView: View {
     }
 }
 
-#Preview {
-    PickPhotosView(path: .constant([]))
-}
+//#Preview {
+//    PickPhotosView(path: .constant([]))
+//}

@@ -89,7 +89,7 @@ struct StickerPhotosPicker: View {
         
     }
 }
-
-#Preview {
-    StickerPhotosPicker(imageDatas: .constant([]), newImages: .constant([]))
-}
+//
+//#Preview {
+//    StickerPhotosPicker(imageDatas: .constant([]), newImages: .constant([]))
+//}
