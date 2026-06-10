@@ -33,7 +33,7 @@ struct LayoutThumbnailButton: View {
                 backgroundState: backgroundState,
                 stickers: stickers,
                 optionIndex: optionIndex,
-                previewWidth: previewWidth,
+                previewWidth: previewWidth * 0.85,
                 cornerRadius: 13,
                 showsBorder: false
             )

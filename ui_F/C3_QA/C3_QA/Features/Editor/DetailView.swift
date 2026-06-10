@@ -116,7 +116,6 @@ struct DetailView: View {
         Image(uiImage: finalImage)
             .resizable()
             .scaledToFit()
-            .clipShape(RoundedRectangle(cornerRadius: 15))
 //        } else {
 //            AnyLayoutPreview(
 //                backgroundState: backgroundState,

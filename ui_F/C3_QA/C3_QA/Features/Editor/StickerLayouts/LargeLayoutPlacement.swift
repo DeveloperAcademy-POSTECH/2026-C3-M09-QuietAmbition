@@ -49,17 +49,17 @@ struct LargeLayoutPlacement {
 
         // MARK: - optionIndex 1: 메인 중앙 + 테두리 주변 장식
         case 1:
-            positionResults.append(make(cx, cy, 0, 2.15))
+            positionResults.append(make(cx, cy - h * 0.02, -1, 2.20))
 
             let surrounds: [(CGFloat, CGFloat, Double, CGFloat)] = [
-                (cx,            cy - h * 0.34,  -3, 0.82),
-                (cx - w * 0.24, cy - h * 0.40, -15, 0.94),
-                (cx - w * 0.42, cy - h * 0.18, -10, 0.98),
-                (cx,            cy + h * 0.43,   3, 0.86),
-                (cx + w * 0.42, cy - h * 0.18,  10, 0.98),
-                (cx + w * 0.24, cy - h * 0.40,  15, 0.94),
-                (cx - w * 0.42, cy + h * 0.11,   9, 0.90),
-                (cx + w * 0.42, cy + h * 0.11,  -9, 0.90)
+                (cx - w * 0.18, cy - h * 0.35, -10, 0.92),
+                (cx + w * 0.18, cy - h * 0.35,  10, 0.92),
+                (cx - w * 0.39, cy - h * 0.14, -14, 1.02),
+                (cx + w * 0.39, cy - h * 0.14,  14, 1.02),
+                (cx - w * 0.38, cy + h * 0.15,   8, 0.96),
+                (cx + w * 0.38, cy + h * 0.15,  -8, 0.96),
+                (cx - w * 0.19, cy + h * 0.36,  12, 0.88),
+                (cx + w * 0.19, cy + h * 0.36, -12, 0.88)
             ]
 
             for i in 1..<count {

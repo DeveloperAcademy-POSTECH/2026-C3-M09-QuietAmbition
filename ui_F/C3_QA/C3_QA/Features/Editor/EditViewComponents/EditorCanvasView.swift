@@ -16,8 +16,6 @@ struct EditorCanvasView: View { //배경과 편집중인 스티커
                 largeScrapbookDateOverlay
                 decorations // 별/도트 장식
                 mediumOptionTwoStars
-                mediumMainGuideFrame
-                largeHeartOverlay
 
                 ForEach(placedStickers.reversed()) { item in
                     PlacedStickerView(
@@ -83,74 +81,6 @@ struct EditorCanvasView: View { //배경과 편집중인 스티커
         }
     }
 
-    @ViewBuilder
-    private var largeHeartOverlay: some View {
-        let vertices = largeHeartVertices.map { offsetHeartVertex($0) }
-
-        if vertices.count >= 3 {
-            Path { path in
-                path.move(to: vertices[0])
-
-                for vertex in vertices.dropFirst() {
-                    path.addLine(to: vertex)
-                }
-
-                path.closeSubpath()
-            }
-            .stroke(Color.red, lineWidth: 2)
-
-            ForEach(vertices.indices, id: \.self) { index in
-                Circle()
-                    .fill(Color.red)
-                    .frame(width: 10, height: 10)
-                    .position(vertices[index])
-            }
-        }
-    }
-
-    private func offsetHeartVertex(_ point: CGPoint) -> CGPoint {
-        let center = CGPoint(x: canvasSize.width / 2, y: canvasSize.height / 2)
-        let dx = point.x - center.x
-        let dy = point.y - center.y
-        let distance = max(sqrt((dx * dx) + (dy * dy)), 1)
-        let offset: CGFloat = 24
-
-        return CGPoint(
-            x: point.x + (dx / distance * offset),
-            y: point.y + (dy / distance * offset)
-        )
-    }
-
-    private var largeHeartVertices: [CGPoint] {
-        guard stickers.count >= 7,
-              stickers.count <= 9,
-              selectedLayoutIndex == 1 else {
-            return []
-        }
-
-        let mainItem = placedStickers.first { $0.sticker.category == .main }
-            ?? placedStickers.max { $0.scale < $1.scale }
-
-        guard let mainItem else {
-            return []
-        }
-
-        let center = CGPoint(x: canvasSize.width / 2, y: canvasSize.height / 2)
-
-        return placedStickers
-            .filter { $0.id != mainItem.id }
-            .map(\.position)
-            .sorted {
-                heartAngle(for: $0, around: center) < heartAngle(for: $1, around: center)
-            }
-    }
-
-    private func heartAngle(for point: CGPoint, around center: CGPoint) -> CGFloat {
-        let angle = atan2(point.y - center.y, point.x - center.x)
-        let startAtTop = angle + (.pi / 2)
-        return startAtTop >= 0 ? startAtTop : startAtTop + (.pi * 2)
-    }
-
     private var isMediumStickerCount: Bool {
         stickers.count >= 4 && stickers.count <= 6
     }
@@ -191,20 +121,6 @@ struct EditorCanvasView: View { //배경과 편집중인 스티커
                     .position(star.position)
                     .opacity(star.opacity)
             }
-        }
-    }
-
-    @ViewBuilder
-    private var mediumMainGuideFrame: some View {
-        if isMediumStickerCount && selectedLayoutIndex == 2,
-           let mainPlacement = placedStickers.first(where: { $0.sticker.category == .main })
-            ?? placedStickers.max(by: { $0.scale < $1.scale }) {
-            let baseSize = EditorCanvasMetrics.stickerSize(for: canvasSize) * mainPlacement.scale
-
-            Rectangle()
-                .stroke(Color.white, lineWidth: 4)
-                .frame(width: baseSize + 50, height: baseSize + 50)
-                .position(mainPlacement.position)
         }
     }
 
