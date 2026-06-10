@@ -38,11 +38,17 @@ struct DailyCollectionListView: View {
             Color.black.ignoresSafeArea()
 
             VStack(spacing: 0) {
-                DailyCollectionMonthScrollView(
-                    diaries: diaries,
-                    selectedYear: selectedYear,
-                    selectedMonth: selectedMonth
-                )
+                if diaries.isEmpty {
+                    emptyDiaryView
+                } else {
+                    DailyCollectionMonthScrollView(
+                        diaries: diaries,
+                        selectedYear: selectedYear,
+                        selectedMonth: selectedMonth
+                    )
+                }
+                //DailyCollectionMonthPicker(
+                
             }
         }
         //.navigationTitle(Text("하루 모음"))
@@ -101,6 +107,44 @@ struct DailyCollectionListView: View {
         //.onAppear {
             //insertSampleDataIfNeeded()
         //}
+    }
+    
+    private var emptyDiaryView: some View {
+        VStack(spacing: 12) {
+            Spacer()
+            
+            Image(systemName: "photo.on.rectangle.angled")
+                .font(.title2)
+                .foregroundStyle(.white.opacity(0.8))
+            
+            Text("아직 기록이 없어요.")
+                .font(.title2)
+                .bold()
+                .foregroundStyle(.white)
+            
+            Text("직접 만들어 볼까요?")
+                .font(.caption)
+                .foregroundStyle(.white.opacity(0.8))
+            
+            Button {
+                path.append(.pickPhotosView)
+            } label: {
+                Text("오늘의 한 장 만들기")
+                    .font(.title3)
+                    .bold()
+                    .foregroundStyle(.black)
+                    .frame(width: 346, height: 53)
+                    .background(.white)
+                    .clipShape(
+                        RoundedRectangle(cornerRadius: 30)
+                        )
+            }
+            .buttonStyle(.plain)
+            .padding(.top, 10)
+            
+            Spacer()
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
 
 }
