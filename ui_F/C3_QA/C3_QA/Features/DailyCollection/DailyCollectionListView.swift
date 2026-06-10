@@ -23,13 +23,6 @@ struct DailyCollectionListView: View {
     @State private var selectedYear = Calendar.current.component(.year, from: Date())
     @State private var selectedMonth = Calendar.current.component(.month, from: Date())
 
-    //private var completedCollections: [DailyCollection] {
-        //dailyCollections.filter {
-            //$0.state == .completed &&
-            //($0.imageName != nil || $0.imagePath != nil)
-        //}
-    //}
-
     /// 월 선택 Picker에서 선택 가능한 가장 오래된 날짜
     private var minimumDate: Date {
         diaries.map(\.createdAt).min() ?? Date()
@@ -45,11 +38,17 @@ struct DailyCollectionListView: View {
             Color.black.ignoresSafeArea()
 
             VStack(spacing: 0) {
-                DailyCollectionMonthScrollView(
-                    diaries: diaries,
-                    selectedYear: selectedYear,
-                    selectedMonth: selectedMonth
-                )
+                if diaries.isEmpty {
+                    emptyDiaryView
+                } else {
+                    DailyCollectionMonthScrollView(
+                        diaries: diaries,
+                        selectedYear: selectedYear,
+                        selectedMonth: selectedMonth
+                    )
+                }
+                //DailyCollectionMonthPicker(
+                
             }
         }
         //.navigationTitle(Text("하루 모음"))
@@ -62,19 +61,38 @@ struct DailyCollectionListView: View {
                     .bold()
                     .foregroundStyle(.white)
             }
+            /// 기록이 없을 때는 아예 달력 아이콘이 안 뜨게 함.
+            if !diaries.isEmpty {
+                ToolbarItem(placement: .navigationBarTrailing) {
+                    
+                    Button {
+                        //guard !diaries.isEmpty else { return }
+                        
+                        isShowingMonthPicker = true
+                        
+                    } label: {
+                        Image(systemName: "calendar")
+                            .font(.title3)
+                            .foregroundStyle(.white)
+                            .padding(10)
+                    }
+                    .buttonStyle(.plain)
+                    //.disabled(diaries.isEmpty)
+            }
             
-            ToolbarItem(placement: .navigationBarTrailing) {
-                Button {
-                    isShowingMonthPicker = true
-                } label: {
-                    Image(systemName: "calendar")
-                        .font(.title3)
-                        .foregroundStyle(.white)
-                        .padding(10)
-                }
-                .buttonStyle(.plain)
+            
+                
+                //Button {
+                    //isShowingMonthPicker = true
+                //} label: {
+                    //Image(systemName: "calendar")
+                        //.font(.title3)
+                        //.foregroundStyle(.white)
+                        //.padding(10)
+                //}
+                //.buttonStyle(.plain)
                 /// 저장된 기록이 없을 때, 달력 버튼 비활성화
-                .disabled(diaries.isEmpty)
+                //.disabled(diaries.isEmpty)
             }
         }
         .sheet(isPresented: $isShowingMonthPicker) {
@@ -90,22 +108,45 @@ struct DailyCollectionListView: View {
             //insertSampleDataIfNeeded()
         //}
     }
+    
+    private var emptyDiaryView: some View {
+        VStack(spacing: 12) {
+            Spacer()
+            
+            Image(systemName: "photo.on.rectangle.angled")
+                .font(.title2)
+                .foregroundStyle(.white.opacity(0.8))
+            
+            Text("아직 기록이 없어요.")
+                .font(.title2)
+                .bold()
+                .foregroundStyle(.white)
+            
+            Text("직접 만들어 볼까요?")
+                .font(.caption)
+                .foregroundStyle(.white.opacity(0.8))
+            
+            Button {
+                path.append(.pickPhotosView)
+            } label: {
+                Text("오늘의 한 장 만들기")
+                    .font(.title3)
+                    .bold()
+                    .foregroundStyle(.black)
+                    .frame(width: 346, height: 53)
+                    .background(.white)
+                    .clipShape(
+                        RoundedRectangle(cornerRadius: 30)
+                        )
+            }
+            .buttonStyle(.plain)
+            .padding(.top, 10)
+            
+            Spacer()
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+    }
 
-    /// 앱 최초 실행 시 샘플 데이터를 SwiftData에 추가
-    /// TODO: 실제 데이터 생성 시 삭제해야 함
-    //private func insertSampleDataIfNeeded() {
-        //guard dailyCollections.isEmpty else { return }
-
-        //for item in DailyCollectionSampleData.dailyCollections {
-            //modelContext.insert(item)
-        //}
-
-        //do {
-            //try modelContext.save()
-        //} catch {
-            //print("샘플 데이터 저장 실패: \(error)")
-        //}
-    //}
 }
 
 #Preview {
