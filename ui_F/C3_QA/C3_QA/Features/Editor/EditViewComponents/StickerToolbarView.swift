@@ -55,17 +55,17 @@ struct StickerToolbarView: View {
 
     // 지정한 인덱스에 해당하는 스티커 썸네일 생성
     private func stickerThumbnail(at index: Int) -> some View {
-        ZStack(alignment: .topTrailing) {
-            Image(
-                uiImage: placedStickers[index]
-                    .sticker
-                    .imageWithoutStroke
-            )
+        let sticker = placedStickers[index].sticker
+
+        return Image(
+            uiImage: sticker.isStroke
+                ? sticker.imageWithStroke
+                : sticker.imageWithoutStroke
+        )
             .resizable()
             .scaledToFit()
             .frame(width: 80, height: 80)
-            .background(Color.gray)
-            .clipShape(RoundedRectangle(cornerRadius: 15))
+            .contentShape(Rectangle())
             .overlay {
                 // 선택된 스티커에만 파란 테두리 표시
                 RoundedRectangle(cornerRadius: 15)
@@ -76,15 +76,6 @@ struct StickerToolbarView: View {
                         lineWidth: 3
                     )
             }
-
-            // 테두리 효과가 켜진 스티커에 흰색 상태 표시
-            if placedStickers[index].sticker.isStroke {
-                Image(systemName: "circle.fill")
-                    .font(.system(size: 10))
-                    .foregroundStyle(.white)
-                    .padding(4)
-            }
-        }
         .onTapGesture {
             if selectedStickerID == placedStickers[index].id {
                 // 이미 선택된 스티커를 다시 누르면 테두리 효과 전환
@@ -107,9 +98,15 @@ struct StickerToolbarView: View {
                 object: "\(index)" as NSString
             )
         } preview: {
-            // 기본 드래그 미리보기 숨김
-            Color.clear
-                .frame(width: 1, height: 1)
+            // 순서를 옮기는 동안 현재 스티커가 손가락을 따라다니도록 표시
+            Image(
+                uiImage: sticker.isStroke
+                    ? sticker.imageWithStroke
+                    : sticker.imageWithoutStroke
+            )
+            .resizable()
+            .scaledToFit()
+            .frame(width: 80, height: 80)
         }
         .onDrop(
             of: [.text],
