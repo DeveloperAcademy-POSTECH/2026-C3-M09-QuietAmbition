@@ -71,7 +71,7 @@ struct DetailView: View {
                     
                     Spacer()
                     VStack(spacing: 6) {
-                        ShareLink(item: "오늘의 하루 한장") {
+                        ShareLink(item: Image(uiImage: finalImage), preview: SharePreview("오늘의 하루 한장", image: Image(uiImage: finalImage))) {
                             Image(systemName: "square.and.arrow.up")
                                 .font(.system(size: 22))
                                 .frame(width: 62, height: 62)
