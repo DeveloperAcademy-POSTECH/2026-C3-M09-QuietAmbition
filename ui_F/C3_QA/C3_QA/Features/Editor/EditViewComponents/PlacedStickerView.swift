@@ -59,23 +59,49 @@ struct PlacedStickerView: View {
                         guard selectedStickerID == item.id else { return }
                         state = value.translation // 드래그 중: dragOffset을 실시간으로 업데이트. value: 현재 드래그 정보, state: dragOffset에 넣을 임시 값, _ 사용하지 않는 제스처 상태 정보, 드래그를 시작한 위치부터 현재 손가락 위치까지 이동한 거리를 임시로 저장
                     }
-                    .onEnded { value in //손가락을 화면에서 뗐을 때 한번 실행된다.
-                        guard selectedStickerID == item.id else { return } //현재 선택된 스티커만 움직이게한다. 다른 스티커라면 종료
+                    .onEnded { value in
+                        // 현재 선택된 스티커만 이동할 수 있도록 확인
+                        guard selectedStickerID == item.id else { return }
 
-                        if let index = placedStickers.firstIndex(where: { $0.id == item.id }) { //placedStickers 배열에서 지금 움직인 스티커 위치 찾기
-                            onWillChange() //좌표 바꾸기 전에 현재 상태 Undo 기록에 저장
+                        // 전체 스티커 배열에서 현재 움직인 스티커의 인덱스를 찾음
+                        if let index = placedStickers.firstIndex(where: {
+                            $0.id == item.id
+                        }) {
+                            // 좌표를 변경하기 전 상태를 Undo 기록에 저장
+                            onWillChange()
 
-                            let newX = placedStickers[index].position.x + value.translation.width //기존 X 좌표에 가로 이동 거리를 더해 새로운 X 좌표를 계산
-                            let newY = placedStickers[index].position.y + value.translation.height //기존 Y 좌표에 세로 이동 거리를 더해 새로운 Y 좌표를 계산
+                            // 기존 위치에 사용자가 드래그한 거리를 더해 새로운 위치 계산
+                            let newX =
+                                placedStickers[index].position.x
+                                + value.translation.width
 
+                            let newY =
+                                placedStickers[index].position.y
+                                + value.translation.height
+
+                            // 편집 캔버스에서 사용하는 스티커의 기본 크기 계산
+                            let stickerSize =
+                                EditorCanvasMetrics.stickerSize(for: canvasSize)
+
+                            // 현재 확대 배율을 반영한 스티커 크기의 절반 계산
+                            // 스티커의 중심점이 가장자리까지 붙지 않도록 제한할 때 사용
+                            let halfSize =
+                                stickerSize
+                                * placedStickers[index].scale
+                                / 2
+
+                            // 스티커의 왼쪽과 오른쪽 끝이 캔버스 밖으로
+                            // 나가지 않도록 최종 X 좌표를 제한
                             placedStickers[index].position.x = min(
-                                max(newX, 0), //좌표가 캔버스 사이즈 밖으로 안나가도록 함
-                                canvasSize.width
+                                max(newX, halfSize),
+                                canvasSize.width - halfSize
                             )
 
+                            // 스티커의 위쪽과 아래쪽 끝이 캔버스 밖으로
+                            // 나가지 않도록 최종 Y 좌표를 제한
                             placedStickers[index].position.y = min(
-                                max(newY, 0), //좌표가 캔버스 사이즈 밖으로 안나가도록 함
-                                canvasSize.height
+                                max(newY, halfSize),
+                                canvasSize.height - halfSize
                             )
                         }
                     }
