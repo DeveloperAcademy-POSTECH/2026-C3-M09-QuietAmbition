@@ -12,6 +12,8 @@ import SwiftData
 struct HomeView: View {
     @State private var path: [AppRoute] = []
     @State private var currentImageIndex: Int = 0
+    @State private var carouselImages: [UIImage] = []
+    @State private var carouselDates: [Date] = []
     @Query(sort: \Diary.createdAt, order: .reverse)
     private var diaries: [Diary]
 
@@ -22,17 +24,20 @@ struct HomeView: View {
         return formatter.string(from: date)
     }
 
-    private var hasTodayDiary: Bool {
-        let calendar = Calendar.current
-        return diaries.contains { calendar.isDateInToday($0.createdAt) }
-    }
+//  MARK: 하루에도 여러 장 제출할 수 있도록 수정함
+    private var hasTodayDiary: Bool = false
+//  MARK: 하루에 한 장만 만들게 하려면 위 코드를 주석처리하고 아래 주석을 활성화
+//    private var hasTodayDiary: Bool {
+//        let calendar = Calendar.current
+//        return diaries.contains { calendar.isDateInToday($0.createdAt) }
+//    }
 
     private func selectImagesAndDates(_ diaries: [Diary]) -> (images: [UIImage], dates: [Date]) {
         guard let latestDiary = diaries.first,
               let latestImage = UIImage(data: latestDiary.finalImageData) else {
-            let fallbackImages = [UIImage(named: "reference1"),
-                                  UIImage(named: "reference2"),
-                                  UIImage(named: "reference3")].compactMap { $0 }
+            let fallbackImages = [UIImage(named: "example1"),
+                                  UIImage(named: "example2"),
+                                  UIImage(named: "example3")].compactMap { $0 }
             let fallbackDates = Array(repeating: Date(), count: fallbackImages.count)
             return (fallbackImages, fallbackDates)
         }
@@ -49,29 +54,42 @@ struct HomeView: View {
         let dates = [latestDiary.createdAt] + pairs.map { $0.1 }
         return (images, dates)
     }
-    
+
+    private func refreshCarousel() {
+        let result = selectImagesAndDates(diaries)
+        carouselImages = result.images
+        carouselDates = result.dates
+        if carouselImages.isEmpty {
+            currentImageIndex = 0
+        } else if currentImageIndex >= carouselImages.count {
+            currentImageIndex = 0
+        }
+    }
+
     var body: some View {
         NavigationStack(path: $path) {
             VStack(spacing: 0) {
-                let imagesAndDates = selectImagesAndDates(diaries)
-                let safeDate: Date = imagesAndDates.dates.indices.contains(currentImageIndex)
-                    ? imagesAndDates.dates[currentImageIndex]
-                    : (imagesAndDates.dates.first ?? Date())
+                let safeDate: Date = carouselDates.indices.contains(currentImageIndex)
+                    ? carouselDates[currentImageIndex]
+                    : (carouselDates.first ?? Date())
 
                 // Header row: title + chevron on right
                 HStack(alignment: .center) {
-                    Text("지난 날들의 한 장")
-                        .font(.title2)
-                        .bold()
-                        .foregroundStyle(.white)
-                    Spacer()
+                    
                     Button {
                         path.append(.dailyCollectionListView)
                     } label: {
-                        Image(systemName: "chevron.right")
-                            .font(.system(size: 17))
-                            .foregroundStyle(.white)
-                            .frame(width: 50, height: 50)
+                        HStack {
+                            Text("지난 날들의 한 장")
+                                .font(.title2)
+                                .bold()
+                                .foregroundStyle(.white)
+                            Spacer()
+                            Image(systemName: "chevron.right")
+                                .font(.system(size: 17))
+                                .foregroundStyle(.white)
+                                .frame(width: 50, height: 50)
+                        }
                     }
                     .buttonStyle(.plain)
                 }
@@ -84,16 +102,16 @@ struct HomeView: View {
                     .foregroundStyle(.white)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .padding(.leading, 45)
-                    .padding(.top, 8)
+                    .padding(.top, 18)
 
                 // Carousel reused from onboarding
                 CarouselView(
-                    images: imagesAndDates.images,
+                    images: carouselImages,
                     onIndexChange: { newIndex in
                         currentImageIndex = newIndex
                     }
                 )
-                .padding(.top, 20)
+                .padding(.top, 10)
                 
                 Spacer()
                 Spacer()
@@ -123,6 +141,17 @@ struct HomeView: View {
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .ignoresSafeArea(edges: .top)
             .background(Color.black)
+            .onAppear {
+                if carouselImages.isEmpty {
+                    refreshCarousel()
+                }
+            }
+            .onChange(of: diaries.count) { _, _ in
+                refreshCarousel()
+            }
+            .onChange(of: diaries.first?.id) { _, _ in
+                refreshCarousel()
+            }
             .navigationBarBackButtonHidden(true)
             .navigationDestination(for: AppRoute.self) { screen in
                 switch screen {
