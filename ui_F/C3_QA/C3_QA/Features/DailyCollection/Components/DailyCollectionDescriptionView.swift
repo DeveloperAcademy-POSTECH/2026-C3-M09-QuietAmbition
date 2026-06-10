@@ -53,24 +53,6 @@ struct DailyCollectionDescriptionView: View {
             .frame(minHeight: 120, alignment: .top)
             .focused(isDescriptionFocused)
             
-            .toolbar {
-                ToolbarItemGroup(placement: .keyboard) {
-                    Spacer()
-                    Button {
-                        /// 입력 포커스를 해제해서 키보드 내림
-                        isDescriptionFocused.wrappedValue = false
-                    } label: {
-                        Image(systemName: "checkmark")
-                            .font(.title2)
-                            .bold()
-                            .foregroundStyle(.white)
-                            .frame(width: 44, height: 44) /// 터치 영역 확보
-                            .contentShape(Rectangle())
-                    }
-                    .buttonStyle(.plain)
-                }
-            }
-            
             HStack(spacing: 12) {
                 cancelButton
                 saveButton
