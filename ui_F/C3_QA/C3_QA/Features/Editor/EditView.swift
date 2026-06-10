@@ -197,11 +197,12 @@ struct EditView: View {
                 backgroundState: backgroundState,
                 placedStickers: placedStickers,
                 canvasSize: canvasGeoSize, // 실제 캔버스 크기 사용
-                selectedLayoutIndex: selectedLayoutIndex
+                selectedLayoutIndex: selectedLayoutIndex,
+                cornerRadius: 0,
+                showsBorder: false
             )
         )
         renderer.scale = UIScreen.main.scale
         return renderer.uiImage ?? UIImage()
     }
 }
-

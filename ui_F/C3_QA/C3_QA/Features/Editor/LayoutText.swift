@@ -158,7 +158,9 @@ struct LayoutText: View {
                     backgroundState: backgroundState,
                     placedStickers: editedLayoutState.placedStickers,
                     canvasSize: editedLayoutState.canvasSize,
-                    selectedLayoutIndex: selectedLayoutIndex
+                    selectedLayoutIndex: selectedLayoutIndex,
+                    cornerRadius: 0,
+                    showsBorder: false
                 )
             )
             renderer.scale = UIScreen.main.scale
@@ -169,7 +171,9 @@ struct LayoutText: View {
                     backgroundState: backgroundState,
                     stickers: stickers,
                     optionIndex: selectedLayoutIndex,
-                    previewWidth: min(UIScreen.main.bounds.width - 32, 326)
+                    previewWidth: min(UIScreen.main.bounds.width - 32, 326),
+                    cornerRadius: 0,
+                    showsBorder: false
                 )
             )
             renderer.scale = UIScreen.main.scale

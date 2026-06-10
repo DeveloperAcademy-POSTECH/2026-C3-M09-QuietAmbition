@@ -59,6 +59,14 @@ struct AnyLayoutPreview: View {
         return formatter.string(from: Date())
     }
 
+    private var scrapbookDateFontSize: CGFloat {
+        max(6, min(30, previewWidth * 0.092))
+    }
+
+    private var scrapbookDateLineSpacing: CGFloat {
+        max(0, scrapbookDateFontSize * 0.067)
+    }
+
     var body: some View {
         Group {
             if usesMediumLayoutPreview {
@@ -86,7 +94,6 @@ struct AnyLayoutPreview: View {
             Color.black
             backgroundImage
             decorations
-            largeHeartOverlay
 
             ForEach(placedStickers.reversed()) { item in
                 Image(uiImage: stickerImage(for: item.sticker))
@@ -118,15 +125,7 @@ struct AnyLayoutPreview: View {
                     .scaleEffect(backgroundState.scale)
                     .offset(scaledOffset(backgroundState.offset))
             }
-
-            if optionIndex == 2,
-               let mainPlacement = mediumLayout.main {
-                Rectangle()
-                    .stroke(Color.white, lineWidth: 4)
-                    .frame(width: mainGuideFrameSize.width + 30, height: mainGuideFrameSize.height + 30)
-                    .position(mainPlacement.position)
-            }
-
+            
             if optionIndex == 1 {
                 ForEach(Array(optionTwoStarPlacements.enumerated()), id: \.offset) { _, star in
                     AnyMediumStarShape()
@@ -236,74 +235,6 @@ struct AnyLayoutPreview: View {
         )
     }
 
-    @ViewBuilder
-    private var largeHeartOverlay: some View {
-        let vertices = largeHeartVertices.map { offsetHeartVertex($0) }
-
-        if vertices.count >= 3 {
-            Path { path in
-                path.move(to: vertices[0])
-
-                for vertex in vertices.dropFirst() {
-                    path.addLine(to: vertex)
-                }
-
-                path.closeSubpath()
-            }
-            .stroke(Color.red, lineWidth: 2)
-
-            ForEach(vertices.indices, id: \.self) { index in
-                Circle()
-                    .fill(Color.red)
-                    .frame(width: 10, height: 10)
-                    .position(vertices[index])
-            }
-        }
-    }
-
-    private func offsetHeartVertex(_ point: CGPoint) -> CGPoint {
-        let center = CGPoint(x: canvasSize.width / 2, y: canvasSize.height / 2)
-        let dx = point.x - center.x
-        let dy = point.y - center.y
-        let distance = max(sqrt((dx * dx) + (dy * dy)), 1)
-        let offset: CGFloat = 24
-
-        return CGPoint(
-            x: point.x + (dx / distance * offset),
-            y: point.y + (dy / distance * offset)
-        )
-    }
-
-    private var largeHeartVertices: [CGPoint] {
-        guard stickers.count >= 7,
-              stickers.count <= 9,
-              optionIndex == 1 else {
-            return []
-        }
-
-        let mainItem = placedStickers.first { $0.sticker.category == .main }
-            ?? placedStickers.max { $0.scale < $1.scale }
-
-        guard let mainItem else {
-            return []
-        }
-
-        let center = CGPoint(x: canvasSize.width / 2, y: canvasSize.height / 2)
-
-        return placedStickers
-            .filter { $0.id != mainItem.id }
-            .map(\.position)
-            .sorted {
-                heartAngle(for: $0, around: center) < heartAngle(for: $1, around: center)
-            }
-    }
-
-    private func heartAngle(for point: CGPoint, around center: CGPoint) -> CGFloat {
-        let angle = atan2(point.y - center.y, point.x - center.x)
-        let startAtTop = angle + (.pi / 2)
-        return startAtTop >= 0 ? startAtTop : startAtTop + (.pi * 2)
-    }
-
     private func scaledOffset(_ offset: CGSize) -> CGSize {
         let scale = previewWidth / 326
         return CGSize(width: offset.width * scale, height: offset.height * scale)
@@ -334,11 +265,11 @@ struct AnyLayoutPreview: View {
     private var largeScrapbookDateOverlay: some View {
         if showsLargeScrapbookDate {
             Text(todayDateText)
-                .font(.system(size: 30, weight: .bold))
+                .font(.system(size: scrapbookDateFontSize, weight: .bold))
                 .multilineTextAlignment(.center)
                 .foregroundColor(.white)
-                .lineSpacing(2)
-                .shadow(color: .black.opacity(0.55), radius: 3, x: 0, y: 1)
+                .lineSpacing(scrapbookDateLineSpacing)
+                .shadow(color: .black.opacity(0.55), radius: scrapbookDateFontSize * 0.1, x: 0, y: scrapbookDateFontSize * 0.03)
                 .position(x: canvasSize.width / 2, y: canvasSize.height / 2)
         }
     }

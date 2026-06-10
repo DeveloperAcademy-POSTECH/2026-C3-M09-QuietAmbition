@@ -113,14 +113,6 @@ struct LayoutOptionPreview: View {
                     .offset(scaledOffset(backgroundState.offset))
             }
 
-            if optionIndex == 2,
-               let mainPlacement = layout.main {
-                Rectangle()
-                    .stroke(Color.white, lineWidth: 4)
-                    .frame(width: mainGuideFrameSize.width + 30, height: mainGuideFrameSize.height + 30)
-                    .position(mainPlacement.position)
-            }
-
             if optionIndex == 1 {
                 ForEach(Array(optionTwoStarPlacements.enumerated()), id: \.offset) { _, star in
                     StarShape()
