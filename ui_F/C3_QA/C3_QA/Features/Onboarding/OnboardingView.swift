@@ -59,7 +59,7 @@ struct onboardingFirstPage: View {
                 .foregroundStyle(.white)
                 .multilineTextAlignment(.center)
             LoopingVideoView(
-                videoName: "onboarding_demo",
+                videoName: "onboarding_edit1",
                 videoExtension: "mp4"
             )
             .frame(width: 332, height: 415)
@@ -81,10 +81,10 @@ struct onboardingSecondPage: View {
                 .foregroundStyle(.white)
                 .multilineTextAlignment(.center)
             LoopingVideoView(
-                videoName: "onboarding_demo2",
+                videoName: "onboarding_edit2",
                 videoExtension: "mp4"
             )
-            .frame(width: 332, height: 415)
+            .frame(width: 332, height: 415) // 원래 415
             .clipShape(RoundedRectangle(cornerRadius: 24))
             .allowsHitTesting(false)
             .padding(.top, 33)
