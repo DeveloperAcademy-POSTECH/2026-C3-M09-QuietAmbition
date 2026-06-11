@@ -1,12 +1,18 @@
 <div align="center">
 
-  <img src="./C3_QA/C3_QA/Resources/Assets.xcassets/example1.imageset/example1.jpeg" width="260" alt="하루 한 장 cover image"/>
+  <br/>
+
+  <img src="./C3_QA/C3_QA/Resources/Assets.xcassets/example1.imageset/example1.jpeg" width="310" alt="하루 한 장 cover image"/>
 
   <h1>하루 한 장</h1>
 
   <p>
-    하루 동안 찍은 사진들을 고르면<br/>
-    자동으로 스티커를 만들고, 오늘을 기억할 한 장의 사진 다이어리로 완성하는 iOS 앱
+    <sub>one day, one frame</sub>
+  </p>
+
+  <p>
+    오늘의 사진들이 흩어지기 전에,<br/>
+    가장 선명한 감정만 남겨 한 장의 이미지로 완성합니다.
   </p>
 
   <p>
@@ -17,65 +23,123 @@
     <img src="https://img.shields.io/badge/Vision-34C759?style=for-the-badge&logo=apple&logoColor=white"/>
   </p>
 
+  <br/>
+
+  <p>
+    <b>사진 다이어리</b> · <b>자동 스티커 생성</b> · <b>감성 레이아웃 편집</b>
+  </p>
+
 </div>
 
 <br/>
 
-## :iphone: Project/App Name
-
-### 하루 한 장
-
-**하루 한 장**은 사진을 고르는 작은 행동만으로 하루의 분위기를 한 장의 이미지로 기록할 수 있게 돕는 사진 다이어리 앱입니다.
-
-사용자가 배경 사진과 스티커로 만들 사진들을 선택하면, 앱은 스티커 사진의 배경을 제거하고 사진의 중요도를 분류해 자동으로 레이아웃을 제안합니다. 이후 사용자는 마음에 드는 배치를 고르고 직접 편집한 뒤, 짧은 기록과 함께 오늘의 이미지를 저장하거나 공유할 수 있습니다.
-
-> "오늘을 길게 설명하지 않아도, 한 장이면 충분하도록."
+---
 
 <br/>
 
-## :fireworks: Screenshots
+## :iphone: 작품 소개
 
-### Output Samples
+> "하루를 설명하는 대신, 하루를 바라볼 수 있게."
 
-| Sample 1 | Sample 2 | Sample 3 |
-| --- | --- | --- |
-| <img src="./C3_QA/C3_QA/Resources/Assets.xcassets/example1.imageset/example1.jpeg" width="230"/> | <img src="./C3_QA/C3_QA/Resources/Assets.xcassets/example2.imageset/example2.jpeg" width="230"/> | <img src="./C3_QA/C3_QA/Resources/Assets.xcassets/example3.imageset/example3.jpeg" width="230"/> |
+**하루 한 장**은 하루 동안 찍은 사진을 재료로 삼아, 사용자의 오늘을 하나의 시각적 기록으로 완성하는 iOS 사진 다이어리 앱입니다.
 
-### Design References
+배경 사진은 하루의 무대가 되고, 선택한 사진들은 배경이 지워진 스티커가 됩니다. 앱은 Core ML과 Vision을 통해 이미지 속 요소를 분리하고 분류한 뒤, 오늘의 분위기에 어울리는 레이아웃을 제안합니다. 사용자는 그 위에 직접 위치와 크기, 회전, 기록 텍스트를 더해 자신만의 한 장을 완성합니다.
 
-| Reference 1 | Reference 2 | Reference 3 |
-| --- | --- | --- |
-| <img src="./C3_QA/C3_QA/Resources/Assets.xcassets/reference1.imageset/reference1%203.png" width="230"/> | <img src="./C3_QA/C3_QA/Resources/Assets.xcassets/reference2.imageset/reference2%204.png" width="230"/> | <img src="./C3_QA/C3_QA/Resources/Assets.xcassets/reference3.imageset/reference3%201.png" width="230"/> |
+이 앱이 남기고 싶은 것은 많은 사진이 아니라, 다시 보았을 때 그날의 공기까지 떠오르는 **하나의 장면**입니다.
 
 <br/>
 
-## :framed_picture: Demo
+## :framed_picture: Gallery
 
-| Onboarding Flow 1 | Onboarding Flow 2 |
+<div align="center">
+
+  <table>
+    <tr>
+      <td align="center">
+        <img src="./C3_QA/C3_QA/Resources/Assets.xcassets/example1.imageset/example1.jpeg" width="230"/><br/>
+        <sub>Frame 01</sub>
+      </td>
+      <td align="center">
+        <img src="./C3_QA/C3_QA/Resources/Assets.xcassets/example2.imageset/example2.jpeg" width="230"/><br/>
+        <sub>Frame 02</sub>
+      </td>
+      <td align="center">
+        <img src="./C3_QA/C3_QA/Resources/Assets.xcassets/example3.imageset/example3.jpeg" width="230"/><br/>
+        <sub>Frame 03</sub>
+      </td>
+    </tr>
+  </table>
+
+</div>
+
+<br/>
+
+## :art: Visual Moodboard
+
+<div align="center">
+
+  <table>
+    <tr>
+      <td align="center">
+        <img src="./C3_QA/C3_QA/Resources/Assets.xcassets/reference1.imageset/reference1%203.png" width="230"/><br/>
+        <sub>Composition</sub>
+      </td>
+      <td align="center">
+        <img src="./C3_QA/C3_QA/Resources/Assets.xcassets/reference2.imageset/reference2%204.png" width="230"/><br/>
+        <sub>Texture</sub>
+      </td>
+      <td align="center">
+        <img src="./C3_QA/C3_QA/Resources/Assets.xcassets/reference3.imageset/reference3%201.png" width="230"/><br/>
+        <sub>Memory</sub>
+      </td>
+    </tr>
+  </table>
+
+</div>
+
+<br/>
+
+## :movie_camera: Demo
+
+| Scene | Preview |
 | --- | --- |
-| [Watch demo](./C3_QA/C3_QA/Resources/Videos/onboarding_edit1.mp4) | [Watch demo](./C3_QA/C3_QA/Resources/Videos/onboarding_edit2.mp4) |
+| Onboarding 01 | [Watch the motion](./C3_QA/C3_QA/Resources/Videos/onboarding_edit1.mp4) |
+| Onboarding 02 | [Watch the motion](./C3_QA/C3_QA/Resources/Videos/onboarding_edit2.mp4) |
 
 <br/>
 
-## :pushpin: Features
+## :sparkles: 핵심 경험
 
-| Feature | Description |
+| Moment | Experience |
 | --- | --- |
-| :camera: 사진 기반 기록 생성 | 배경 사진과 최대 9장의 스티커 사진을 선택해 오늘의 한 장을 만듭니다. |
-| :sparkles: 스티커 자동 생성 | Vision 기반 이미지 세그멘테이션으로 사진의 배경을 제거해 스티커처럼 활용합니다. |
-| :brain: Core ML 분류 | `DrinkClassifier` 모델로 스티커의 점수와 카테고리를 계산해 메인/서브/장식 요소로 나눕니다. |
-| :art: 자동 레이아웃 추천 | 선택한 사진 개수와 카테고리에 맞춰 3가지 레이아웃 미리보기를 제공합니다. |
-| :triangular_ruler: 비율 선택 | 1:1, 3:4, 4:3, 9:16, 16:9 등 원하는 이미지 비율을 선택할 수 있습니다. |
-| :pencil2: 직접 편집 | 스티커의 위치, 크기, 회전을 조정하고 undo/redo로 편집 흐름을 관리할 수 있습니다. |
-| :memo: 기록 작성 | 완성한 이미지에 짧은 일기 텍스트를 함께 남길 수 있습니다. |
-| :floppy_disk: 저장과 공유 | 결과 이미지를 사진 앨범에 저장하거나 iOS 공유 기능으로 내보낼 수 있습니다. |
-| :calendar: 지난 기록 모아보기 | SwiftData에 저장된 하루 한 장을 날짜별 컬렉션으로 다시 확인할 수 있습니다. |
+| :camera: Collect | 배경 사진과 최대 9장의 스티커 사진을 선택해 오늘의 재료를 모읍니다. |
+| :scissors: Cut out | Vision 기반 세그멘테이션으로 사진의 배경을 제거해 스티커를 만듭니다. |
+| :brain: Curate | Core ML 모델이 스티커의 중요도를 계산하고 메인/서브/장식 요소로 분류합니다. |
+| :triangular_ruler: Compose | 사진 수와 비율에 맞춰 3가지 레이아웃을 제안합니다. |
+| :pencil2: Touch | 스티커 위치, 크기, 회전을 직접 조정하고 undo/redo로 편집합니다. |
+| :memo: Write | 완성된 이미지 위에 오늘의 기록을 짧게 남깁니다. |
+| :floppy_disk: Archive | 완성한 하루를 사진 앨범과 앱 컬렉션에 저장합니다. |
+| :paperclip: Share | iOS 공유 기능으로 오늘의 한 장을 다른 사람에게 건넵니다. |
 
 <br/>
 
-## :sparkles: Skills & Tech Stack
+## :hammer_and_wrench: 제작 과정
 
-### App
+```mermaid
+flowchart LR
+    A["사진 선택"] --> B["배경 제거"]
+    B --> C["스티커 분류"]
+    C --> D["레이아웃 생성"]
+    D --> E["사용자 편집"]
+    E --> F["기록 작성"]
+    F --> G["저장 및 공유"]
+```
+
+<br/>
+
+## :gem: Skills & Tech Stack
+
+### Interface
 
 <p>
   <img src="https://img.shields.io/badge/Swift-FA7343?style=flat&logo=Swift&logoColor=white"/>
@@ -84,15 +148,15 @@
   <img src="https://img.shields.io/badge/Xcode-147EFB?style=flat&logo=xcode&logoColor=white"/>
 </p>
 
-### Data & Media
+### Media & Memory
 
 <p>
-  <img src="https://img.shields.io/badge/SwiftData-111111?style=flat&logo=apple&logoColor=white"/>
   <img src="https://img.shields.io/badge/PhotosUI-5856D6?style=flat&logo=apple&logoColor=white"/>
   <img src="https://img.shields.io/badge/Core_Image-5AC8FA?style=flat&logo=apple&logoColor=white"/>
+  <img src="https://img.shields.io/badge/SwiftData-111111?style=flat&logo=apple&logoColor=white"/>
 </p>
 
-### Machine Learning
+### Intelligence
 
 <p>
   <img src="https://img.shields.io/badge/CoreML-FF9F0A?style=flat&logo=apple&logoColor=white"/>
@@ -101,51 +165,36 @@
 
 <br/>
 
-## :hammer_and_wrench: How It Works
-
-```mermaid
-flowchart LR
-    A["배경 사진 선택"] --> B["스티커 사진 선택"]
-    B --> C["Vision 배경 제거"]
-    C --> D["Core ML 스티커 분류"]
-    D --> E["자동 레이아웃 추천"]
-    E --> F["사용자 편집"]
-    F --> G["기록 작성"]
-    G --> H["저장 및 공유"]
-```
-
-<br/>
-
-## :open_file_folder: Project Structure
+## :open_file_folder: Archive Map
 
 ```text
 C3_QA/
 ├── C3_QA/
-│   ├── App/                    # App entry point
+│   ├── App/                    # 앱의 시작점
 │   ├── Features/
-│   │   ├── Onboarding/         # First launch onboarding
-│   │   ├── Home/               # Home and navigation route
-│   │   ├── PhotoSelection/     # Background/sticker photo selection
-│   │   ├── Classification/     # Core ML sticker classifier
-│   │   ├── Editor/             # Layout selection, text, editing, result
-│   │   └── DailyCollection/    # Saved diary collection
-│   ├── Resources/              # Assets, videos, fonts
-│   └── UICompenets/            # Shared UI components
+│   │   ├── Onboarding/         # 첫 감상 경험
+│   │   ├── Home/               # 오늘과 지난 기록의 입구
+│   │   ├── PhotoSelection/     # 배경과 스티커 사진 선택
+│   │   ├── Classification/     # Core ML 기반 스티커 분류
+│   │   ├── Editor/             # 레이아웃, 기록, 편집, 완성
+│   │   └── DailyCollection/    # 완성된 하루들의 컬렉션
+│   ├── Resources/              # 이미지, 영상, 폰트
+│   └── UICompenets/            # 공통 UI 요소
 └── C3_QA.xcodeproj
 ```
 
 <br/>
 
-## :rocket: Getting Started
+## :rocket: Installation
 
 1. `C3_QA/C3_QA.xcodeproj`를 Xcode에서 엽니다.
 2. iOS Simulator 또는 실제 iPhone 기기를 선택합니다.
 3. `C3_QA` scheme을 실행합니다.
-4. 온보딩을 완료한 뒤, 배경 사진과 스티커 사진을 선택해 하루 한 장을 생성합니다.
+4. 온보딩을 지나, 오늘의 사진들로 첫 번째 작품을 만듭니다.
 
 <br/>
 
-## :people_hugging: Authors
+## :people_hugging: Artists
 
 | Name | GitHub |
 | --- | --- |
@@ -162,9 +211,18 @@ C3_QA/
 
 <br/>
 
+---
+
+<br/>
+
 <div align="center">
 
-  <strong>하루를 꺼내 보는 가장 가벼운 방법, 하루 한 장</strong>
+  <img src="./C3_QA/C3_QA/Resources/Assets.xcassets/example2.imageset/example2.jpeg" width="190" alt="하루 한 장 closing image"/>
+
+  <h3>하루를 꺼내 보는 가장 조용한 방식</h3>
+
+  <p>
+    <sub>오늘의 기억이 흩어지기 전에, 하루 한 장.</sub>
+  </p>
 
 </div>
- 
