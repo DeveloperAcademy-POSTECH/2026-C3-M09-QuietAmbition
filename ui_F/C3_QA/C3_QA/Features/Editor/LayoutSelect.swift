@@ -125,6 +125,7 @@ struct LayoutSelect: View {
                     backgroundState: backgroundState,
                     stickers: stickers,
                     selectedLayoutIndex: selectedLayoutIndex,
+                    diaryText: "",
                     editedLayoutState: nil
                 ))
             } label: {
