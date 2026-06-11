@@ -34,7 +34,10 @@ struct HomeView: View {
 
     private func selectImagesAndDates(_ diaries: [Diary]) -> (images: [UIImage], dates: [Date]) {
         guard let latestDiary = diaries.first,
-              let latestImage = UIImage(data: latestDiary.finalImageData) else {
+              let latestImage = ImageMemoryCache.shared.thumbnail(
+                for: latestDiary.finalImageData,
+                maxPixelSize: 900
+              ) else {
             let fallbackImages = [UIImage(named: "example1"),
                                   UIImage(named: "example2"),
                                   UIImage(named: "example3")].compactMap { $0 }
@@ -47,7 +50,10 @@ struct HomeView: View {
             .prefix(9)
             .sorted { $0.createdAt > $1.createdAt }
             .compactMap { diary -> (UIImage, Date)? in
-                guard let img = UIImage(data: diary.finalImageData) else { return nil }
+                guard let img = ImageMemoryCache.shared.thumbnail(
+                    for: diary.finalImageData,
+                    maxPixelSize: 900
+                ) else { return nil }
                 return (img, diary.createdAt)
             }
         let images = [latestImage] + pairs.map { $0.0 }

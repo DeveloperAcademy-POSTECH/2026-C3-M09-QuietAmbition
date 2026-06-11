@@ -18,7 +18,7 @@ struct DailyCollectionDetailImageView: View {
     var body: some View {
         Group {
             /// Data 형태의 저장된 이미지를 UIImage로 변환
-            if let image = UIImage(data: diary.finalImageData) {
+            if let image = ImageMemoryCache.shared.image(for: diary.finalImageData) {
                 Image(uiImage: image)
                     .resizable()
                     .scaledToFit() /// 이미지 크기를 실제 원본의 비율을 유지하도록 하기 위함
