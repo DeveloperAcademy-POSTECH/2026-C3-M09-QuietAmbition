@@ -17,7 +17,7 @@ struct DailyCollectionThumbnailView: View {
     
     /// Data 형태로 저장된 이미지를 UI 이미지로 변환
     private var savedImage: UIImage? {
-        UIImage(data: diary.finalImageData)
+        ImageMemoryCache.shared.thumbnail(for: diary.finalImageData, maxPixelSize: 520)
     }
     
     /// 저장된 날짜에서 '일자'의 숫자만 추출

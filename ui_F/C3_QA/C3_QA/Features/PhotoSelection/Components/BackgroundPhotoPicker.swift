@@ -152,7 +152,8 @@ struct BackgroundPhotoPicker: View {
     
     private var imageContainer: some View {
         Group {
-            if let imageData = backgroundState.imageData, let uiImage = UIImage(data: imageData) {
+            if let imageData = backgroundState.imageData,
+               let uiImage = ImageMemoryCache.shared.thumbnail(for: imageData, maxPixelSize: max(containerWidth, backgroundImageHeight) * 3) {
                 ZStack {
                     Color.black
                     

@@ -120,7 +120,7 @@ struct EditedCanvasSnapshot: View { //ImageRenderer로 최종 이미지 렌더�
     @ViewBuilder
     private var backgroundImage: some View {
         if let imageData = backgroundState.imageData,
-           let uiImage = UIImage(data: imageData) {
+           let uiImage = ImageMemoryCache.shared.image(for: imageData) {
             backgroundPhoto(uiImage)
         }
     }

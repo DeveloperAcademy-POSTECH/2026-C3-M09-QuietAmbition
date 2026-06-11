@@ -104,7 +104,7 @@ struct LayoutOptionPreview: View {
             Color.black
 
             if let imageData = backgroundState.imageData,
-               let uiImage = UIImage(data: imageData) {
+               let uiImage = ImageMemoryCache.shared.thumbnail(for: imageData, maxPixelSize: previewWidth * 3) {
                 Image(uiImage: uiImage)
                     .resizable()
                     .aspectRatio(contentMode: .fill)
