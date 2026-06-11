@@ -11,27 +11,23 @@ import AVFoundation
 struct LoopingVideoView: UIViewRepresentable {
     let videoName: String
     let videoExtension: String
-    var isPlaying: Bool = true
 
     func makeUIView(context: Context) -> PlayerUIView {
-        PlayerUIView()
-    }
+        let view = PlayerUIView()
 
-    func updateUIView(_ uiView: PlayerUIView, context: Context) {
         guard let url = Bundle.main.url(
             forResource: videoName,
             withExtension: videoExtension
-        ) else { return }
-
-        if isPlaying {
-            uiView.play(url: url)
-        } else {
-            uiView.pause()
+        ) else {
+            return view
         }
+
+        view.configure(url: url)
+        return view
     }
 
-    static func dismantleUIView(_ uiView: PlayerUIView, coordinator: ()) {
-        uiView.stop()
+    func updateUIView(_ uiView: PlayerUIView, context: Context) {
+        // 필요하면 여기서 재생 상태 업데이트 가능
     }
 }
 
@@ -39,7 +35,6 @@ final class PlayerUIView: UIView {
     private var player: AVQueuePlayer?
     private var playerLayer: AVPlayerLayer?
     private var playerLooper: AVPlayerLooper?
-    private var configuredURL: URL?
 
     override init(frame: CGRect) {
         super.init(frame: frame)
@@ -51,29 +46,14 @@ final class PlayerUIView: UIView {
         backgroundColor = .clear
     }
 
-    func play(url: URL) {
-        if configuredURL != url {
-            configure(url: url)
+    func configure(url: URL) {
+        // .ambient + .mixWithOthers lets background music keep playing
+        do {
+            try AVAudioSession.sharedInstance().setCategory(.ambient, mode: .default, options: [.mixWithOthers])
+            try AVAudioSession.sharedInstance().setActive(true, options: [])
+        } catch {
+            // Silently ignore — fallback to default behavior
         }
-
-        player?.play()
-    }
-
-    func pause() {
-        player?.pause()
-    }
-
-    func stop() {
-        player?.pause()
-        playerLayer?.removeFromSuperlayer()
-        player = nil
-        playerLayer = nil
-        playerLooper = nil
-        configuredURL = nil
-    }
-
-    private func configure(url: URL) {
-        stop()
 
         let item = AVPlayerItem(url: url)
 
@@ -90,7 +70,8 @@ final class PlayerUIView: UIView {
         self.player = queuePlayer
         self.playerLayer = layer
         self.playerLooper = AVPlayerLooper(player: queuePlayer, templateItem: item)
-        self.configuredURL = url
+
+        queuePlayer.play()
     }
 
     override func layoutSubviews() {

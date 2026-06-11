@@ -28,10 +28,10 @@ struct OnboardingView: View {
             .padding(.top, 70)
             
             TabView(selection: $selection) {
-                onboardingFirstPage(text: self.texts[0], isPlaying: selection == 0)
+                onboardingFirstPage(text: self.texts[0])
                     .tag(0)
                 
-                onboardingSecondPage(text: self.texts[1], isPlaying: selection == 1)
+                onboardingSecondPage(text: self.texts[1])
                     .tag(1)
                 
                 onboardingThirdPage(
@@ -51,8 +51,6 @@ struct OnboardingView: View {
 
 struct onboardingFirstPage: View {
     var text: String
-    var isPlaying: Bool
-
     var body: some View {
         VStack(alignment: .center, spacing: 0) {
             Text(self.text)
@@ -62,8 +60,7 @@ struct onboardingFirstPage: View {
                 .multilineTextAlignment(.center)
             LoopingVideoView(
                 videoName: "onboarding_edit1",
-                videoExtension: "mp4",
-                isPlaying: isPlaying
+                videoExtension: "mp4"
             )
             .frame(width: 332, height: 415)
             .clipShape(RoundedRectangle(cornerRadius: 24))
@@ -77,8 +74,6 @@ struct onboardingFirstPage: View {
 
 struct onboardingSecondPage: View {
     var text: String
-    var isPlaying: Bool
-
     var body: some View {
         VStack(alignment: .center, spacing: 0) {
             Text(self.text)
@@ -88,8 +83,7 @@ struct onboardingSecondPage: View {
                 .multilineTextAlignment(.center)
             LoopingVideoView(
                 videoName: "onboarding_edit2",
-                videoExtension: "mp4",
-                isPlaying: isPlaying
+                videoExtension: "mp4"
             )
             .frame(width: 332, height: 415) // 원래 415
             .clipShape(RoundedRectangle(cornerRadius: 24))
