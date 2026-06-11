@@ -14,14 +14,14 @@ struct OnboardingView: View {
     let texts = ["하루동안 찍은 사진들을 업로드하면",
                  "자동으로 스티커를 생성하고\n사진 다이어리 이미지가 만들어져요",
                  "나의 오늘을 기억하는\n하루 한 장의 사진을 만들어 보세요"]
-    let onBoardingImages: [UIImage] = ["reference1", "reference2", "reference3"].compactMap { UIImage(named: $0) }
+    let onBoardingImages: [UIImage] = ["example1", "example2", "example3"].compactMap { UIImage(named: $0) }
     
     var body: some View {
         VStack(spacing: 0) {
             HStack {
                 ForEach(texts.indices, id: \.self) {
                     Circle()
-                        .fill(self.selection == $0 ? Color(.systemGray6) : Color(.systemGray6).opacity(0.3))
+                        .fill(self.selection == $0 ? Color.white : Color.white.opacity(0.35))
                         .frame(width: 8, height: 8)
                 }
             }
@@ -64,6 +64,7 @@ struct onboardingFirstPage: View {
             )
             .frame(width: 332, height: 415)
             .clipShape(RoundedRectangle(cornerRadius: 24))
+            .overlay(RoundedRectangle(cornerRadius: 24).stroke(Color.white, lineWidth: 2))
             .allowsHitTesting(false)
             .padding(.top, 33)
             Spacer()
@@ -86,6 +87,7 @@ struct onboardingSecondPage: View {
             )
             .frame(width: 332, height: 415) // 원래 415
             .clipShape(RoundedRectangle(cornerRadius: 24))
+            .overlay(RoundedRectangle(cornerRadius: 24).stroke(Color.white, lineWidth: 2))
             .allowsHitTesting(false)
             .padding(.top, 33)
             Spacer()
