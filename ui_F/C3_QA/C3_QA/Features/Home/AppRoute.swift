@@ -27,6 +27,7 @@ enum AppRoute: Hashable {
         backgroundState: BackgroundImageState,
         stickers: [Sticker],
         selectedLayoutIndex: Int,
+        diaryText: String,
         editedLayoutState: EditedLayoutState?
     )
     case editView(

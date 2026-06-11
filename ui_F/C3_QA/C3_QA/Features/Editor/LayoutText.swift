@@ -14,7 +14,7 @@ struct LayoutText: View {
     @Environment(\.modelContext) var context
     @Environment(\.dismiss) private var dismiss
     
-    @State private var diaryText = ""
+    @State private var diaryText: String
     @FocusState private var isDiaryTextFocused: Bool
     @FocusState private var textFocused: Bool
 
@@ -28,9 +28,11 @@ struct LayoutText: View {
         backgroundState: BackgroundImageState = BackgroundImageState(imageData: nil, ratio: "1:1", scale: 1.0, offset: .zero),
         stickers: [Sticker] = [],
         selectedLayoutIndex: Int = 0,
+        diaryText: String = "",
         editedLayoutState: EditedLayoutState? = nil
     ) {
         self._path = path
+        self._diaryText = State(initialValue: diaryText)
         self.backgroundState = backgroundState
         self.stickers = stickers
         self.selectedLayoutIndex = selectedLayoutIndex
@@ -185,3 +187,4 @@ struct LayoutText: View {
 //#Preview {
 //    LayoutText(path: .constant([]), makeFinalImage: () -> UIImage)
 //}
+

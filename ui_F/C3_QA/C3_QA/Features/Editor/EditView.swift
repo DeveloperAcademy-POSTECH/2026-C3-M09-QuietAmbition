@@ -83,6 +83,7 @@ struct EditView: View {
                             backgroundState: backgroundState,
                             stickers: stickers,
                             selectedLayoutIndex: selectedLayoutIndex,
+                            diaryText: diaryText,
                             editedLayoutState: EditedLayoutState(
                                 placedStickers: placedStickers,
                                 canvasSize: canvasGeoSize
