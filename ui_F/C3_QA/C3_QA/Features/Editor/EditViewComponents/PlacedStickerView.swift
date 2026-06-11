@@ -104,7 +104,7 @@ struct PlacedStickerView: View {
                                 canvasSize.height - halfSize
                             )
                         }
-                    }
+                    } 
                 
                 //핀치
                     .simultaneously(with: //동시에 제스처 인식
