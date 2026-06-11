@@ -1,35 +1,35 @@
-<div align="center">
+<br/>
 
-  <br/>
-
-  <img src="./C3_QA/C3_QA/Resources/Assets.xcassets/example1.imageset/example1.jpeg" width="310" alt="하루 한 장 cover image"/>
-
-  <h1>하루 한 장</h1>
-
-  <p>
-    <sub>one day, one frame</sub>
-  </p>
-
-  <p>
-    오늘의 사진들이 흩어지기 전에,<br/>
-    가장 선명한 감정만 남겨 한 장의 이미지로 완성합니다.
-  </p>
-
-  <p>
-    <img src="https://img.shields.io/badge/Swift-FA7343?style=for-the-badge&logo=Swift&logoColor=white"/>
-    <img src="https://img.shields.io/badge/SwiftUI-0D96F6?style=for-the-badge&logo=swift&logoColor=white"/>
-    <img src="https://img.shields.io/badge/iOS-000000?style=for-the-badge&logo=apple&logoColor=white"/>
-    <img src="https://img.shields.io/badge/CoreML-FF9F0A?style=for-the-badge&logo=apple&logoColor=white"/>
-    <img src="https://img.shields.io/badge/Vision-34C759?style=for-the-badge&logo=apple&logoColor=white"/>
-  </p>
-
-  <br/>
-
-  <p>
-    <b>사진 다이어리</b> · <b>자동 스티커 생성</b> · <b>감성 레이아웃 편집</b>
-  </p>
-
-</div>
+<table>
+  <tr>
+    <td width="52%" align="center">
+      <img src="./C3_QA/C3_QA/Resources/Assets.xcassets/example1.imageset/example1.jpeg" width="360" alt="하루 한 장 cover image"/>
+    </td>
+    <td width="48%">
+      <br/>
+      <p align="right"><sub>one day, one frame</sub></p>
+      <h1 align="right">하루 한 장</h1>
+      <p align="right">
+        오늘의 사진들이 흩어지기 전에,<br/>
+        가장 선명한 감정만 남겨<br/>
+        한 장의 이미지로 완성합니다.
+      </p>
+      <p align="right">
+        <b>사진 다이어리</b><br/>
+        <b>자동 스티커 생성</b><br/>
+        <b>감성 레이아웃 편집</b>
+      </p>
+      <p align="right">
+        <img src="https://img.shields.io/badge/Swift-FA7343?style=flat-square&logo=Swift&logoColor=white"/>
+        <img src="https://img.shields.io/badge/SwiftUI-0D96F6?style=flat-square&logo=swift&logoColor=white"/>
+        <br/>
+        <img src="https://img.shields.io/badge/iOS-000000?style=flat-square&logo=apple&logoColor=white"/>
+        <img src="https://img.shields.io/badge/CoreML-FF9F0A?style=flat-square&logo=apple&logoColor=white"/>
+        <img src="https://img.shields.io/badge/Vision-34C759?style=flat-square&logo=apple&logoColor=white"/>
+      </p>
+    </td>
+  </tr>
+</table>
 
 <br/>
 
@@ -55,21 +55,31 @@
 
   <table>
     <tr>
-      <td align="center">
-        <img src="./C3_QA/C3_QA/Resources/Assets.xcassets/example1.imageset/example1.jpeg" width="230"/><br/>
-        <sub>Frame 01</sub>
+      <td width="35%" align="left" valign="top">
+        <br/><br/>
+        <sub>Frame 01</sub><br/>
+        <img src="./C3_QA/C3_QA/Resources/Assets.xcassets/example1.imageset/example1.jpeg" width="185"/>
       </td>
-      <td align="center">
-        <img src="./C3_QA/C3_QA/Resources/Assets.xcassets/example2.imageset/example2.jpeg" width="230"/><br/>
-        <sub>Frame 02</sub>
+      <td width="30%" align="center" valign="top">
+        <sub>Frame 02</sub><br/>
+        <img src="./C3_QA/C3_QA/Resources/Assets.xcassets/example2.imageset/example2.jpeg" width="280"/>
       </td>
-      <td align="center">
-        <img src="./C3_QA/C3_QA/Resources/Assets.xcassets/example3.imageset/example3.jpeg" width="230"/><br/>
+      <td width="35%" align="right" valign="bottom">
+        <br/><br/><br/><br/>
+        <img src="./C3_QA/C3_QA/Resources/Assets.xcassets/example3.imageset/example3.jpeg" width="205"/><br/>
         <sub>Frame 03</sub>
       </td>
     </tr>
   </table>
 
+</div>
+
+<br/>
+
+<div align="center">
+  <sub>
+    ───────────────────────  오늘의 조각들이 하나의 장면으로 놓이는 벽  ───────────────────────
+  </sub>
 </div>
 
 <br/>
@@ -80,16 +90,23 @@
 
   <table>
     <tr>
-      <td align="center">
-        <img src="./C3_QA/C3_QA/Resources/Assets.xcassets/reference1.imageset/reference1%203.png" width="230"/><br/>
+      <td width="45%" align="right" valign="middle">
+        <img src="./C3_QA/C3_QA/Resources/Assets.xcassets/reference1.imageset/reference1%203.png" width="300"/><br/>
         <sub>Composition</sub>
       </td>
-      <td align="center">
-        <img src="./C3_QA/C3_QA/Resources/Assets.xcassets/reference2.imageset/reference2%204.png" width="230"/><br/>
+      <td width="10%" align="center">
+        <sub>+</sub>
+      </td>
+      <td width="45%" align="left" valign="middle">
+        <br/><br/>
+        <img src="./C3_QA/C3_QA/Resources/Assets.xcassets/reference2.imageset/reference2%204.png" width="190"/><br/>
         <sub>Texture</sub>
       </td>
-      <td align="center">
-        <img src="./C3_QA/C3_QA/Resources/Assets.xcassets/reference3.imageset/reference3%201.png" width="230"/><br/>
+    </tr>
+    <tr>
+      <td colspan="3" align="center">
+        <br/>
+        <img src="./C3_QA/C3_QA/Resources/Assets.xcassets/reference3.imageset/reference3%201.png" width="245"/><br/>
         <sub>Memory</sub>
       </td>
     </tr>
@@ -110,23 +127,63 @@
 
 ## :sparkles: 핵심 경험
 
-| Moment | Experience |
-| --- | --- |
-| :camera: Collect | 배경 사진과 최대 9장의 스티커 사진을 선택해 오늘의 재료를 모읍니다. |
-| :scissors: Cut out | Vision 기반 세그멘테이션으로 사진의 배경을 제거해 스티커를 만듭니다. |
-| :brain: Curate | Core ML 모델이 스티커의 중요도를 계산하고 메인/서브/장식 요소로 분류합니다. |
-| :triangular_ruler: Compose | 사진 수와 비율에 맞춰 3가지 레이아웃을 제안합니다. |
-| :pencil2: Touch | 스티커 위치, 크기, 회전을 직접 조정하고 undo/redo로 편집합니다. |
-| :memo: Write | 완성된 이미지 위에 오늘의 기록을 짧게 남깁니다. |
-| :floppy_disk: Archive | 완성한 하루를 사진 앨범과 앱 컬렉션에 저장합니다. |
-| :paperclip: Share | iOS 공유 기능으로 오늘의 한 장을 다른 사람에게 건넵니다. |
+<table>
+  <tr>
+    <td width="25%" valign="top">
+      <h3>01</h3>
+      <b>:camera: Collect</b><br/>
+      <sub>배경 사진과 스티커 사진을 고릅니다.</sub>
+    </td>
+    <td width="25%" valign="top">
+      <br/><br/>
+      <h3>02</h3>
+      <b>:scissors: Cut out</b><br/>
+      <sub>Vision으로 배경을 제거합니다.</sub>
+    </td>
+    <td width="25%" valign="top">
+      <h3>03</h3>
+      <b>:brain: Curate</b><br/>
+      <sub>Core ML이 이미지의 역할을 분류합니다.</sub>
+    </td>
+    <td width="25%" valign="top">
+      <br/>
+      <h3>04</h3>
+      <b>:triangular_ruler: Compose</b><br/>
+      <sub>3가지 레이아웃을 제안합니다.</sub>
+    </td>
+  </tr>
+  <tr>
+    <td width="25%" valign="top">
+      <br/>
+      <h3>05</h3>
+      <b>:pencil2: Touch</b><br/>
+      <sub>스티커 위치, 크기, 회전을 조정합니다.</sub>
+    </td>
+    <td width="25%" valign="top">
+      <h3>06</h3>
+      <b>:memo: Write</b><br/>
+      <sub>오늘의 짧은 기록을 더합니다.</sub>
+    </td>
+    <td width="25%" valign="top">
+      <br/><br/>
+      <h3>07</h3>
+      <b>:floppy_disk: Archive</b><br/>
+      <sub>완성한 하루를 저장합니다.</sub>
+    </td>
+    <td width="25%" valign="top">
+      <h3>08</h3>
+      <b>:paperclip: Share</b><br/>
+      <sub>한 장의 기억을 공유합니다.</sub>
+    </td>
+  </tr>
+</table>
 
 <br/>
 
 ## :hammer_and_wrench: 제작 과정
 
 ```mermaid
-flowchart LR
+flowchart TB
     A["사진 선택"] --> B["배경 제거"]
     B --> C["스티커 분류"]
     C --> D["레이아웃 생성"]
@@ -217,12 +274,20 @@ C3_QA/
 
 <div align="center">
 
-  <img src="./C3_QA/C3_QA/Resources/Assets.xcassets/example2.imageset/example2.jpeg" width="190" alt="하루 한 장 closing image"/>
-
-  <h3>하루를 꺼내 보는 가장 조용한 방식</h3>
-
-  <p>
-    <sub>오늘의 기억이 흩어지기 전에, 하루 한 장.</sub>
-  </p>
+  <table>
+    <tr>
+      <td align="right" width="45%">
+        <h3>하루를 꺼내 보는</h3>
+        <p><sub>오늘의 기억이 흩어지기 전에</sub></p>
+      </td>
+      <td align="center" width="10%">
+        <img src="./C3_QA/C3_QA/Resources/Assets.xcassets/example2.imageset/example2.jpeg" width="160" alt="하루 한 장 closing image"/>
+      </td>
+      <td align="left" width="45%">
+        <h3>가장 조용한 방식</h3>
+        <p><sub>하루 한 장</sub></p>
+      </td>
+    </tr>
+  </table>
 
 </div>
