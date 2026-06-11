@@ -83,15 +83,20 @@ private struct DailyCollectionDetailContentView: View {
 
     var body: some View {
         ScrollViewReader { proxy in ///ScrollViewReader: 텍스트 박스 위치로 화면 자동 이동
+            
+            /// 사진 영역 고정
+            VStack(spacing: 20) {
+                DailyCollectionDetailImageView(
+                    diary: diary
+                )
+                .padding(.horizontal, 32)
+                .padding(.top, 28)
+                
+                .onTapGesture {
+                    isDescriptionFocused = false
+                }
+                
             ScrollView {
-                VStack(spacing: 20) {
-                    DailyCollectionDetailImageView(
-                        diary: diary
-                    )
-                    .onTapGesture {
-                        isDescriptionFocused = false
-                    }
-                    
                     DailyCollectionDescriptionView(
                         description: diary.diaryText,
                         editedDescription: $editedDescription,
@@ -101,13 +106,26 @@ private struct DailyCollectionDetailContentView: View {
                     )
                     /// ScrollReader가 View의 위치를 찾을 수 있도록 id 값을 제공
                     .id("descriptionEditor")
+                    .padding(.horizontal, 32)
+                    .padding(.top, 28)
+                    /// 수정 모드일 때 아래쪽 여백을 추가
+                    
+                    /// 콘텐츠 안에 여백 추가함
+                    if isEditingDescription {
+                        Color.clear
+                            .frame(height: 200)
+                    }
+                
                 }
-                .padding(.horizontal, 32)
-                .padding(.top, 28)
-                /// 수정 모드일 때 아래쪽 여백을 추가
+                
                 /// 키보드가 올라왔을 때 TextField와 저장/취소 버튼이 키보드에 붙거나 가려지는 것을 줄임
-                .padding(.bottom, isEditingDescription ? 180 : 0)
+                //.padding(.bottom, isEditingDescription ? 180 : 0)
+                
+                
             }
+            .scrollDismissesKeyboard(.interactively)
+            //.background(.black)
+            
             ///옆쪽 배경을 눌렀을 때도 키보드가 내려감
             .background {
                 Color.black
@@ -116,17 +134,14 @@ private struct DailyCollectionDetailContentView: View {
                         isDescriptionFocused = false
                     }
             }
-            
-            /// isEditingDescription 값이 바뀔 때마다 실행
-            /// false -> true가 되면 수정 화면 진입 시점
-            .onChange(of: isEditingDescription) { _, isEditing in
-                guard isEditing else { return } /// 수정 상태가 아닐 때는 자동 스크롤 비활성화
+            .onChange(of: isDescriptionFocused) { _, isFocused in
+                guard isFocused else { return } /// 수정 상태가 아닐 때는 자동 스크롤 비활성화
                 
-                /// 텍스트 필드 수정화면 반영 + 키보드가 올라온 후 자동 focus 되도록 조정
-                DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) {
+                /// 키보드가 나타나 레이아웃이 조정된 다음 스크롤
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) {
                     /// 화면 스크롤 이동을 자연스럽게 하는 애니메이션 효과
                     withAnimation(.easeInOut) {
-                        proxy.scrollTo("descriptionEditor", anchor: .bottom
+                        proxy.scrollTo("descriptionEditor", anchor: .top
                         ) /// descriptionEditor id의 위치로 이동
                         /// anchor: -> 이동하는 화면의 기준을 어디로 잡을지 결정하는 값
                     }
