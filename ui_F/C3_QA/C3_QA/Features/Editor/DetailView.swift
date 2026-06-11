@@ -37,10 +37,14 @@ struct DetailView: View {
                 
                 // 본문 텍스트
                 if !diaryText.isEmpty {
-                    Text(diaryText)
-                        .foregroundColor(Color.white)
-                        .font(.body)
-                        .lineSpacing(6)
+                    ScrollView{
+                        Text(diaryText)
+                            .foregroundColor(Color.white)
+                            .font(.body)
+                            .lineSpacing(6)
+                            .multilineTextAlignment(.center)
+                            .frame(maxWidth: .infinity)
+                    }
                 }
                 
                 Spacer()
