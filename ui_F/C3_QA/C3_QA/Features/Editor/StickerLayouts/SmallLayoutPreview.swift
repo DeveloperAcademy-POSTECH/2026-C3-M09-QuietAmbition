@@ -28,7 +28,7 @@ struct SmallLayoutPreview: View {
             Color.black
             
             if let imageData = backgroundState.imageData,
-               let uiImage = ImageMemoryCache.shared.thumbnail(for: imageData, maxPixelSize: previewWidth * 3) {
+               let uiImage = UIImage(data: imageData) {
                 Image(uiImage: uiImage)
                     .resizable()
                     .aspectRatio(contentMode: .fill)

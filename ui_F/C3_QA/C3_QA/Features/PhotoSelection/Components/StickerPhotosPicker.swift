@@ -34,7 +34,7 @@ struct StickerPhotosPicker: View {
             ForEach(imageDatas.indices, id: \.self) { index in
                 let data = imageDatas[index]
                 
-                if let uiImage = ImageMemoryCache.shared.thumbnail(for: data, maxPixelSize: 240) {
+                if let uiImage = UIImage(data: data) {
                     ZStack {
                         Image(uiImage: uiImage)
                             .resizable()

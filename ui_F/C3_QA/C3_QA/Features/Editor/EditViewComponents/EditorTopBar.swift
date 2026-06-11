@@ -3,18 +3,23 @@ import SwiftUI
 struct EditorTopBar: View { //취소,완료,Undo,Redo,도움말
     @Binding var path: [AppRoute]
 
+    let backgroundState: BackgroundImageState
+    let stickers: [Sticker]
+    let selectedLayoutIndex: Int
+    let diaryText: String
+    let makeFinalImage: () -> UIImage
     let onComplete: () -> Void
     let onUndo: () -> Void //함수 담기
     let onRedo: () -> Void
     let onShowTip: () -> Void
     let canUndo: Bool
     let canRedo: Bool
+    @Environment(\.dismiss) private var dismiss
 
     var body: some View {
         VStack(spacing: 16) {
             HStack {
                 Button("취소") {
-                    guard !path.isEmpty else { return }
                     path.removeLast()
                 }
                 .padding(.horizontal, 15)
