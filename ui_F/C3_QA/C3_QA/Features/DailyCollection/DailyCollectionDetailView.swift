@@ -222,6 +222,7 @@ private struct DailyCollectionDetailContentView: View {
                 Text("이미지가 사진 앨범에 저장되었습니다.")
             }
         }
+    
     /// [추가] 이미지 저장 / 공유 버튼
     private func imageSaveAndShareButtons(finalImage: UIImage) -> some View {
         HStack {
@@ -231,9 +232,10 @@ private struct DailyCollectionDetailContentView: View {
                 Button {
                     saveImageToPhotoAlbum(finalImage)
                 } label: {
-                    Image(systemName: "Square.and.arrow.down")
+                    Image(systemName: "square.and.arrow.down")
                         .font(.system(size: 22))
-                        .foregroundStyle(.white)
+                        //.foregroundStyle(.white)
+                        .offset(y: -2) /// [수정] symbol이 하단으로 치우친 느낌이라 위치 수정함
                         .frame(width: 62, height: 62)
                         .background(Color.gray.opacity(0.4))
                         .clipShape(Circle())
@@ -256,7 +258,8 @@ private struct DailyCollectionDetailContentView: View {
                 ) {
                     Image(systemName: "square.and.arrow.up")
                         .font(.system(size: 22))
-                        .foregroundStyle(.white)
+                        //.foregroundStyle(.white)
+                        .offset(y: -2) /// [수정] symbol이 하단으로 치우친 느낌이라 위치 수정함
                         .frame(width: 62, height: 62)
                         .background(Color.gray.opacity(0.4))
                         .clipShape(Circle())
