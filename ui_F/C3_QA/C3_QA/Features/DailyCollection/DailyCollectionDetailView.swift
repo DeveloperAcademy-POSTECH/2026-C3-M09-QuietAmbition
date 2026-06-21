@@ -133,7 +133,8 @@ private struct DailyCollectionDetailContentView: View {
                 
                 }
                 /// [추가] 저장된 이미지가 정상적으로 UIImage로 변환되면 이미지 저장 / 공유 버튼을 화면에 보여줌
-                if let finalImage {
+                /// [+ 수정] 텍스트 수정 모드에서 버튼이 뜨지 않게 함.
+                if !isEditingDescription, let finalImage {
                     imageSaveAndShareButtons(finalImage: finalImage)
                         .padding(.horizontal, 32)
                         .padding(.bottom, 24)
