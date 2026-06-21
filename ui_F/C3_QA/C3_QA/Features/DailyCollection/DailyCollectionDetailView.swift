@@ -7,6 +7,7 @@
 
 import SwiftUI
 import SwiftData
+import Photos /// [추가] 이미지 저장 기능 사용을 위함
 
 /// 선택한 썸네일의 상세 페이지를 보여주고, 좌우 스와이프로 다른 기록도 확인할 수 있음
 struct DailyCollectionDetailView: View {
@@ -32,7 +33,8 @@ struct DailyCollectionDetailView: View {
                 TabView(selection: $selectedIndex) {
                     ForEach(diaries.indices, id: \.self) { index in
                         DailyCollectionDetailContentView(
-                            diary: diaries[index]
+                            diary: diaries[index],
+                            isSelected: selectedIndex == index /// [추가] 현재 선택된 페이지인지 알려줌
                         ) {
                             /// 삭제 버튼을 눌러 삭제하면 상세 페이지 닫기
                             dismiss()
@@ -59,16 +61,24 @@ struct DailyCollectionDetailView: View {
 private struct DailyCollectionDetailContentView: View {
     let diary: Diary
     
+    /// [추가] 현재 보이는 화면이 사용자가 선택한 페이지가 맞는지 확인하는 값
+    /// 더보기 버튼 증식 방지를 위함
+    let isSelected: Bool
+    
     /// 상세 페이지 삭제 완료 후 상위 화면에 알려주는 closure
     let deleteDidComplete: () -> Void
 
     @Environment(\.modelContext) private var modelContext
 
     //@State private var isShowingOptionMenu = false
+    
     @State private var isShowingDeleteAlert = false
     @State private var isEditingDescription = false
     /// 수정 중인 설명 텍스트 임시 저장 값
     @State private var editedDescription = ""
+    
+    /// [추가] 이미지 저장이 완료되었을 때 '저장 완료' Alert를 보여주기 위한 상태값
+    @State private var showSavedAlert = false
     
     @FocusState private var isDescriptionFocused: Bool /// 키보드 입력 포커스를 가지고 있는지 관리하는 상태값
     
@@ -79,6 +89,11 @@ private struct DailyCollectionDetailContentView: View {
         formatter.dateFormat = "d MMMM yyyy"
         
         return formatter.string(from: diary.createdAt)
+    }
+    
+    /// [추가] UIImage로 변환해서 이미지 저장과 공유 기능에 사용
+    private var finalImage: UIImage? {
+        UIImage(data: diary.finalImageData)
     }
 
     var body: some View {
@@ -117,9 +132,13 @@ private struct DailyCollectionDetailContentView: View {
                     }
                 
                 }
+                /// [추가] 저장된 이미지가 정상적으로 UIImage로 변환되면 이미지 저장 / 공유 버튼을 화면에 보여줌
+                if let finalImage {
+                    imageSaveAndShareButtons(finalImage: finalImage)
+                        .padding(.horizontal, 32)
+                        .padding(.bottom, 24)
+                }
                 
-                /// 키보드가 올라왔을 때 TextField와 저장/취소 버튼이 키보드에 붙거나 가려지는 것을 줄임
-                //.padding(.bottom, isEditingDescription ? 180 : 0)
                 
                 
             }
@@ -152,39 +171,41 @@ private struct DailyCollectionDetailContentView: View {
         
         .toolbar {
             ToolbarItem(placement: .principal) {
-                Text(dateText)
-                    .font(.title2)
-                    .bold()
-                    .foregroundStyle(.white)
+                if isSelected { /// [수정] 현재 선택된 페이지에서만 날짜 제목을 표시 <- 더보기 버튼 ui 중복 방지
+                    Text(dateText)
+                        .font(.title2)
+                        .bold()
+                        .foregroundStyle(.white)
+                }
             }
             
             /// 더보기 버튼 (우측 정렬)
             ToolbarItem(placement: .topBarTrailing) {
-                Menu {
-                    Button {
-                        startEditing()
+                if isSelected { /// [수정]  isSelected가 true인 현재 페이지에서만 Menu를 만들도록 제한함
+                    Menu {
+                        Button {
+                            startEditing()
+                        } label: {
+                            Label("수정", systemImage: "square.and.pencil")
+                        }
+                        
+                        Divider() /// 구분선
+                        
+                        Button(role: .destructive) { /// .destructive -> 삭제 등의 되돌릴 수 없는, 주의가 필요한 동작일 때 사용
+                            showDeleteAlert()
+                        } label: {
+                            Label("삭제", systemImage: "trash")
+                        }
                     } label: {
-                        Label("수정", systemImage: "square.and.pencil")
+                        Image(systemName: "ellipsis")
+                            .font(.title2)
+                            .foregroundStyle(.white)
+                            .frame(width: 44, height: 44)
+                            .contentShape(Rectangle())
                     }
-                    
-                    Divider() /// 구분선
-                    
-                    Button(role: .destructive) { /// .destructive -> 삭제 등의 되돌릴 수 없는, 주의가 필요한 동작일 때 사용
-                        showDeleteAlert()
-                    } label: {
-                        Label("삭제", systemImage: "trash")
-                    }
-                    
-                } label: {
-                    Image(systemName: "ellipsis")
-                        .font(.title2)
-                        .foregroundStyle(.white)
-                        .frame(width: 44, height: 44)
-                        .contentShape(Rectangle())
                 }
             }
         }
-            
             .alert("기록 삭제", isPresented: $isShowingDeleteAlert) {
                 Button("삭제", role: .destructive) { /// .destructive -> 되돌리기 어렵거나 위험한 동작을 하는 버튼
                     deleteDailyCollection()
@@ -194,8 +215,71 @@ private struct DailyCollectionDetailContentView: View {
             } message: {
                 Text("이 기록을 삭제하시겠습니까?")
             }
+            /// [추가] 이미지 저장 버튼을 누른 후, 저장 완료 Alert
+            .alert("저장 완료", isPresented: $showSavedAlert) {
+                Button("확인", role: .cancel) { }
+            } message: {
+                Text("이미지가 사진 앨범에 저장되었습니다.")
+            }
         }
+    /// [추가] 이미지 저장 / 공유 버튼
+    private func imageSaveAndShareButtons(finalImage: UIImage) -> some View {
+        HStack {
+            Spacer()
+            
+            VStack(spacing: 6) {
+                Button {
+                    saveImageToPhotoAlbum(finalImage)
+                } label: {
+                    Image(systemName: "Square.and.arrow.down")
+                        .font(.system(size: 22))
+                        .foregroundStyle(.white)
+                        .frame(width: 62, height: 62)
+                        .background(Color.gray.opacity(0.4))
+                        .clipShape(Circle())
+                }
+                
+                Text("이미지 저장")
+                    .font(.caption)
+                    .foregroundStyle(.white)
+            }
+            
+            Spacer()
+            
+            VStack(spacing: 6) {
+                ShareLink(
+                    item: Image(uiImage: finalImage),
+                    preview: SharePreview(
+                        "오늘의 하루 한장",
+                        image: Image(uiImage: finalImage)
+                    )
+                ) {
+                    Image(systemName: "square.and.arrow.up")
+                        .font(.system(size: 22))
+                        .foregroundStyle(.white)
+                        .frame(width: 62, height: 62)
+                        .background(Color.gray.opacity(0.4))
+                        .clipShape(Circle())
+                }
+                
+                Text ("공유")
+                    .font(.caption)
+                    .foregroundStyle(.white)
+            }
+            
+            Spacer()
+        }
+    }
+    
+    
+    /// [추가] 상세 페이지의 이미지를 사진 앱에 저장하는 함수
+    /// 저장 후 showSavedAlert를 true로 바꿔서 '저장 완료' Alert가 뜨게 함
+    private func saveImageToPhotoAlbum(_ image: UIImage) {
+        UIImageWriteToSavedPhotosAlbum(image, nil, nil, nil)
+        showSavedAlert = true
+    }
 
+    
     /// 수정 버튼을 눌렀을 때 실행
     private func startEditing() {
         editedDescription = diary.diaryText
