@@ -20,6 +20,8 @@ struct LayoutText: View {
 
     @State private var backgroundState: BackgroundImageState
     @State private var stickers: [Sticker]
+    @State private var showDailyAlert: Bool = false
+    @AppStorage("dontShowDailyAlert") private var dontShowDailyAlert: Bool = false
     let selectedLayoutIndex: Int
     let editedLayoutState: EditedLayoutState?
 
@@ -114,28 +116,17 @@ struct LayoutText: View {
             Spacer()
 
             Button {
-                let renderedImage = completeImage()
-                if let data = renderedImage.jpegData(compressionQuality: 0.8) {
-                    let newDiary = Diary(finalImageData: data, diaryText: diaryText)
-                    context.insert(newDiary)
-                    do {
-                        try context.save()
-                        path.append(.detailView(
-                            backgroundState: backgroundState,
-                            stickers: stickers,
-                            selectedLayoutIndex: selectedLayoutIndex,
-                            diaryText: diaryText,
-                            finalImage: renderedImage
-                        ))
-                    } catch {
-                        print("디스크 저장 실패: \(error.localizedDescription)")
-                    }
+                if dontShowDailyAlert {
+                    saveDiary()
+                } else {
+                    showDailyAlert = true
                 }
             } label: {
                 Text("완성하기")
                     .font(.title3.bold())
                     .frame(maxWidth: .infinity, maxHeight: 40)
             }
+            
             .buttonStyle(.borderedProminent)
             .padding(.horizontal, 28)
             .padding(.top, 8)
@@ -148,9 +139,38 @@ struct LayoutText: View {
             isDiaryTextFocused = false
             textFocused = false
         }
+        .alert("하루 한 장", isPresented: $showDailyAlert){
+            Button("다시 보지 않음",role: .destructive){ //빨간색, "위험하거나 되돌릴 수 없는 액션"
+                saveDiary()
+            }
+            Button("만들기"){ saveDiary() }
+            Button("취소",role: .cancel) {} //"취소" 의미, 굵은 글씨로 표시됨
+        } message: {
+            Text("하루에 한 장만 만들 수 있어요.\n정말 만드시겠습니까?")
+        }
         .navigationTitle("기록 작성")
         .navigationBarTitleDisplayMode(.inline)
         .ignoresSafeArea(.keyboard, edges: .bottom)
+    }
+    
+    private func saveDiary() {
+        let renderedImage = completeImage()
+        if let data = renderedImage.jpegData(compressionQuality: 0.8) {
+            let newDiary = Diary(finalImageData: data, diaryText: diaryText)
+            context.insert(newDiary)
+            do {
+                try context.save()
+                path.append(.detailView(
+                    backgroundState: backgroundState,
+                    stickers: stickers,
+                    selectedLayoutIndex: selectedLayoutIndex,
+                    diaryText: diaryText,
+                    finalImage: renderedImage
+                ))
+            } catch {
+                print("디스크 저장 실패: \(error.localizedDescription)")
+            }
+        }
     }
 
     private func completeImage() -> UIImage {
