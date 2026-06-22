@@ -92,16 +92,17 @@ struct PlacedStickerView: View {
 
                             // 스티커의 왼쪽과 오른쪽 끝이 캔버스 밖으로
                             // 나가지 않도록 최종 X 좌표를 제한
+                            let allowedOverflow = halfSize * 0.7  // 스티커 크기의 70%까지 밖으로 허용
                             placedStickers[index].position.x = min(
-                                max(newX, halfSize),
-                                canvasSize.width - halfSize
+                                max(newX, -allowedOverflow),
+                                canvasSize.width + allowedOverflow
                             )
 
                             // 스티커의 위쪽과 아래쪽 끝이 캔버스 밖으로
                             // 나가지 않도록 최종 Y 좌표를 제한
                             placedStickers[index].position.y = min(
-                                max(newY, halfSize),
-                                canvasSize.height - halfSize
+                                max(newY, -allowedOverflow),
+                                canvasSize.height + allowedOverflow
                             )
                         }
                     } 
