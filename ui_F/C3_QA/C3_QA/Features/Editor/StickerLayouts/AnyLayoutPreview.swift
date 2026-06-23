@@ -15,25 +15,13 @@ struct AnyLayoutPreview: View {
     var showsBorder: Bool = true
 
     private var previewHeight: CGFloat {
-        if usesMediumLayoutPreview {
-            switch backgroundState.ratio {
-            case "3:4": return previewWidth * 420 / 326
-            case "4:3": return previewWidth * 244 / 326
-            case "9:16": return previewWidth * 580 / 326
-            case "16:9": return previewWidth * 184 / 326
-            default: return previewWidth
-            }
+        switch backgroundState.ratio {
+        case "3:4":  return previewWidth * 420 / 326
+        case "4:3":  return previewWidth * 244 / 326
+        case "9:16": return previewWidth * 580 / 326
+        case "16:9": return previewWidth * 184 / 326
+        default:     return previewWidth
         }
-
-        let parts = backgroundState.ratio
-            .split(separator: ":")
-            .compactMap { Double($0) }
-
-        guard parts.count == 2, parts[0] != 0 else {
-            return previewWidth
-        }
-
-        return previewWidth * CGFloat(parts[1] / parts[0])
     }
 
     private var canvasSize: CGSize {
