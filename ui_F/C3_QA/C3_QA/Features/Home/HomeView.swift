@@ -137,6 +137,21 @@ struct HomeView: View {
                 .foregroundStyle(.black)
                 .padding(.top, 8)
                 .disabled(hasTodayDiary)
+
+                HStack(spacing: 8) {
+                    Link(
+                        "개인정보처리방침",
+                        destination: URL(string: "https://app.notion.com/p/387087623cac80cbb85cc9f188a682f9?source=copy_link")!
+                    )
+                    Text("|")
+                    Link(
+                        "피드백",
+                        destination: URL(string: "mailto:quietambition26@gmail.com")!
+                    )
+                }
+                .font(.caption2)
+                .foregroundStyle(.white.opacity(0.6))
+                .padding(.top, 12)
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .ignoresSafeArea(edges: .top)
