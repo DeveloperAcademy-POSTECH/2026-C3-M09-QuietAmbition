@@ -97,7 +97,7 @@ struct DailyCollectionListView: View {
                 .font(.title2)
                 .foregroundStyle(.white.opacity(0.8))
             
-            Text("아직 기록이 없어요.")
+            Text("아직 기록이 없어요")
                 .font(.title2)
                 .bold()
                 .foregroundStyle(.white)
