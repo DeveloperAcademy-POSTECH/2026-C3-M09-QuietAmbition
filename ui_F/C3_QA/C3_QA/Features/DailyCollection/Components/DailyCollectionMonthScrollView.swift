@@ -21,8 +21,6 @@ private struct DiaryMonthGroup: Identifiable {
 /// 사용자가 선택한 연도와 월에 해당하는 섹션으로 자동 스크롤
 struct DailyCollectionMonthScrollView: View {
     
-    //@Binding var path: [AppRoute]
-    
     /// 화면에 표시할 하루 모음 배열
     let diaries: [Diary]
     

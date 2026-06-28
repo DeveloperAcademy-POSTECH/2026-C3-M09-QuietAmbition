@@ -23,7 +23,6 @@ struct DailyCollectionDetailImageView: View {
                     .resizable()
                     .scaledToFit() /// 이미지 크기를 실제 원본의 비율을 유지하도록 하기 위함
                     .frame(maxWidth: .infinity)
-                    //.frame(height: 400)
                     .clipShape(RoundedRectangle(cornerRadius: 15))
             } else {
                 /// UIImage 변환에 실패한 경우
