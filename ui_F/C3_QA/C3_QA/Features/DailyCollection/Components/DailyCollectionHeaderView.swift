@@ -26,8 +26,6 @@ struct DailyCollectionHeaderView: View {
                 dismiss()
             } label: {
                 Image(systemName: "chevron.left")
-                    //.font(.system(size: 17))
-                    //.foregroundStyle(.white)
                     .font(.title2)
                     .foregroundStyle(.white)
                     .frame(width: 50, height: 50)

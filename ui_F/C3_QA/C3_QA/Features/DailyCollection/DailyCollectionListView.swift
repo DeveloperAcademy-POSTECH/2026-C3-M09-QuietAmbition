@@ -11,8 +11,6 @@ import SwiftData
 struct DailyCollectionListView: View {
     @Binding var path: [AppRoute]
     
-    /// SwiftData 저장, 수정, 삭제 작업에 사용하는 context <- 샘플 데이터 삭제
-    //@Environment(\.modelContext) private var modelContext
 
     ///SwiftData에 저장된 하루 모음 전체 조회 (최신순) -> 생성일 기준
     @Query(sort: \Diary.createdAt, order: .reverse)
@@ -47,7 +45,6 @@ struct DailyCollectionListView: View {
                         selectedMonth: selectedMonth
                     )
                 }
-                //DailyCollectionMonthPicker(
                 
             }
         }
@@ -66,7 +63,6 @@ struct DailyCollectionListView: View {
                 ToolbarItem(placement: .navigationBarTrailing) {
                     
                     Button {
-                        //guard !diaries.isEmpty else { return }
                         
                         isShowingMonthPicker = true
                         
@@ -77,22 +73,9 @@ struct DailyCollectionListView: View {
                             .padding(10)
                     }
                     .buttonStyle(.plain)
-                    //.disabled(diaries.isEmpty)
             }
             
             
-                
-                //Button {
-                    //isShowingMonthPicker = true
-                //} label: {
-                    //Image(systemName: "calendar")
-                        //.font(.title3)
-                        //.foregroundStyle(.white)
-                        //.padding(10)
-                //}
-                //.buttonStyle(.plain)
-                /// 저장된 기록이 없을 때, 달력 버튼 비활성화
-                //.disabled(diaries.isEmpty)
             }
         }
         .sheet(isPresented: $isShowingMonthPicker) {
@@ -104,9 +87,6 @@ struct DailyCollectionListView: View {
             )
             .presentationDetents([.height(300)])
         }
-        //.onAppear {
-            //insertSampleDataIfNeeded()
-        //}
     }
     
     private var emptyDiaryView: some View {
@@ -129,7 +109,7 @@ struct DailyCollectionListView: View {
             Button {
                 path.append(.pickPhotosView)
             } label: {
-                Text("오늘의 한 장 만들기")
+                Text("하루 한 장 만들기")
                     .font(.title3)
                     .bold()
                     .foregroundStyle(.black)

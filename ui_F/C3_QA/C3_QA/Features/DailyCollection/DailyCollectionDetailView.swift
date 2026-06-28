@@ -45,8 +45,7 @@ struct DailyCollectionDetailView: View {
                 .tabViewStyle(.page(indexDisplayMode: .never))
             }
         }
-        //.navigationTitle("하루 모음")
-        //.navigationBarTitleDisplayMode(.inline)
+
         .onAppear {
             selectedIndex = diaries.firstIndex {
                 $0.id == selectedDiary.id
@@ -70,7 +69,6 @@ private struct DailyCollectionDetailContentView: View {
 
     @Environment(\.modelContext) private var modelContext
 
-    //@State private var isShowingOptionMenu = false
     
     @State private var isShowingDeleteAlert = false
     @State private var isEditingDescription = false
@@ -259,7 +257,6 @@ private struct DailyCollectionDetailContentView: View {
                 ) {
                     Image(systemName: "square.and.arrow.up")
                         .font(.system(size: 22))
-                        //.foregroundStyle(.white)
                         .offset(y: -2) /// [수정] symbol이 하단으로 치우친 느낌이라 위치 수정함
                         .frame(width: 62, height: 62)
                         .background(Color.gray.opacity(0.4))
@@ -321,10 +318,3 @@ private struct DailyCollectionDetailContentView: View {
         }
     }
 }
-
-//#Preview {
-    //DailyCollectionDetailView(
-        //dailyCollections: DailyCollectionSampleData.dailyCollections,
-        //selectedDailyCollection: DailyCollectionSampleData.dailyCollections[0]
-    //)
-//}
