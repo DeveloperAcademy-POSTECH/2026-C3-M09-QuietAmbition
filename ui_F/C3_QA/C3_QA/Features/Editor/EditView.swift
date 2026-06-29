@@ -71,12 +71,12 @@ struct EditView: View {
 
             VStack(spacing: 16) {
                 EditorTopBar( //상단 취소/완료/undo/redo/도움말
-                    path: $path,
                     backgroundState: backgroundState,
                     stickers: stickers,
                     selectedLayoutIndex: selectedLayoutIndex,
                     diaryText: diaryText,
                     makeFinalImage: renderEditedImage,
+                    onCancel: { path.removeLast() }, 
                     onComplete: {
                         path.removeLast()
                         path.append(.layoutTextView(
