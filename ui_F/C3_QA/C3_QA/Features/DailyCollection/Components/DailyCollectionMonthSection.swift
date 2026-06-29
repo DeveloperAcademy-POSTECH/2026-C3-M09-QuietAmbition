@@ -12,8 +12,6 @@ import SwiftUI
 /// 월 제목과 2열 Grid 썸네일을 표시
 struct DailyCollectionMonthSection: View {
     
-    //@Binding var path: [AppRoute]
-    
     let monthText: String
     
     /// 해당 월에 포함된 하루 모음 배열
