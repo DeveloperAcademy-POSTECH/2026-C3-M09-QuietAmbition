@@ -140,7 +140,8 @@ struct LayoutText: View {
             textFocused = false
         }
         .alert("하루 한 장", isPresented: $showDailyAlert){
-            Button("다시 보지 않음",role: .destructive){ //빨간색, "위험하거나 되돌릴 수 없는 액션"
+            Button("다시 보지 않음",role: .destructive){//빨간색, "위험하거나 되돌릴 수 없는 액션"
+                dontShowDailyAlert = true 
                 saveDiary()
             }
             Button("만들기"){ saveDiary() }

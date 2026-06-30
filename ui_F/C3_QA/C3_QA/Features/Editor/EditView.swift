@@ -23,7 +23,7 @@ struct DecorationItem { //별/도트/위치/크기/색상/회전 정보
 struct SmallLayoutResult { //스티커 배치 및 장식 결과
     let stickerPlacements: [SmallPlacementResult]
     let decorations: [DecorationItem]
-}  
+}
 
 
 struct StickerItem: Identifiable,Hashable { //캔버스에 배치된 스티커 하나
@@ -51,12 +51,15 @@ struct EditView: View {
     @State var selectedStickerID: UUID? = nil //선택된 스티커 ID
     @State var draggingItem: Int? = nil //드래그 중인 스티커 인덱스
     @State var placedStickers: [StickerItem] = [] //캔버스에 배치된 스티커들
+    @AppStorage("hasSeenEditorTip") var hasSeenTip: Bool = false //팁북을 한 번이라도 봤는지 (기기에 저장됨)
     @State var showTip: Bool = false //도움말 표시 여부
     @State var undohistory: [[StickerItem]] = [] //undo
     @State var redoHistory: [[StickerItem]] = [] //redo
     @State var canvasGeoSize: CGSize = .zero //캔버스 실제 크기
     @State var canvasFrame: CGRect = .zero
     @State var toolbarFrame: CGRect = .zero
+    @State var completeButtonFrame: CGRect = .zero
+    @State var undoRedoFrame: CGRect = .zero
     
     //배경 비율
     var canvasAspectRatio: CGFloat {
@@ -76,7 +79,7 @@ struct EditView: View {
                     selectedLayoutIndex: selectedLayoutIndex,
                     diaryText: diaryText,
                     makeFinalImage: renderEditedImage,
-                    onCancel: { path.removeLast() }, 
+                    onCancel: { path.removeLast() },
                     onComplete: {
                         path.removeLast()
                         path.append(.layoutTextView(
@@ -94,7 +97,9 @@ struct EditView: View {
                     onRedo: redo,
                     onShowTip: { showTip = true },
                     canUndo: !undohistory.isEmpty,
-                    canRedo: !redoHistory.isEmpty
+                    canRedo: !redoHistory.isEmpty,
+                    completeButtonFrame: $completeButtonFrame,
+                    undoRedoFrame: $undoRedoFrame
                 )
 
                 EditorCanvasView( //중앙 캔버스
@@ -139,7 +144,7 @@ struct EditView: View {
             
             //TipView 연결
             if showTip{
-                TipView(isPresented: $showTip, canvasFrame: canvasFrame, toolbarFrame: toolbarFrame)
+                TipView(isPresented: $showTip, canvasFrame: canvasFrame, toolbarFrame: toolbarFrame, completeButtonFrame: completeButtonFrame, undoRedoFrame: undoRedoFrame)
                     .ignoresSafeArea()
             }
 
@@ -151,6 +156,12 @@ struct EditView: View {
         .onAppear {
             guard canvasGeoSize != .zero else { return } //guard는 조건이 거짓이면 else를 실행한다.
             applyLayout(canvasSize: canvasGeoSize) //처음 나타날 때 배치 계산
+        }
+        .onAppear {
+            if !hasSeenTip { //한 번도 안 봤을 때만 자동으로 띄움
+                showTip = true
+                hasSeenTip = true
+            }
         }
         .navigationBarBackButtonHidden(true)
         .statusBarHidden(true)
