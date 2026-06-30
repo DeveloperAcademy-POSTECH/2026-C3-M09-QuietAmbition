@@ -15,6 +15,8 @@ struct EditorTopBar: View { //취소,완료,Undo,Redo,도움말
     let onShowTip: () -> Void
     let canUndo: Bool
     let canRedo: Bool
+    @Binding var completeButtonFrame: CGRect //완료 버튼 실제 위치
+    @Binding var undoRedoFrame: CGRect //undo/redo 버튼 실제 위치
     @Environment(\.dismiss) private var dismiss
 
     var body: some View {
@@ -40,6 +42,11 @@ struct EditorTopBar: View { //취소,완료,Undo,Redo,도움말
                         .background(Color.white)
                         .cornerRadius(20)
                         .foregroundColor(.black)
+                }
+                .onGeometryChange(for: CGRect.self) { proxy in
+                    proxy.frame(in: .global)
+                } action: { newFrame in
+                    completeButtonFrame = newFrame
                 }
             }
             .padding(.top, 55)
@@ -67,6 +74,11 @@ struct EditorTopBar: View { //취소,완료,Undo,Redo,도움말
                     .padding(.vertical, 8)
                     .background(Color.gray.opacity(0.4))
                     .cornerRadius(20)
+                    .onGeometryChange(for: CGRect.self) { proxy in
+                        proxy.frame(in: .global)
+                    } action: { newFrame in
+                        undoRedoFrame = newFrame
+                    }
 
                     Spacer()
 

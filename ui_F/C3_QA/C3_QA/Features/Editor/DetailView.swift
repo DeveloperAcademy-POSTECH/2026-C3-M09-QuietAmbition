@@ -17,6 +17,7 @@ struct DetailView: View {
     var diaryText: String
     var finalImage: UIImage = UIImage()
     @State private var showSavedAlert = false
+    @State private var showSaveFailedAlert = false //사진 권한 거부 등으로 저장 실패했을 때
     
     var body: some View {
         ZStack {
@@ -54,8 +55,7 @@ struct DetailView: View {
                     Spacer()
                     VStack(spacing: 6) {
                         Button(action: {
-                            UIImageWriteToSavedPhotosAlbum(finalImage, nil, nil, nil)
-                            showSavedAlert = true
+                            saveImageToPhotoLibrary()
                         }){
                             Image(systemName: "square.and.arrow.down")
                                 .font(.system(size: 22))
@@ -71,6 +71,16 @@ struct DetailView: View {
                         Button("확인", role: .cancel) {}
                     } message: {
                         Text("이미지가 사진 앨범에 저장되었습니다.")
+                    }
+                    .alert("저장 실패", isPresented: $showSaveFailedAlert) {
+                        Button("설정으로 이동") {
+                            if let url = URL(string: UIApplication.openSettingsURLString) {
+                                UIApplication.shared.open(url)
+                            }
+                        }
+                        Button("취소", role: .cancel) {}
+                    } message: {
+                        Text("사진 접근 권한이 없어 저장할 수 없어요.\n설정에서 권한을 허용해주세요.")
                     }
                     
                     Spacer()
@@ -145,6 +155,30 @@ struct DetailView: View {
 //        )
 //        return renderer.uiImage ?? UIImage()
 //    }
+
+    // 사진 라이브러리에 저장 (권한 거부/실패 시 정확히 실패 알림을 띄움)
+    private func saveImageToPhotoLibrary() {
+        PHPhotoLibrary.requestAuthorization(for: .addOnly) { status in
+            DispatchQueue.main.async {
+                switch status {
+                case .authorized, .limited:
+                    PHPhotoLibrary.shared().performChanges {
+                        PHAssetChangeRequest.creationRequestForAsset(from: finalImage)
+                    } completionHandler: { success, _ in
+                        DispatchQueue.main.async {
+                            if success {
+                                showSavedAlert = true
+                            } else {
+                                showSaveFailedAlert = true
+                            }
+                        }
+                    }
+                default: //거부, 제한됨 등
+                    showSaveFailedAlert = true
+                }
+            }
+        }
+    }
 }
 
 #Preview {

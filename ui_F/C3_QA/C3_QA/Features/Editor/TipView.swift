@@ -11,18 +11,23 @@ struct TipView: View {
     @Binding var isPresented: Bool
     var canvasFrame: CGRect // 캔버스 실제 프레임
     var toolbarFrame: CGRect // 스티커 목록 실제 프레임
+    var completeButtonFrame: CGRect // 완료 버튼 실제 프레임
+    var undoRedoFrame: CGRect // undo/redo 버튼 실제 프레임
     
     // canvasFrame, toolbarFrame 기준으로 구멍 뚫린 배경 만들기
-    func spotlightBackground(canvasFrame: CGRect, toolbarFrame: CGRect) -> some View {
+    func spotlightBackground(canvasFrame: CGRect, toolbarFrame: CGRect, completeButtonFrame: CGRect, undoRedoFrame: CGRect) -> some View {
         Path { path in
             // 전체 화면을 검은 사각형으로 채우기
             path.addRect(CGRect(origin: .zero, size: UIScreen.main.bounds.size))
             
-            // 완료 버튼 구멍
-            path.addRoundedRect(in: CGRect(x: UIScreen.main.bounds.width - 90, y: 20, width: 80, height: 35), cornerSize: CGSize(width: 16, height: 20))
+            // 완료 버튼 구멍 - completeButtonFrame 기준으로 정확한 위치
+            path.addRoundedRect(in: completeButtonFrame, cornerSize: CGSize(width: 16, height: 20))
 
-            // undo/redo 구멍
-            path.addRoundedRect(in: CGRect(x: 15, y: 70, width: 90, height: 36), cornerSize: CGSize(width: 18, height: 18))
+            // undo/redo 구멍 - undoRedoFrame 기준으로 정확한 위치
+            path.addRoundedRect(in: undoRedoFrame, cornerSize: CGSize(width: 18, height: 18))
+
+            // 캔버스 구멍 - canvasFrame 기준으로 비율(1:1, 9:16 등)에 맞게 정확한 위치/모양
+            path.addRoundedRect(in: canvasFrame, cornerSize: CGSize(width: 15, height: 15))
 
             // 스티커 목록 구멍 - toolbarFrame 기준으로 정확한 위치
             path.addRoundedRect(in: CGRect(x: toolbarFrame.minX, y: toolbarFrame.minY, width: toolbarFrame.width, height: toolbarFrame.height), cornerSize: CGSize(width: 18, height: 18))
@@ -34,7 +39,7 @@ struct TipView: View {
     var body: some View {
         ZStack {
             // 검은 반투명 배경
-            spotlightBackground(canvasFrame: canvasFrame, toolbarFrame: toolbarFrame)
+            spotlightBackground(canvasFrame: canvasFrame, toolbarFrame: toolbarFrame, completeButtonFrame: completeButtonFrame, undoRedoFrame: undoRedoFrame)
                 .onTapGesture {
                     isPresented = false
                 }
@@ -42,12 +47,12 @@ struct TipView: View {
             // 완료 버튼 설명
             VStack(spacing: 4) {
                 Image(systemName: "arrow.up")
-                Text("편집 결과를 저장하고 \n완료 화면으로 이동해요")
+                Text("편집 결과를 저장 \n완료 화면으로 이동")
                     .multilineTextAlignment(.center)
             }
             .foregroundColor(.white)
             .font(.caption2.weight(.semibold))
-            .position(x: UIScreen.main.bounds.width - 65, y: 80)
+            .position(x: completeButtonFrame.midX, y: completeButtonFrame.maxY + 40)
             
             // undo/redo 버튼 설명
             VStack(spacing: 4) {
@@ -57,7 +62,7 @@ struct TipView: View {
             }
             .foregroundColor(.white)
             .font(.caption2.weight(.semibold))
-            .position(x: 60, y: 130)
+            .position(x: undoRedoFrame.midX, y: undoRedoFrame.maxY + 40)
             
             // 캔버스 설명 - canvasFrame 중앙에 표시
             VStack(spacing: 4) {
@@ -98,7 +103,9 @@ struct TipView: View {
         TipView(
             isPresented: .constant(true),
             canvasFrame: CGRect(x: 0, y: 150, width: 390, height: 400),
-            toolbarFrame: CGRect(x: 0, y: 600, width: 390, height: 104)
+            toolbarFrame: CGRect(x: 0, y: 600, width: 390, height: 104),
+            completeButtonFrame: CGRect(x: 300, y: 20, width: 80, height: 35),
+            undoRedoFrame: CGRect(x: 15, y: 70, width: 90, height: 36)
         )
     }
 }
