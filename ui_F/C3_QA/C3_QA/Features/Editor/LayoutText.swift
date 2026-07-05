@@ -15,6 +15,7 @@ struct LayoutText: View {
     @Environment(\.dismiss) private var dismiss
     
     @State private var diaryText: String
+    @State private var showBackAlert: Bool = false
     @FocusState private var isDiaryTextFocused: Bool
     @FocusState private var textFocused: Bool
 
@@ -150,6 +151,25 @@ struct LayoutText: View {
             Text("하루에 한 장만 만들 수 있어요.\n정말 만드시겠습니까?")
         }
         .navigationTitle("기록 작성")
+        .navigationBarBackButtonHidden(true)
+        .toolbar {
+            ToolbarItem(placement: .navigationBarLeading) {
+                Button {
+                    showBackAlert = true
+                } label: {
+                    Image(systemName: "chevron.left")
+                        .foregroundColor(.white)
+                }
+            }
+        }
+        .alert("뒤로 가시겠습니까?", isPresented: $showBackAlert) {
+            Button("취소", role: .cancel) {}
+            Button("뒤로 가기", role: .destructive) {
+                path.removeLast()
+            }
+        } message: {
+            Text("편집한 내용이 사라집니다.")
+        }
         .navigationBarTitleDisplayMode(.inline)
         .ignoresSafeArea(.keyboard, edges: .bottom)
     }
