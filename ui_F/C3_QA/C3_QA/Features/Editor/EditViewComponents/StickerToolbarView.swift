@@ -1,4 +1,5 @@
 import SwiftUI
+import PhotosUI
 import UniformTypeIdentifiers
 
 struct StickerToolbarView: View {
@@ -16,6 +17,9 @@ struct StickerToolbarView: View {
 
     // 실제 ScrollView의 화면 너비
     @State private var scrollViewWidth: CGFloat = 0
+    
+    @State private var showPhotoPicker: Bool = false
+    @State private var selectedPhotoItem: PhotosPickerItem? = nil
 
     // 스티커 변경 전 Undo 기록을 저장하는 함수
     let onWillChange: () -> Void
@@ -28,6 +32,16 @@ struct StickerToolbarView: View {
                     // 현재 존재하는 스티커 수만큼 썸네일 생성
                     ForEach(placedStickers.indices, id: \.self) { index in
                         stickerThumbnail(at: index)
+                    }
+                    Button{
+                        showPhotoPicker = true
+                    }label: {
+                        Image(systemName: "plus")
+                            .font(.system(size: 24))
+                            .frame(width: 80,height: 80)
+                            .background(Color.gray.opacity(0.3))
+                            .cornerRadius(15)
+                            .foregroundColor(.white)
                     }
                 }
                 // 스크롤 콘텐츠의 좌우 여백
@@ -51,6 +65,7 @@ struct StickerToolbarView: View {
                 .frame(height: 3)
                 .padding(.horizontal, 16)
         }
+        .photosPicker(isPresented: $showPhotoPicker, selection: $selectedPhotoItem)
     }
 
     // 지정한 인덱스에 해당하는 스티커 썸네일 생성

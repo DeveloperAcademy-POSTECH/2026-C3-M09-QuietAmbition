@@ -32,7 +32,7 @@ struct TipView: View {
             // 스티커 목록 구멍 - toolbarFrame 기준으로 정확한 위치
             path.addRoundedRect(in: CGRect(x: toolbarFrame.minX, y: toolbarFrame.minY, width: toolbarFrame.width, height: toolbarFrame.height), cornerSize: CGSize(width: 18, height: 18))
         }
-        .fill(Color.black.opacity(0.7), style: FillStyle(eoFill: true)) // eoFill: true가 겹치는 부분을 구멍으로 만든다.
+        .fill(Color.black.opacity(0.5), style: FillStyle(eoFill: true)) // eoFill: true가 겹치는 부분을 구멍으로 만든다.
         .ignoresSafeArea()
     }
     
