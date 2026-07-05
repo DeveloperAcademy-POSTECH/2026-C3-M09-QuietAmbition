@@ -27,7 +27,7 @@ struct TipView: View {
             path.addRoundedRect(in: undoRedoFrame, cornerSize: CGSize(width: 18, height: 18))
 
             // 캔버스 구멍 - canvasFrame 기준으로 비율(1:1, 9:16 등)에 맞게 정확한 위치/모양
-            path.addRoundedRect(in: canvasFrame, cornerSize: CGSize(width: 15, height: 15))
+            //path.addRoundedRect(in: canvasFrame, cornerSize: CGSize(width: 15, height: 15))
 
             // 스티커 목록 구멍 - toolbarFrame 기준으로 정확한 위치
             path.addRoundedRect(in: CGRect(x: toolbarFrame.minX, y: toolbarFrame.minY, width: toolbarFrame.width, height: toolbarFrame.height), cornerSize: CGSize(width: 18, height: 18))
