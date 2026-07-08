@@ -36,6 +36,21 @@ struct CarouselView: View {
         Group {
             if images.isEmpty {
                 EmptyView()
+            } else if images.count == 1 {
+                Image(uiImage: images[0])
+                    .resizable()
+                    .scaledToFill()
+                    .frame(width: cardWidth, height: cardHeight)
+                    .clipShape(RoundedRectangle(cornerRadius: 24))
+                    .shadow(
+                        color: .black.opacity(0.6),
+                        radius: 10,
+                        x: 0,
+                        y: 4
+                    )
+                    .opacity(1.0)
+                    .zIndex(1)
+                    .scaleEffect(1.0)
             } else {
                 GeometryReader { geometry in
                     let screenWidth = geometry.size.width
