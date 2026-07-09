@@ -117,17 +117,17 @@ struct HomeView: View {
                 Spacer()
                 
                 // Bottom section
-                Text(hasTodayDiary
-                    ? "오늘의 하루 한 장이 완성되었어요.\n내일 또 새로운 하루를 남겨보세요."
-                    : "당신의 하루를 한 장으로 만들어보세요")
-                    .font(.caption)
-                    .foregroundStyle(.white.opacity(0.8))
-                    .multilineTextAlignment(.center)
+//                Text(hasTodayDiary
+//                    ? "오늘의 하루 한 장이 완성되었어요.\n내일 또 새로운 하루를 남겨보세요."
+//                    : "당신의 하루를 한 장으로 만들어보세요")
+//                    .font(.caption)
+//                    .foregroundStyle(.white.opacity(0.8))
+//                    .multilineTextAlignment(.center)
 
                 Button {
                     path.append(.pickPhotosView)
                 } label: {
-                    Text(hasTodayDiary ? "오늘의 한 장 완성" : "오늘의 하루 한 장 만들기")
+                    Text(hasTodayDiary ? "오늘의 한 장 완성" : "하루 한 장 만들기")
                         .font(.title3.bold())
                         .frame(maxWidth: .infinity, maxHeight: 40)
                 }
