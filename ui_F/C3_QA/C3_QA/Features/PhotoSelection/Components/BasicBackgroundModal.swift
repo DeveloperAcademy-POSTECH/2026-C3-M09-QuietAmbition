@@ -15,6 +15,9 @@ struct BasicBackgroundModal: View {
     var body: some View {
         VStack {
             HStack {
+                Text("  기본 배경")
+                    .font(.title3)
+                    .foregroundStyle(.white)
                 Spacer()
                 Button {
                     if let uiImage = UIImage(named: currentBasicBackgroundName),

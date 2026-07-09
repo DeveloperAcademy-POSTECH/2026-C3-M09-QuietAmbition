@@ -75,7 +75,13 @@ struct PickPhotosView: View {
                 
                 if isBackgrundPhotoPicked {
                     RatioSelector(currentRatio: $currentRatio)
-                        .padding(.bottom, 8)
+                        .padding(.bottom, 16)
+                    HStack {
+                        Text("  스티커 선택")
+                            .font(.subheadline)
+                            .foregroundStyle(.white)
+                        Spacer()
+                    }
                     StickerPhotosPicker(imageDatas: $stickerImageDatas, newImages: $newStickerImages)
                 }
                 
@@ -84,7 +90,7 @@ struct PickPhotosView: View {
             .padding(.top, 20)
             .padding(.bottom, isStickerPhotoPicked ? 60 : 80)
             .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .navigationTitle(isBackgrundPhotoPicked ? "오늘의 스티커 선택" : "오늘의 배경 선택")
+            .navigationTitle("오늘의 사진 선택")
             .navigationBarTitleDisplayMode(.inline)
             .background(.black)
             
