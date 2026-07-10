@@ -25,7 +25,6 @@ struct SmallLayoutResult { //스티커 배치 및 장식 결과
     let decorations: [DecorationItem]
 }  
 
-
 struct StickerItem: Identifiable,Hashable { //캔버스에 배치된 스티커 하나
     let id: UUID = UUID()
     var sticker: Sticker
@@ -37,6 +36,7 @@ struct StickerItem: Identifiable,Hashable { //캔버스에 배치된 스티커 �
 struct EditedLayoutState: Hashable {
     var placedStickers: [StickerItem]
     var canvasSize: CGSize
+    var starBackgroundStyle: StarBackgroundStyle = .none
 }
 
 struct EditView: View {
@@ -56,7 +56,9 @@ struct EditView: View {
     @State var redoHistory: [[StickerItem]] = [] //redo
     @State var canvasGeoSize: CGSize = .zero //캔버스 실제 크기
     @State var canvasFrame: CGRect = .zero
+    @State var backgroundStyleFrame: CGRect = .zero
     @State var toolbarFrame: CGRect = .zero
+    @State var starBackgroundStyle: StarBackgroundStyle = .none
     
     //배경 비율
     var canvasAspectRatio: CGFloat {
@@ -69,7 +71,7 @@ struct EditView: View {
         ZStack {
             Color.black.ignoresSafeArea()
 
-            VStack(spacing: 16) {
+            VStack(spacing: 10) {
                 EditorTopBar( //상단 취소/완료/undo/redo/도움말
                     path: $path,
                     backgroundState: backgroundState,
@@ -86,7 +88,8 @@ struct EditView: View {
                             diaryText: diaryText,
                             editedLayoutState: EditedLayoutState(
                                 placedStickers: placedStickers,
-                                canvasSize: canvasGeoSize
+                                canvasSize: canvasGeoSize,
+                                starBackgroundStyle: starBackgroundStyle
                             )
                         ))
                     },
@@ -104,6 +107,7 @@ struct EditView: View {
                     placedStickers: $placedStickers,
                     selectedStickerID: $selectedStickerID,
                     canvasSize: $canvasGeoSize,
+                    starBackgroundStyle: starBackgroundStyle,
                     onStickerWillChange: saveHistory
                 )
                 .aspectRatio(canvasAspectRatio, contentMode: .fit) //캔버스 비율을 포토픽커 선택 비율에 맞게 유지
@@ -113,25 +117,38 @@ struct EditView: View {
                     canvasFrame = newFrame
                 }
 
-                Spacer()
+                Spacer(minLength: 0)
 
-                Text("스티커를 눌러서 레이아웃을 변경해보세요.")
-                    .font(.caption)
-                    .foregroundColor(.gray)
+                VStack(alignment: .leading, spacing: 12) {
+                    StarBackgroundStyleSelector(selection: $starBackgroundStyle)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .onGeometryChange(for: CGRect.self) { proxy in
+                            proxy.frame(in: .global)
+                        } action: { newFrame in
+                            backgroundStyleFrame = newFrame
+                        }
 
-                StickerToolbarView( //하단 스티커 목록
-                    placedStickers: $placedStickers,
-                    selectedStickerID: $selectedStickerID,
-                    draggingItem: $draggingItem,
-                    onWillChange: saveHistory
-                )
-                .onGeometryChange(for: CGRect.self) { proxy in
-                    proxy.frame(in: .global)
-                } action: { newFrame in
-                    toolbarFrame = newFrame
+                    Text("스티커를 눌러서 레이아웃을 변경해보세요.")
+                        .font(.caption)
+                        .foregroundColor(.white.opacity(0.68))
+                        .padding(.top, 18)
+
+                    StickerToolbarView( //하단 스티커 목록
+                        placedStickers: $placedStickers,
+                        selectedStickerID: $selectedStickerID,
+                        draggingItem: $draggingItem,
+                        onWillChange: saveHistory
+                    )
+                    .onGeometryChange(for: CGRect.self) { proxy in
+                        proxy.frame(in: .global)
+                    } action: { newFrame in
+                        toolbarFrame = newFrame
+                    }
                 }
-                
-                Spacer()
+                .padding(.top, 14)
+                .padding(.horizontal, 12)
+                .padding(.bottom, 16)
+                .padding(.bottom, 18)
             }
             .padding(.horizontal)
             .foregroundColor(.white)
@@ -139,7 +156,12 @@ struct EditView: View {
             
             //TipView 연결
             if showTip{
-                TipView(isPresented: $showTip, canvasFrame: canvasFrame, toolbarFrame: toolbarFrame)
+                TipView(
+                    isPresented: $showTip,
+                    canvasFrame: canvasFrame,
+                    backgroundStyleFrame: backgroundStyleFrame,
+                    toolbarFrame: toolbarFrame
+                )
                     .ignoresSafeArea()
             }
 
@@ -181,6 +203,7 @@ struct EditView: View {
     func applyLayout(canvasSize: CGSize) {
         if let editedLayoutState {
             placedStickers = editedLayoutState.placedStickers
+            starBackgroundStyle = editedLayoutState.starBackgroundStyle
         } else {
             placedStickers = EditorLayoutCalculator.makeStickerItems(
                 stickers: stickers,
@@ -197,6 +220,7 @@ struct EditView: View {
                 placedStickers: placedStickers,
                 canvasSize: canvasGeoSize, // 실제 캔버스 크기 사용
                 selectedLayoutIndex: selectedLayoutIndex,
+                starBackgroundStyle: starBackgroundStyle,
                 cornerRadius: 0,
                 showsBorder: false
             )

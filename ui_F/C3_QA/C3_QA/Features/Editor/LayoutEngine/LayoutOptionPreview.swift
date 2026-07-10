@@ -113,16 +113,6 @@ struct LayoutOptionPreview: View {
                     .offset(scaledOffset(backgroundState.offset))
             }
 
-            if optionIndex == 1 {
-                ForEach(Array(optionTwoStarPlacements.enumerated()), id: \.offset) { _, star in
-                    StarShape()
-                        .fill(Color.white)
-                        .frame(width: star.size.width, height: star.size.height)
-                        .position(star.position)
-                        .opacity(star.opacity)
-                }
-            }
-
             ForEach(Array(decorationStickers.prefix(layout.decoration.count).enumerated()), id: \.offset) { index, sticker in
                 Image(uiImage: stickerImage(for: sticker))
                     .resizable()

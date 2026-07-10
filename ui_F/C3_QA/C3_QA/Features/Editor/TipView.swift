@@ -10,10 +10,11 @@ import SwiftUI
 struct TipView: View {
     @Binding var isPresented: Bool
     var canvasFrame: CGRect // 캔버스 실제 프레임
+    var backgroundStyleFrame: CGRect // 배경 장식 바 실제 프레임
     var toolbarFrame: CGRect // 스티커 목록 실제 프레임
     
     // canvasFrame, toolbarFrame 기준으로 구멍 뚫린 배경 만들기
-    func spotlightBackground(canvasFrame: CGRect, toolbarFrame: CGRect) -> some View {
+    func spotlightBackground(canvasFrame: CGRect, backgroundStyleFrame: CGRect, toolbarFrame: CGRect) -> some View {
         Path { path in
             // 전체 화면을 검은 사각형으로 채우기
             path.addRect(CGRect(origin: .zero, size: UIScreen.main.bounds.size))
@@ -26,6 +27,9 @@ struct TipView: View {
 
             // 스티커 목록 구멍 - toolbarFrame 기준으로 정확한 위치
             path.addRoundedRect(in: CGRect(x: toolbarFrame.minX, y: toolbarFrame.minY, width: toolbarFrame.width, height: toolbarFrame.height), cornerSize: CGSize(width: 18, height: 18))
+
+            // 배경 장식 바 구멍
+            path.addRoundedRect(in: CGRect(x: backgroundStyleFrame.minX, y: backgroundStyleFrame.minY, width: backgroundStyleFrame.width, height: backgroundStyleFrame.height), cornerSize: CGSize(width: 18, height: 18))
         }
         .fill(Color.black.opacity(0.7), style: FillStyle(eoFill: true)) // eoFill: true가 겹치는 부분을 구멍으로 만든다.
         .ignoresSafeArea()
@@ -34,7 +38,7 @@ struct TipView: View {
     var body: some View {
         ZStack {
             // 검은 반투명 배경
-            spotlightBackground(canvasFrame: canvasFrame, toolbarFrame: toolbarFrame)
+            spotlightBackground(canvasFrame: canvasFrame, backgroundStyleFrame: backgroundStyleFrame, toolbarFrame: toolbarFrame)
                 .onTapGesture {
                     isPresented = false
                 }
@@ -69,6 +73,16 @@ struct TipView: View {
             .foregroundColor(.white)
             .font(.caption2.weight(.semibold))
             .position(x: canvasFrame.midX, y: canvasFrame.midY)
+
+            // 배경 장식 바 설명
+            VStack(spacing: 4) {
+                Text("장식 옵션을 선택해서\n배경을 꾸밀 수 있어요")
+                    .multilineTextAlignment(.center)
+                Image(systemName: "arrow.down")
+            }
+            .foregroundColor(.white)
+            .font(.caption2.weight(.semibold))
+            .position(x: backgroundStyleFrame.midX, y: backgroundStyleFrame.minY - 34)
             
             // 스티커 목록 설명 - toolbarFrame 바로 위에 표시
             VStack(spacing: 4) {
@@ -78,7 +92,7 @@ struct TipView: View {
             }
             .foregroundColor(.white)
             .font(.caption2.weight(.semibold))
-            .position(x: UIScreen.main.bounds.width / 2, y: toolbarFrame.minY - 40)
+            .position(x: UIScreen.main.bounds.width / 2, y: toolbarFrame.minY - 18)
             
             // 화면 하단 닫기
             VStack {
@@ -98,6 +112,7 @@ struct TipView: View {
         TipView(
             isPresented: .constant(true),
             canvasFrame: CGRect(x: 0, y: 150, width: 390, height: 400),
+            backgroundStyleFrame: CGRect(x: 16, y: 520, width: 360, height: 52),
             toolbarFrame: CGRect(x: 0, y: 600, width: 390, height: 104)
         )
     }

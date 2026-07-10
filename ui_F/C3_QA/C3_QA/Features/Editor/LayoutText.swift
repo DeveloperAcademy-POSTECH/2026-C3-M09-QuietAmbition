@@ -58,7 +58,8 @@ struct LayoutText: View {
                             backgroundState: backgroundState,
                             placedStickers: editedLayoutState.placedStickers,
                             canvasSize: editedLayoutState.canvasSize,
-                            selectedLayoutIndex: selectedLayoutIndex
+                            selectedLayoutIndex: selectedLayoutIndex,
+                            starBackgroundStyle: editedLayoutState.starBackgroundStyle
                         )
                         .scaleEffect(previewWidth / editedLayoutState.canvasSize.width)
                         .frame(width: previewWidth, height: previewHeight)
@@ -181,6 +182,7 @@ struct LayoutText: View {
                     placedStickers: editedLayoutState.placedStickers,
                     canvasSize: editedLayoutState.canvasSize,
                     selectedLayoutIndex: selectedLayoutIndex,
+                    starBackgroundStyle: editedLayoutState.starBackgroundStyle,
                     cornerRadius: 0,
                     showsBorder: false
                 )
@@ -207,4 +209,3 @@ struct LayoutText: View {
 //#Preview {
 //    LayoutText(path: .constant([]), makeFinalImage: () -> UIImage)
 //}
-

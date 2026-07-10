@@ -5,6 +5,7 @@ struct EditedCanvasSnapshot: View { //ImageRenderer로 최종 이미지 렌더�
     let placedStickers: [StickerItem] //배치된 스티커들
     let canvasSize: CGSize//캔버스 실제 크기
     let selectedLayoutIndex: Int //선택된 레이아웃 번호 0,1,2
+    var starBackgroundStyle: StarBackgroundStyle = .none
     var cornerRadius: CGFloat = 15
     var showsBorder: Bool = true
 
@@ -13,13 +14,15 @@ struct EditedCanvasSnapshot: View { //ImageRenderer로 최종 이미지 렌더�
             Color.black //배경 이미지 없을 때 검은색
             backgroundImage
             largeScrapbookDateOverlay
-            mediumOptionTwoStars
+            diagonalStars
+            smallHearts
+            bottomRightDateOverlay
 
-            if placedStickers.count <= 3 && selectedLayoutIndex == 0 { //1-3장이고 optionIndex 0일때만 별과 도트를 표시한다.
+            if starBackgroundStyle == .smallDecorations {
                 let result = SmallLayoutPlacement.placements(
                     for: placedStickers.map { $0.sticker },
                     canvasSize: canvasSize,
-                    optionIndex: selectedLayoutIndex
+                    optionIndex: 0
                 )
 
                 ForEach(result.decorations.indices, id: \.self) { index in //decorations 배열을 하나씩 꺼낸다.
@@ -67,10 +70,6 @@ struct EditedCanvasSnapshot: View { //ImageRenderer로 최종 이미지 렌더�
         placedStickers.count >= 7 && placedStickers.count <= 9 && selectedLayoutIndex == 2
     }
 
-    private var isMediumStickerCount: Bool {
-        placedStickers.count >= 4 && placedStickers.count <= 6
-    }
-
     private var optionTwoStarPlacements: [(position: CGPoint, size: CGSize, opacity: Double)] {
         let baseScale = canvasSize.width / 326
         let sizes: [CGFloat] = [60, 24, 42, 18, 36, 52, 22, 34, 46, 28].map { $0 * baseScale }
@@ -97,6 +96,28 @@ struct EditedCanvasSnapshot: View { //ImageRenderer로 최종 이미지 렌더�
         }
     }
 
+    private var smallHeartPlacements: [(position: CGPoint, size: CGFloat, rotation: Angle, opacity: Double)] {
+        let baseScale = canvasSize.width / 326
+        let points: [(CGFloat, CGFloat, Double)] = [
+            (0.10, 0.10, -10), (0.26, 0.08, 8), (0.44, 0.12, -6), (0.62, 0.07, 12), (0.82, 0.11, -8),
+            (0.17, 0.24, 10), (0.35, 0.21, -12), (0.54, 0.27, 6), (0.73, 0.22, -10), (0.91, 0.28, 8),
+            (0.08, 0.42, 6), (0.28, 0.38, -8), (0.47, 0.45, 12), (0.67, 0.40, -6), (0.86, 0.47, 10),
+            (0.15, 0.60, -12), (0.36, 0.56, 8), (0.56, 0.64, -10), (0.77, 0.58, 6), (0.94, 0.66, -8),
+            (0.09, 0.80, 10), (0.30, 0.76, -6), (0.50, 0.84, 8), (0.70, 0.78, -12), (0.89, 0.86, 6)
+        ]
+
+        return points.enumerated().map { index, item in
+            let (x, y, rotation) = item
+            let size = CGFloat([11, 8, 10, 7, 9][index % 5]) * baseScale
+            return (
+                position: CGPoint(x: canvasSize.width * x, y: canvasSize.height * y),
+                size: size,
+                rotation: .degrees(rotation),
+                opacity: index % 2 == 0 ? 0.82 : 0.62
+            )
+        }
+    }
+
     private var todayDateText: String {
         let formatter = DateFormatter()
         formatter.locale = Locale(identifier: "en_US_POSIX")
@@ -104,9 +125,16 @@ struct EditedCanvasSnapshot: View { //ImageRenderer로 최종 이미지 렌더�
         return formatter.string(from: Date())
     }
 
+    private var bottomRightDateText: String {
+        let formatter = DateFormatter()
+        formatter.locale = Locale(identifier: "en_US_POSIX")
+        formatter.dateFormat = "yyyy. M. d"
+        return formatter.string(from: Date())
+    }
+
     @ViewBuilder
-    private var mediumOptionTwoStars: some View {
-        if isMediumStickerCount && selectedLayoutIndex == 1 {
+    private var diagonalStars: some View {
+        if starBackgroundStyle == .diagonalStars {
             ForEach(Array(optionTwoStarPlacements.enumerated()), id: \.offset) { _, star in
                 StarShape()
                     .fill(Color.white)
@@ -114,6 +142,35 @@ struct EditedCanvasSnapshot: View { //ImageRenderer로 최종 이미지 렌더�
                     .position(star.position)
                     .opacity(star.opacity)
             }
+        }
+    }
+
+    @ViewBuilder
+    private var smallHearts: some View {
+        if starBackgroundStyle == .smallHearts {
+            ForEach(Array(smallHeartPlacements.enumerated()), id: \.offset) { _, heart in
+                Image(systemName: "heart.fill")
+                    .resizable()
+                    .frame(width: heart.size, height: heart.size)
+                    .foregroundColor(.white)
+                    .rotationEffect(heart.rotation)
+                    .position(heart.position)
+                    .opacity(heart.opacity)
+            }
+        }
+    }
+
+    @ViewBuilder
+    private var bottomRightDateOverlay: some View {
+        if starBackgroundStyle == .todayDate {
+            Text(bottomRightDateText)
+                .font(.system(size: max(10, canvasSize.width * 0.04), weight: .semibold))
+                .foregroundColor(.white)
+                .shadow(color: .black.opacity(0.45), radius: 2, x: 0, y: 1)
+                .position(
+                    x: canvasSize.width - max(44, canvasSize.width * 0.16),
+                    y: canvasSize.height - max(22, canvasSize.width * 0.07)
+                )
         }
     }
     

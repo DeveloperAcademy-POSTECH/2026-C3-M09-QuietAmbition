@@ -7,6 +7,7 @@ struct EditorCanvasView: View { //배경과 편집중인 스티커
     @Binding var placedStickers: [StickerItem] //캔버스에 배치된 스티커
     @Binding var selectedStickerID: UUID?// 선택된 스티커 ID
     @Binding var canvasSize: CGSize //캔버스 실제 크기
+    let starBackgroundStyle: StarBackgroundStyle
     let onStickerWillChange: () -> Void //스티커 변경 직전에 호출할 함수
 
     var body: some View {
@@ -14,8 +15,10 @@ struct EditorCanvasView: View { //배경과 편집중인 스티커
             ZStack {
                 backgroundImage(size: geometry.size) //배경 이미지
                 largeScrapbookDateOverlay
-                decorations // 별/도트 장식
-                mediumOptionTwoStars
+                smallDecorations // 별/도트 장식
+                diagonalStars
+                smallHearts
+                bottomRightDateOverlay
 
                 ForEach(placedStickers.reversed()) { item in
                     PlacedStickerView(
@@ -60,6 +63,13 @@ struct EditorCanvasView: View { //배경과 편집중인 스티커
         return formatter.string(from: Date())
     }
 
+    private var bottomRightDateText: String {
+        let formatter = DateFormatter()
+        formatter.locale = Locale(identifier: "en_US_POSIX")
+        formatter.dateFormat = "yyyy. M. d"
+        return formatter.string(from: Date())
+    }
+
     private func backgroundPhoto(_ uiImage: UIImage, size: CGSize) -> some View {
         Image(uiImage: uiImage)
             .resizable()
@@ -81,8 +91,18 @@ struct EditorCanvasView: View { //배경과 편집중인 스티커
         }
     }
 
-    private var isMediumStickerCount: Bool {
-        stickers.count >= 4 && stickers.count <= 6
+    @ViewBuilder
+    private var bottomRightDateOverlay: some View {
+        if starBackgroundStyle == .todayDate {
+            Text(bottomRightDateText)
+                .font(.system(size: max(10, canvasSize.width * 0.04), weight: .semibold))
+                .foregroundColor(.white)
+                .shadow(color: .black.opacity(0.45), radius: 2, x: 0, y: 1)
+                .position(
+                    x: canvasSize.width - max(44, canvasSize.width * 0.16),
+                    y: canvasSize.height - max(22, canvasSize.width * 0.07)
+                )
+        }
     }
 
     private var optionTwoStarPlacements: [(position: CGPoint, size: CGSize, opacity: Double)] {
@@ -111,9 +131,31 @@ struct EditorCanvasView: View { //배경과 편집중인 스티커
         }
     }
 
+    private var smallHeartPlacements: [(position: CGPoint, size: CGFloat, rotation: Angle, opacity: Double)] {
+        let baseScale = canvasSize.width / 326
+        let points: [(CGFloat, CGFloat, Double)] = [
+            (0.10, 0.10, -10), (0.26, 0.08, 8), (0.44, 0.12, -6), (0.62, 0.07, 12), (0.82, 0.11, -8),
+            (0.17, 0.24, 10), (0.35, 0.21, -12), (0.54, 0.27, 6), (0.73, 0.22, -10), (0.91, 0.28, 8),
+            (0.08, 0.42, 6), (0.28, 0.38, -8), (0.47, 0.45, 12), (0.67, 0.40, -6), (0.86, 0.47, 10),
+            (0.15, 0.60, -12), (0.36, 0.56, 8), (0.56, 0.64, -10), (0.77, 0.58, 6), (0.94, 0.66, -8),
+            (0.09, 0.80, 10), (0.30, 0.76, -6), (0.50, 0.84, 8), (0.70, 0.78, -12), (0.89, 0.86, 6)
+        ]
+
+        return points.enumerated().map { index, item in
+            let (x, y, rotation) = item
+            let size = CGFloat([11, 8, 10, 7, 9][index % 5]) * baseScale
+            return (
+                position: CGPoint(x: canvasSize.width * x, y: canvasSize.height * y),
+                size: size,
+                rotation: .degrees(rotation),
+                opacity: index % 2 == 0 ? 0.82 : 0.62
+            )
+        }
+    }
+
     @ViewBuilder
-    private var mediumOptionTwoStars: some View {
-        if isMediumStickerCount && selectedLayoutIndex == 1 {
+    private var diagonalStars: some View {
+        if starBackgroundStyle == .diagonalStars {
             ForEach(Array(optionTwoStarPlacements.enumerated()), id: \.offset) { _, star in
                 StarShape()
                     .fill(Color.white)
@@ -125,12 +167,27 @@ struct EditorCanvasView: View { //배경과 편집중인 스티커
     }
 
     @ViewBuilder
-    private var decorations: some View { //별과 도트를 그린다.
-        if placedStickers.count <= 3 && selectedLayoutIndex == 0 {
+    private var smallHearts: some View {
+        if starBackgroundStyle == .smallHearts {
+            ForEach(Array(smallHeartPlacements.enumerated()), id: \.offset) { _, heart in
+                Image(systemName: "heart.fill")
+                    .resizable()
+                    .frame(width: heart.size, height: heart.size)
+                    .foregroundColor(.white)
+                    .rotationEffect(heart.rotation)
+                    .position(heart.position)
+                    .opacity(heart.opacity)
+            }
+        }
+    }
+
+    @ViewBuilder
+    private var smallDecorations: some View { //별과 도트를 그린다.
+        if starBackgroundStyle == .smallDecorations {
             let result = SmallLayoutPlacement.placements(
                 for: stickers,
                 canvasSize: canvasSize,
-                optionIndex: selectedLayoutIndex
+                optionIndex: 0
             )
 
             ForEach(result.decorations.indices, id: \.self) { index in

@@ -81,7 +81,6 @@ struct AnyLayoutPreview: View {
         ZStack {
             Color.black
             backgroundImage
-            decorations
 
             ForEach(placedStickers.reversed()) { item in
                 Image(uiImage: stickerImage(for: item.sticker))
@@ -114,16 +113,6 @@ struct AnyLayoutPreview: View {
                     .offset(scaledOffset(backgroundState.offset))
             }
             
-            if optionIndex == 1 {
-                ForEach(Array(optionTwoStarPlacements.enumerated()), id: \.offset) { _, star in
-                    AnyMediumStarShape()
-                        .fill(Color.white)
-                        .frame(width: star.size.width, height: star.size.height)
-                        .position(star.position)
-                        .opacity(star.opacity)
-                }
-            }
-
             ForEach(Array(decorationStickers.prefix(mediumLayout.decoration.count).enumerated()), id: \.offset) { index, sticker in
                 Image(uiImage: stickerImage(for: sticker))
                     .resizable()
