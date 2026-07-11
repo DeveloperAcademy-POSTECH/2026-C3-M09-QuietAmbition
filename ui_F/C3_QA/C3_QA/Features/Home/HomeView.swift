@@ -66,6 +66,10 @@ struct HomeView: View {
         }
     }
 
+    private var diaryRefreshKey: [UUID] {
+        diaries.map(\.id)
+    }
+
     var body: some View {
         NavigationStack(path: $path) {
             VStack(spacing: 0) {
@@ -125,7 +129,7 @@ struct HomeView: View {
 //                    .multilineTextAlignment(.center)
 
                 Button {
-                    path.append(.pickPhotosView)
+                    path.append(.dailyDateSelectionView)
                 } label: {
                     Text(hasTodayDiary ? "오늘의 한 장 완성" : "하루 한 장 만들기")
                         .font(.title3.bold())
@@ -161,10 +165,7 @@ struct HomeView: View {
                     refreshCarousel()
                 }
             }
-            .onChange(of: diaries.count) { _, _ in
-                refreshCarousel()
-            }
-            .onChange(of: diaries.first?.id) { _, _ in
+            .onChange(of: diaryRefreshKey) { _, _ in
                 refreshCarousel()
             }
             .navigationBarBackButtonHidden(true)
@@ -172,32 +173,36 @@ struct HomeView: View {
                 switch screen {
                 case .dailyCollectionListView:
                     DailyCollectionListView(path: $path)
+                case .dailyDateSelectionView:
+                    DailyDateSelectionView(path: $path, diaries: diaries)
                 case .dailyCollectionDetailView(let diaries, let selectedDiary):
                     DailyCollectionDetailView(
                        diaries: diaries,
                        selectedDiary: selectedDiary)
-                case .pickPhotosView:
-                    PickPhotosView(path: $path)
-                case .loadingView(let backgroundState, let stickers):
-                    LoadingView(path: $path, backgroundState: backgroundState, stickers: stickers)
-                case .layoutSelectView(let backgroundState, let stickers):
-                    LayoutSelect(path: $path, backgroundState: backgroundState, stickers: stickers)
-                case .layoutTextView(let backgroundState, let stickers, let selectedLayoutIndex, let diaryText, let editedLayoutState):
+                case .pickPhotosView(let selectedDate):
+                    PickPhotosView(path: $path, selectedDate: selectedDate)
+                case .loadingView(let backgroundState, let stickers, let selectedDate):
+                    LoadingView(path: $path, backgroundState: backgroundState, stickers: stickers, selectedDate: selectedDate)
+                case .layoutSelectView(let backgroundState, let stickers, let selectedDate):
+                    LayoutSelect(path: $path, backgroundState: backgroundState, stickers: stickers, selectedDate: selectedDate)
+                case .layoutTextView(let backgroundState, let stickers, let selectedLayoutIndex, let diaryText, let editedLayoutState, let selectedDate):
                     LayoutText(
                         path: $path,
                         backgroundState: backgroundState,
                         stickers: stickers,
                         selectedLayoutIndex: selectedLayoutIndex,
                         diaryText: diaryText,
-                        editedLayoutState: editedLayoutState
+                        editedLayoutState: editedLayoutState,
+                        selectedDate: selectedDate
                     )
-                case .editView(let backgroundState, let stickers, let diaryText, let selectedLayoutIndex, let editedLayoutState):
+                case .editView(let backgroundState, let stickers, let diaryText, let selectedLayoutIndex, let editedLayoutState, let selectedDate):
                     EditView(
                         path: $path,
                         backgroundState: backgroundState,
                         stickers: stickers,
                         editedLayoutState: editedLayoutState, diaryText: diaryText,
-                        selectedLayoutIndex: selectedLayoutIndex
+                        selectedLayoutIndex: selectedLayoutIndex,
+                        selectedDate: selectedDate
                     )
                 case .detailView(let backgroundState, let stickers, let selectedLayoutIndex, let diaryText, let finalImage):
                     DetailView(

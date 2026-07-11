@@ -10,32 +10,37 @@ import PhotosUI
 
 enum AppRoute: Hashable {
     case dailyCollectionListView
+    case dailyDateSelectionView
     case dailyCollectionDetailView(
         diaries: [Diary],
         selectedDiary: Diary
     )
-    case pickPhotosView
+    case pickPhotosView(selectedDate: Date)
     case loadingView(
         backgroundState: BackgroundImageState,
-        stickers: [Sticker]
+        stickers: [Sticker],
+        selectedDate: Date
     )
     case layoutSelectView(
         backgroundState: BackgroundImageState,
-        stickers: [Sticker]
+        stickers: [Sticker],
+        selectedDate: Date
     )
     case layoutTextView(
         backgroundState: BackgroundImageState,
         stickers: [Sticker],
         selectedLayoutIndex: Int,
         diaryText: String,
-        editedLayoutState: EditedLayoutState?
+        editedLayoutState: EditedLayoutState?,
+        selectedDate: Date
     )
     case editView(
         backgroundState: BackgroundImageState,
         stickers: [Sticker],
         diaryText: String,
         selectedLayoutIndex: Int,
-        editedLayoutState: EditedLayoutState?
+        editedLayoutState: EditedLayoutState?,
+        selectedDate: Date
     )
     case detailView(
         backgroundState: BackgroundImageState,
