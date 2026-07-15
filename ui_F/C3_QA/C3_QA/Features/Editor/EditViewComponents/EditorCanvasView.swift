@@ -4,6 +4,7 @@ struct EditorCanvasView: View { //배경과 편집중인 스티커
     let backgroundState: BackgroundImageState //배경 이미지 정보
     let stickers: [Sticker] //원본 스티커 배열
     let selectedLayoutIndex: Int //선택된 레이아웃 번호
+    let decorationStyle: CanvasDecorationStyle
     @Binding var placedStickers: [StickerItem] //캔버스에 배치된 스티커
     @Binding var selectedStickerID: UUID?// 선택된 스티커 ID
     @Binding var canvasSize: CGSize //캔버스 실제 크기
@@ -13,6 +14,13 @@ struct EditorCanvasView: View { //배경과 편집중인 스티커
         GeometryReader { geometry in //실제 크기 측정
             ZStack {
                 backgroundImage(size: geometry.size) //배경 이미지
+                CanvasDecorationLayer(
+                    style: decorationStyle,
+                    canvasSize: geometry.size,
+                    mainStickerItem: mainStickerItem,
+                    cityName: backgroundState.locationName,
+                    placedStickers: placedStickers
+                )
                 largeScrapbookDateOverlay
                 decorations // 별/도트 장식
                 mediumOptionTwoStars
@@ -83,6 +91,10 @@ struct EditorCanvasView: View { //배경과 편집중인 스티커
 
     private var isMediumStickerCount: Bool {
         stickers.count >= 4 && stickers.count <= 6
+    }
+
+    private var mainStickerItem: StickerItem? {
+        placedStickers.first { $0.sticker.category == .main } ?? placedStickers.first
     }
 
     private var optionTwoStarPlacements: [(position: CGPoint, size: CGSize, opacity: Double)] {

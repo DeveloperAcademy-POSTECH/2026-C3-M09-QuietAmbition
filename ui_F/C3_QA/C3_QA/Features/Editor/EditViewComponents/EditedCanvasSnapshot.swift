@@ -5,6 +5,7 @@ struct EditedCanvasSnapshot: View { //ImageRenderer로 최종 이미지 렌더�
     let placedStickers: [StickerItem] //배치된 스티커들
     let canvasSize: CGSize//캔버스 실제 크기
     let selectedLayoutIndex: Int //선택된 레이아웃 번호 0,1,2
+    let decorationStyle: CanvasDecorationStyle
     var cornerRadius: CGFloat = 15
     var showsBorder: Bool = true
 
@@ -12,6 +13,13 @@ struct EditedCanvasSnapshot: View { //ImageRenderer로 최종 이미지 렌더�
         ZStack {
             Color.black //배경 이미지 없을 때 검은색
             backgroundImage
+            CanvasDecorationLayer(
+                style: decorationStyle,
+                canvasSize: canvasSize,
+                mainStickerItem: mainStickerItem,
+                cityName: backgroundState.locationName,
+                placedStickers: placedStickers
+            )
             largeScrapbookDateOverlay
             mediumOptionTwoStars
 
@@ -69,6 +77,10 @@ struct EditedCanvasSnapshot: View { //ImageRenderer로 최종 이미지 렌더�
 
     private var isMediumStickerCount: Bool {
         placedStickers.count >= 4 && placedStickers.count <= 6
+    }
+
+    private var mainStickerItem: StickerItem? {
+        placedStickers.first { $0.sticker.category == .main } ?? placedStickers.first
     }
 
     private var optionTwoStarPlacements: [(position: CGPoint, size: CGSize, opacity: Double)] {

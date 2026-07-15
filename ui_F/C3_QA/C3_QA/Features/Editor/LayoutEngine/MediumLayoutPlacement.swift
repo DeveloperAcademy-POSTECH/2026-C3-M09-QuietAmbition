@@ -57,9 +57,9 @@ enum MediumLayoutPlacement {
         let decorationStickers = stickers.filter { $0.category == .decoration }
 
         // 캔버스 크기를 기준으로 각 카테고리의 기본 프레임 크기를 정합니다.
-        let mainStickerFrameSize = CGSize(width: canvasSize.width * 0.45, height: canvasSize.height * 0.45)
-        let subStickerFrameSize = CGSize(width: canvasSize.width * 0.35, height: canvasSize.height * 0.35)
-        let decorationStickerFrameSize = CGSize(width: canvasSize.width * 0.2, height: canvasSize.height * 0.2)
+        let mainStickerFrameSize = CGSize(width: canvasSize.width * 0.58, height: canvasSize.height * 0.5)
+        let subStickerFrameSize = CGSize(width: canvasSize.width * 0.32, height: canvasSize.height * 0.3)
+        let decorationStickerFrameSize = CGSize(width: canvasSize.width * 0.15, height: canvasSize.height * 0.15)
 
         // 메인 스티커 주변에 서브/장식 스티커를 배치할 때 기준이 되는 가이드 영역입니다.
         let mainGuideFrameSize = CGSize(
@@ -107,8 +107,31 @@ enum MediumLayoutPlacement {
         mainGuideFrameSize: CGSize,
         optionIndex: Int
     ) -> LayoutPreviewResult {
-        if optionIndex == 1 {
-            return makeOptionTwoLayoutResult(
+        switch optionIndex {
+        case 0:
+            return makeElegantLayoutResult(
+                mainStickers: mainStickers,
+                subStickers: subStickers,
+                decorationStickers: decorationStickers,
+                previewWidth: previewWidth,
+                previewHeight: previewHeight,
+                mainStickerFrameSize: mainStickerFrameSize,
+                subStickerFrameSize: subStickerFrameSize,
+                decorationStickerFrameSize: decorationStickerFrameSize
+            )
+        case 1:
+            return makeKitschLayoutResult(
+                mainStickers: mainStickers,
+                subStickers: subStickers,
+                decorationStickers: decorationStickers,
+                previewWidth: previewWidth,
+                previewHeight: previewHeight,
+                mainStickerFrameSize: mainStickerFrameSize,
+                subStickerFrameSize: subStickerFrameSize,
+                decorationStickerFrameSize: decorationStickerFrameSize
+            )
+        default:
+            return makeStableLayoutResult(
                 mainStickers: mainStickers,
                 subStickers: subStickers,
                 decorationStickers: decorationStickers,
@@ -119,96 +142,6 @@ enum MediumLayoutPlacement {
                 decorationStickerFrameSize: decorationStickerFrameSize
             )
         }
-
-        // 이미 배치된 스티커들을 저장해서 이후 스티커가 겹침을 피할 수 있게 합니다.
-        var placedItems: [LayoutStickerPlacement] = []
-
-        let mainPlacement: LayoutStickerPlacement?
-        if !mainStickers.isEmpty {
-            // 메인 스티커는 가능한 중앙에 가깝게 배치합니다.
-            let placement = bestPlacement(
-                frameSize: mainStickerFrameSize,
-                placedItems: placedItems,
-                preferCenter: true,
-                optionIndex: optionIndex,
-                previewWidth: previewWidth,
-                previewHeight: previewHeight
-            )
-            placedItems.append(placement)
-            mainPlacement = placement
-        } else {
-            mainPlacement = nil
-        }
-
-        // 서브 스티커는 최대 2개까지만 배치합니다.
-        let subPlacements = Array(subStickers.prefix(2).enumerated()).map { index, _ in
-            let placement: LayoutStickerPlacement
-
-            if optionIndex == 2,
-               let mainPlacement {
-                // 3번째 옵션에서는 메인 스티커 주변 가이드 위치를 따라 서브 스티커를 배치합니다.
-                placement = guideFramePlacement(
-                    index: index * 4,
-                    center: mainPlacement.position,
-                    frameSize: subStickerFrameSize,
-                    placedItems: placedItems,
-                    mainGuideFrameSize: mainGuideFrameSize,
-                    previewWidth: previewWidth,
-                    previewHeight: previewHeight
-                )
-            } else {
-                // 그 외 옵션에서는 후보 위치 중 점수가 가장 좋은 곳에 배치합니다.
-                placement = bestPlacement(
-                    frameSize: subStickerFrameSize,
-                    placedItems: placedItems,
-                    preferCenter: false,
-                    optionIndex: optionIndex,
-                    previewWidth: previewWidth,
-                    previewHeight: previewHeight
-                )
-            }
-
-            placedItems.append(placement)
-            return placement
-        }
-
-        // 장식 스티커는 최대 3개까지만 배치합니다.
-        let decorationPlacements = Array(decorationStickers.prefix(3).enumerated()).map { index, _ in
-            let placement: LayoutStickerPlacement
-
-            if optionIndex == 2,
-               let mainPlacement {
-                // 3번째 옵션에서는 메인 스티커 주변의 가이드 위치를 따라 장식 스티커를 배치합니다.
-                placement = guideFramePlacement(
-                    index: index + 1,
-                    center: mainPlacement.position,
-                    frameSize: decorationStickerFrameSize,
-                    placedItems: placedItems,
-                    mainGuideFrameSize: mainGuideFrameSize,
-                    previewWidth: previewWidth,
-                    previewHeight: previewHeight
-                )
-            } else {
-                // 그 외 옵션에서는 후보 위치 중 겹침이 적고 자연스러운 위치를 고릅니다.
-                placement = bestPlacement(
-                    frameSize: decorationStickerFrameSize,
-                    placedItems: placedItems,
-                    preferCenter: false,
-                    optionIndex: optionIndex,
-                    previewWidth: previewWidth,
-                    previewHeight: previewHeight
-                )
-            }
-
-            placedItems.append(placement)
-            return placement
-        }
-
-        return LayoutPreviewResult(
-            main: mainPlacement,
-            sub: Array(subPlacements),
-            decoration: Array(decorationPlacements)
-        )
     }
 
     // 특정 스티커가 메인/서브/장식 중 어디에 해당하는지 찾아 SmallPlacementResult로 변환합니다.
@@ -254,7 +187,7 @@ enum MediumLayoutPlacement {
     ) -> SmallPlacementResult {
         SmallPlacementResult(
             position: placement.position,
-            rotation: .zero,
+            rotation: placement.rotation,
             scale: placement.frameSize.width / EditorCanvasMetrics.stickerSize(for: canvasSize)
         )
     }
@@ -527,8 +460,8 @@ enum MediumLayoutPlacement {
             previewHeight: previewHeight
         )
     }
-    // 2번째 옵션 전용 배치입니다. 메인은 중앙에서 왼쪽으로 살짝 이동하고, 서브/장식은 고정 좌표에 배치합니다.
-    private static func makeOptionTwoLayoutResult(
+    // 1번째 옵션: 세련되고 정적인 우아함이 느껴지도록 중심축과 여백을 살린 배치입니다.
+    private static func makeElegantLayoutResult(
         mainStickers: [Sticker],
         subStickers: [Sticker],
         decorationStickers: [Sticker],
@@ -538,60 +471,181 @@ enum MediumLayoutPlacement {
         subStickerFrameSize: CGSize,
         decorationStickerFrameSize: CGSize
     ) -> LayoutPreviewResult {
-        let mainOffsetX = -40 * (previewWidth / 326)
-        let mainPosition = clampedPosition(
-            CGPoint(x: previewWidth / 2 + mainOffsetX, y: previewHeight / 2),
+        let mainPlacement = mainStickers.isEmpty ? nil : LayoutStickerPlacement(
+            position: clampedPosition(
+                CGPoint(x: previewWidth * 0.5, y: previewHeight * 0.60),
+                frameSize: mainStickerFrameSize,
+                previewWidth: previewWidth,
+                previewHeight: previewHeight
+            ),
             frameSize: mainStickerFrameSize,
+            rotation: .degrees(-1)
+        )
+
+        let subBasePositions = [
+            CGPoint(x: previewWidth * 0.50, y: previewHeight * 0.20),
+            CGPoint(x: previewWidth * 0.50, y: previewHeight * 0.82)
+        ]
+        let subRotations: [Angle] = [.degrees(2), .degrees(-2)]
+
+        let decorationBasePositions = [
+            CGPoint(x: previewWidth * 0.26, y: previewHeight * 0.33),
+            CGPoint(x: previewWidth * 0.74, y: previewHeight * 0.36),
+            CGPoint(x: previewWidth * 0.50, y: previewHeight * 0.94)
+        ]
+        let decorationRotations: [Angle] = [.degrees(-6), .degrees(6), .zero]
+
+        return fixedLayoutResult(
+            mainPlacement: mainPlacement,
+            subStickers: subStickers,
+            subBasePositions: subBasePositions,
+            subRotations: subRotations,
+            subStickerFrameSize: subStickerFrameSize,
+            decorationStickers: decorationStickers,
+            decorationBasePositions: decorationBasePositions,
+            decorationRotations: decorationRotations,
+            decorationStickerFrameSize: decorationStickerFrameSize,
             previewWidth: previewWidth,
             previewHeight: previewHeight
         )
+    }
 
+    // 2번째 옵션: 키치하고 귀여운 분위기가 나도록 비대칭, 큰 회전, 튀는 리듬을 강조합니다.
+    private static func makeKitschLayoutResult(
+        mainStickers: [Sticker],
+        subStickers: [Sticker],
+        decorationStickers: [Sticker],
+        previewWidth: CGFloat,
+        previewHeight: CGFloat,
+        mainStickerFrameSize: CGSize,
+        subStickerFrameSize: CGSize,
+        decorationStickerFrameSize: CGSize
+    ) -> LayoutPreviewResult {
         let mainPlacement: LayoutStickerPlacement? = mainStickers.isEmpty ? nil : LayoutStickerPlacement(
-            position: mainPosition,
+            position: clampedPosition(
+                CGPoint(x: previewWidth * 0.34, y: previewHeight * 0.62),
+                frameSize: mainStickerFrameSize,
+                previewWidth: previewWidth,
+                previewHeight: previewHeight
+            ),
+            frameSize: mainStickerFrameSize,
+            rotation: .degrees(-15)
+        )
+
+        let subBasePositions = [
+            CGPoint(x: previewWidth * 0.82, y: previewHeight * 0.20),
+            CGPoint(x: previewWidth * 0.76, y: previewHeight * 0.82)
+        ]
+        let subRotations: [Angle] = [.degrees(22), .degrees(-20)]
+
+        let decorationBasePositions = [
+            CGPoint(x: previewWidth * 0.12, y: previewHeight * 0.14),
+            CGPoint(x: previewWidth * 0.94, y: previewHeight * 0.52),
+            CGPoint(x: previewWidth * 0.18, y: previewHeight * 0.91)
+        ]
+        let decorationRotations: [Angle] = [.degrees(-28), .degrees(30), .degrees(22)]
+
+        return fixedLayoutResult(
+            mainPlacement: mainPlacement,
+            subStickers: subStickers,
+            subBasePositions: subBasePositions,
+            subRotations: subRotations,
+            subStickerFrameSize: subStickerFrameSize,
+            decorationStickers: decorationStickers,
+            decorationBasePositions: decorationBasePositions,
+            decorationRotations: decorationRotations,
+            decorationStickerFrameSize: decorationStickerFrameSize,
+            previewWidth: previewWidth,
+            previewHeight: previewHeight
+        )
+    }
+
+    // 3번째 옵션: 사용자가 가장 안정적으로 받아들일 수 있도록 중심과 좌우 균형을 우선한 배치입니다.
+    private static func makeStableLayoutResult(
+        mainStickers: [Sticker],
+        subStickers: [Sticker],
+        decorationStickers: [Sticker],
+        previewWidth: CGFloat,
+        previewHeight: CGFloat,
+        mainStickerFrameSize: CGSize,
+        subStickerFrameSize: CGSize,
+        decorationStickerFrameSize: CGSize
+    ) -> LayoutPreviewResult {
+        let mainPlacement = mainStickers.isEmpty ? nil : LayoutStickerPlacement(
+            position: clampedPosition(
+                CGPoint(x: previewWidth * 0.5, y: previewHeight * 0.48),
+                frameSize: mainStickerFrameSize,
+                previewWidth: previewWidth,
+                previewHeight: previewHeight
+            ),
             frameSize: mainStickerFrameSize
         )
 
-        var placedItems = mainPlacement.map { [$0] } ?? []
-
         let subBasePositions = [
-            CGPoint(x: previewWidth * 0.74, y: previewHeight * 0.22),
-            CGPoint(x: previewWidth * 0.26, y: previewHeight * 0.80)
+            CGPoint(x: previewWidth * 0.28, y: previewHeight * 0.70),
+            CGPoint(x: previewWidth * 0.72, y: previewHeight * 0.70)
         ]
+        let subRotations: [Angle] = [.zero, .zero]
 
-        let subPlacements = Array(subStickers.prefix(2).enumerated()).map { index, _ in
-            let placement = LayoutStickerPlacement(
+        let decorationBasePositions = [
+            CGPoint(x: previewWidth * 0.25, y: previewHeight * 0.24),
+            CGPoint(x: previewWidth * 0.75, y: previewHeight * 0.24),
+            CGPoint(x: previewWidth * 0.5, y: previewHeight * 0.86)
+        ]
+        let decorationRotations: [Angle] = [.zero, .zero, .zero]
+
+        return fixedLayoutResult(
+            mainPlacement: mainPlacement,
+            subStickers: subStickers,
+            subBasePositions: subBasePositions,
+            subRotations: subRotations,
+            subStickerFrameSize: subStickerFrameSize,
+            decorationStickers: decorationStickers,
+            decorationBasePositions: decorationBasePositions,
+            decorationRotations: decorationRotations,
+            decorationStickerFrameSize: decorationStickerFrameSize,
+            previewWidth: previewWidth,
+            previewHeight: previewHeight
+        )
+    }
+
+    private static func fixedLayoutResult(
+        mainPlacement: LayoutStickerPlacement?,
+        subStickers: [Sticker],
+        subBasePositions: [CGPoint],
+        subRotations: [Angle],
+        subStickerFrameSize: CGSize,
+        decorationStickers: [Sticker],
+        decorationBasePositions: [CGPoint],
+        decorationRotations: [Angle],
+        decorationStickerFrameSize: CGSize,
+        previewWidth: CGFloat,
+        previewHeight: CGFloat
+    ) -> LayoutPreviewResult {
+        let subPlacements = Array(subStickers.prefix(subBasePositions.count).enumerated()).map { index, _ in
+            LayoutStickerPlacement(
                 position: clampedPosition(
                     subBasePositions[index],
                     frameSize: subStickerFrameSize,
                     previewWidth: previewWidth,
                     previewHeight: previewHeight
                 ),
-                frameSize: subStickerFrameSize
+                frameSize: subStickerFrameSize,
+                rotation: subRotations[index]
             )
-            placedItems.append(placement)
-            return placement
         }
 
-        let leftDecorationX = decorationStickerFrameSize.width / 2 + 10
-        let rightDecorationX = previewWidth - decorationStickerFrameSize.width / 2 - 10
-        let decorationBasePositions = [
-            CGPoint(x: leftDecorationX, y: previewHeight * 0.25),
-            CGPoint(x: rightDecorationX - 30, y: previewHeight * 0.80),
-            CGPoint(x: rightDecorationX, y: previewHeight * 0.70)
-        ]
-
-        let decorationPlacements = Array(decorationStickers.prefix(3).enumerated()).map { index, _ in
-            let placement = LayoutStickerPlacement(
+        let decorationPlacements = Array(decorationStickers.prefix(decorationBasePositions.count).enumerated()).map { index, _ in
+            LayoutStickerPlacement(
                 position: clampedPosition(
                     decorationBasePositions[index],
                     frameSize: decorationStickerFrameSize,
                     previewWidth: previewWidth,
                     previewHeight: previewHeight
                 ),
-                frameSize: decorationStickerFrameSize
+                frameSize: decorationStickerFrameSize,
+                rotation: decorationRotations[index]
             )
-            placedItems.append(placement)
-            return placement
         }
 
         return LayoutPreviewResult(

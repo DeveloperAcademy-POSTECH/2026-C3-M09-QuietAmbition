@@ -22,7 +22,7 @@ struct LayoutOptionPreview: View {
     // MARK: - 메인, 서브, 장식성 소품 크기 지정
     // 메인 피사체
     private var mainStickerFrameSize: CGSize {
-        CGSize(width: previewWidth * 0.45, height: previewHeight * 0.45)
+        CGSize(width: previewWidth * 0.58, height: previewHeight * 0.5)
     }
 
     // 3안 : 가이드 사각형
@@ -35,12 +35,12 @@ struct LayoutOptionPreview: View {
 
     // 서브
     private var subStickerFrameSize: CGSize {
-        CGSize(width: previewWidth * 0.35, height: previewHeight * 0.35)
+        CGSize(width: previewWidth * 0.32, height: previewHeight * 0.3)
     }
 
     // 장식성 소품
     private var decorationStickerFrameSize: CGSize {
-        CGSize(width: previewWidth * 0.2, height: previewHeight * 0.2)
+        CGSize(width: previewWidth * 0.15, height: previewHeight * 0.15)
     }
 
     // 2번째 레이아웃에서 대각선 방향으로 배치할 별 장식 위치입니다.
@@ -128,6 +128,7 @@ struct LayoutOptionPreview: View {
                     .resizable()
                     .scaledToFit()
                     .frame(width: decorationStickerFrameSize.width, height: decorationStickerFrameSize.height)
+                    .rotationEffect(layout.decoration[index].rotation)
                     .position(layout.decoration[index].position)
             }
 
@@ -136,6 +137,7 @@ struct LayoutOptionPreview: View {
                     .resizable()
                     .scaledToFit()
                     .frame(width: subStickerFrameSize.width, height: subStickerFrameSize.height)
+                    .rotationEffect(layout.sub[index].rotation)
                     .position(layout.sub[index].position)
             }
 
@@ -145,6 +147,7 @@ struct LayoutOptionPreview: View {
                     .resizable()
                     .scaledToFit()
                     .frame(width: mainStickerFrameSize.width, height: mainStickerFrameSize.height)
+                    .rotationEffect(mainPlacement.rotation)
                     .position(mainPlacement.position)
             }
         }

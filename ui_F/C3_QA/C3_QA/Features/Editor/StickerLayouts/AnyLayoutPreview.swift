@@ -129,6 +129,7 @@ struct AnyLayoutPreview: View {
                     .resizable()
                     .scaledToFit()
                     .frame(width: decorationStickerFrameSize.width, height: decorationStickerFrameSize.height)
+                    .rotationEffect(mediumLayout.decoration[index].rotation)
                     .position(mediumLayout.decoration[index].position)
             }
 
@@ -137,6 +138,7 @@ struct AnyLayoutPreview: View {
                     .resizable()
                     .scaledToFit()
                     .frame(width: subStickerFrameSize.width, height: subStickerFrameSize.height)
+                    .rotationEffect(mediumLayout.sub[index].rotation)
                     .position(mediumLayout.sub[index].position)
             }
 
@@ -146,13 +148,14 @@ struct AnyLayoutPreview: View {
                     .resizable()
                     .scaledToFit()
                     .frame(width: mainStickerFrameSize.width, height: mainStickerFrameSize.height)
+                    .rotationEffect(mainPlacement.rotation)
                     .position(mainPlacement.position)
             }
         }
     }
 
     private var mainStickerFrameSize: CGSize {
-        CGSize(width: previewWidth * 0.45, height: previewHeight * 0.45)
+        CGSize(width: previewWidth * 0.58, height: previewHeight * 0.5)
     }
 
     private var mainGuideFrameSize: CGSize {
@@ -163,11 +166,11 @@ struct AnyLayoutPreview: View {
     }
 
     private var subStickerFrameSize: CGSize {
-        CGSize(width: previewWidth * 0.35, height: previewHeight * 0.35)
+        CGSize(width: previewWidth * 0.32, height: previewHeight * 0.3)
     }
 
     private var decorationStickerFrameSize: CGSize {
-        CGSize(width: previewWidth * 0.2, height: previewHeight * 0.2)
+        CGSize(width: previewWidth * 0.15, height: previewHeight * 0.15)
     }
 
     private var optionTwoStarPlacements: [(position: CGPoint, size: CGSize, opacity: Double)] {
