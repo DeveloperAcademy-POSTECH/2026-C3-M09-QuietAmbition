@@ -16,15 +16,18 @@ struct LoadingView: View {
     
     let backgroundState: BackgroundImageState
     let stickers: [Sticker]
+    let selectedDate: Date
     
     init(
         path: Binding<[AppRoute]>,
         backgroundState: BackgroundImageState = BackgroundImageState(imageData: nil, ratio: "1:1", scale: 1.0, offset: .zero),
-        stickers: [Sticker] = []
+        stickers: [Sticker] = [],
+        selectedDate: Date = Date()
     ) {
         self._path = path
         self.backgroundState = backgroundState
         self.stickers = stickers
+        self.selectedDate = selectedDate
     }
     
     var body: some View {
@@ -108,7 +111,7 @@ struct LoadingView: View {
         DispatchQueue.main.asyncAfter(deadline: .now() + 5.0) {
             withAnimation(.easeInOut(duration: 0.5)) {
                 path.removeLast()
-                path.append(.layoutSelectView(backgroundState: backgroundState, stickers: stickers))
+                path.append(.layoutSelectView(backgroundState: backgroundState, stickers: stickers, selectedDate: selectedDate))
             }
         }
     }
