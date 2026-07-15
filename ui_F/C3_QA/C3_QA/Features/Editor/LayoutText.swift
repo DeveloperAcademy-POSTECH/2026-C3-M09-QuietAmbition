@@ -25,6 +25,7 @@ struct LayoutText: View {
     @AppStorage("dontShowDailyAlert") private var dontShowDailyAlert: Bool = false
     let selectedLayoutIndex: Int
     let editedLayoutState: EditedLayoutState?
+    let selectedDate: Date
 
     init(
         path: Binding<[AppRoute]>,
@@ -32,7 +33,8 @@ struct LayoutText: View {
         stickers: [Sticker] = [],
         selectedLayoutIndex: Int = 0,
         diaryText: String = "",
-        editedLayoutState: EditedLayoutState? = nil
+        editedLayoutState: EditedLayoutState? = nil,
+        selectedDate: Date = Date()
     ) {
         self._path = path
         self._diaryText = State(initialValue: diaryText)
@@ -40,6 +42,7 @@ struct LayoutText: View {
         self.stickers = stickers
         self.selectedLayoutIndex = selectedLayoutIndex
         self.editedLayoutState = editedLayoutState
+        self.selectedDate = selectedDate
     }
 
     var body: some View {
@@ -80,7 +83,8 @@ struct LayoutText: View {
                         stickers: stickers,
                         diaryText: diaryText,
                         selectedLayoutIndex: selectedLayoutIndex,
-                        editedLayoutState: editedLayoutState
+                        editedLayoutState: editedLayoutState,
+                        selectedDate: selectedDate
                     ))
                 } label: {
                     Text("편집")
@@ -177,7 +181,7 @@ struct LayoutText: View {
     private func saveDiary() {
         let renderedImage = completeImage()
         if let data = renderedImage.jpegData(compressionQuality: 0.8) {
-            let newDiary = Diary(finalImageData: data, diaryText: diaryText)
+            let newDiary = Diary(finalImageData: data, diaryText: diaryText, createdAt: selectedDate)
             context.insert(newDiary)
             do {
                 try context.save()
@@ -228,4 +232,3 @@ struct LayoutText: View {
 //#Preview {
 //    LayoutText(path: .constant([]), makeFinalImage: () -> UIImage)
 //}
-

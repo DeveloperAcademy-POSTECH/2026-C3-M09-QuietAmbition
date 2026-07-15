@@ -14,11 +14,11 @@ class Diary{
     var diaryText:String
     var createdAt: Date
     
-    init(finalImageData: Data, diaryText: String) {
+    init(finalImageData: Data, diaryText: String, createdAt: Date = Date()) {
         self.id = UUID()
         self.finalImageData = finalImageData
         self.diaryText = diaryText
-        self.createdAt = Date()
+        self.createdAt = createdAt
     }
     
 //    MARK: 테스트용 랜덤 날짜 이니셜라이저

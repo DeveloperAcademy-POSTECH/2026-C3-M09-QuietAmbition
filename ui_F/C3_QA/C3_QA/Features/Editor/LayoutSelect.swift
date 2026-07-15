@@ -25,6 +25,7 @@ struct LayoutSelect: View {
     // 사용자가 선택한 누끼 스티커 배열입니다.
     // 메인, 보조, 장식 카테고리로 나누어 사용됩니다.
     let stickers: [Sticker]
+    let selectedDate: Date
     @Binding var editedPlacedStickers: [StickerItem]?
 
     // LayoutSelect를 만들 때 필요한 데이터를 받는 초기화 함수입니다.
@@ -33,11 +34,13 @@ struct LayoutSelect: View {
         path: Binding<[AppRoute]>,
         backgroundState: BackgroundImageState = BackgroundImageState(imageData: nil, ratio: "1:1", scale: 1.0, offset: .zero),
         stickers: [Sticker] = [],
+        selectedDate: Date = Date(),
         editedPlacedStickers: Binding<[StickerItem]?> = .constant(nil)
     ) {
         self._path = path
         self.backgroundState = backgroundState
         self.stickers = stickers
+        self.selectedDate = selectedDate
         self._editedPlacedStickers = editedPlacedStickers
     }
 
@@ -126,7 +129,8 @@ struct LayoutSelect: View {
                     stickers: stickers,
                     selectedLayoutIndex: selectedLayoutIndex,
                     diaryText: "",
-                    editedLayoutState: nil
+                    editedLayoutState: nil,
+                    selectedDate: selectedDate
                 ))
             } label: {
                 Text("선택하기")
