@@ -7,6 +7,8 @@
 
 import SwiftUI
 import PhotosUI
+import CoreLocation
+import ImageIO
 
 // 사용자가 편집한 배경의 최종 상태를 담는 구조체
 struct BackgroundImageState: Hashable {
@@ -14,6 +16,7 @@ struct BackgroundImageState: Hashable {
     var ratio: String          // 선택한 비율 (예: "9:16")
     var scale: CGFloat         // 사용자가 확대한 배율
     var offset: CGSize         // 사용자가 이동시킨 위치
+    var locationName: String? = nil
 }
 
 struct BackgroundPhotoPicker: View {
@@ -69,7 +72,16 @@ struct BackgroundPhotoPicker: View {
                             .font(.footnote)
                     }
                     .sheet(isPresented: self.$showBasicBackgroundModal) {
-                        BasicBackgroundModal(imageData: $backgroundState.imageData, showBasicBackgroundModal: $showBasicBackgroundModal)
+                        BasicBackgroundModal(
+                            imageData: Binding(
+                                get: { backgroundState.imageData },
+                                set: { newData in
+                                    backgroundState.imageData = newData
+                                    backgroundState.locationName = nil
+                                }
+                            ),
+                            showBasicBackgroundModal: $showBasicBackgroundModal
+                        )
                             .presentationDetents([.fraction(0.28)])
                             .presentationBackground(Color.black.opacity(0.7))
                     }
@@ -114,9 +126,11 @@ struct BackgroundPhotoPicker: View {
             guard let newValue else { return }
             Task {
                 if let data = try? await newValue.loadTransferable(type: Data.self) {
+                    let locationName = await extractCityName(from: data)
                     await MainActor.run {
                         resetGestureState()
                         self.backgroundState.imageData = data
+                        self.backgroundState.locationName = locationName
                     }
                 }
             }
@@ -222,5 +236,46 @@ struct BackgroundPhotoPicker: View {
         lastOffset = .zero
         backgroundState.scale = 1.0
         backgroundState.offset = .zero
+    }
+
+    private func extractCityName(from imageData: Data) async -> String? {
+        guard let source = CGImageSourceCreateWithData(imageData as CFData, nil),
+              let properties = CGImageSourceCopyPropertiesAtIndex(source, 0, nil) as? [String: Any],
+              let gps = properties[kCGImagePropertyGPSDictionary as String] as? [String: Any],
+              let latitude = coordinateValue(from: gps, valueKey: kCGImagePropertyGPSLatitude, referenceKey: kCGImagePropertyGPSLatitudeRef),
+              let longitude = coordinateValue(from: gps, valueKey: kCGImagePropertyGPSLongitude, referenceKey: kCGImagePropertyGPSLongitudeRef) else {
+            return nil
+        }
+
+        let geocoder = CLGeocoder()
+        let location = CLLocation(latitude: latitude, longitude: longitude)
+
+        do {
+            let placemarks = try await geocoder.reverseGeocodeLocation(location)
+            let placemark = placemarks.first
+            return placemark?.locality ?? placemark?.administrativeArea
+        } catch {
+            return nil
+        }
+    }
+
+    private func coordinateValue(
+        from gps: [String: Any],
+        valueKey: CFString,
+        referenceKey: CFString
+    ) -> Double? {
+        let rawValue = gps[valueKey as String]
+        let value: Double?
+        if let doubleValue = rawValue as? Double {
+            value = doubleValue
+        } else if let numberValue = rawValue as? NSNumber {
+            value = numberValue.doubleValue
+        } else {
+            value = nil
+        }
+
+        guard let value else { return nil }
+        let reference = gps[referenceKey as String] as? String
+        return reference == "S" || reference == "W" ? -value : value
     }
 }

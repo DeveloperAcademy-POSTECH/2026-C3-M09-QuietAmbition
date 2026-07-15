@@ -12,6 +12,8 @@ struct StickerToolbarView: View {
     // 순서 변경 중인 스티커의 배열 인덱스
     @Binding var draggingItem: Int?
 
+    @Binding var selectedDecorationStyle: CanvasDecorationStyle
+
     // 현재 스티커 목록의 가로 스크롤 위치
     @State private var scrollOffset: CGFloat = 0
 
@@ -26,6 +28,8 @@ struct StickerToolbarView: View {
 
     var body: some View {
         VStack(spacing: 12) {
+            decorationStylePicker
+
             // 스티커 썸네일을 보여주는 가로 스크롤 영역
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(spacing: 12) {
@@ -66,6 +70,31 @@ struct StickerToolbarView: View {
                 .padding(.horizontal, 16)
         }
         .photosPicker(isPresented: $showPhotoPicker, selection: $selectedPhotoItem)
+    }
+
+    private var decorationStylePicker: some View {
+        ScrollView(.horizontal, showsIndicators: false) {
+            HStack(spacing: 8) {
+                ForEach(CanvasDecorationStyle.allCases, id: \.self) { style in
+                    Button {
+                        selectedDecorationStyle = style
+                    } label: {
+                        VStack(spacing: 4) {
+                            Image(systemName: style.systemImageName)
+                                .font(.system(size: 16, weight: .semibold))
+                            Text(style.title)
+                                .font(.caption2.weight(.semibold))
+                        }
+                        .foregroundStyle(selectedDecorationStyle == style ? .black : .white)
+                        .frame(width: 58, height: 48)
+                        .background(selectedDecorationStyle == style ? Color.white : Color.gray.opacity(0.3))
+                        .clipShape(RoundedRectangle(cornerRadius: 12))
+                    }
+                    .buttonStyle(.plain)
+                }
+            }
+            .padding(.horizontal, 16)
+        }
     }
 
     // 지정한 인덱스에 해당하는 스티커 썸네일 생성

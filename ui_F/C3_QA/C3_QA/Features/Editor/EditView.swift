@@ -37,6 +37,53 @@ struct StickerItem: Identifiable,Hashable { //캔버스에 배치된 스티커 �
 struct EditedLayoutState: Hashable {
     var placedStickers: [StickerItem]
     var canvasSize: CGSize
+    var decorationStyle: CanvasDecorationStyle = .none
+}
+
+enum CanvasDecorationStyle: String, CaseIterable, Hashable {
+    case none
+    case starDust
+    case tomatoFrame
+    case watermelonFrame
+    case grapeFrame
+    case lemonFrame
+    case musicNotes
+    case hearts
+    case cityText
+    case circles
+    case paletteDots
+
+    var title: String {
+        switch self {
+        case .none: return "없음"
+        case .starDust: return "별"
+        case .tomatoFrame: return "토마토"
+        case .watermelonFrame: return "수박"
+        case .grapeFrame: return "포도"
+        case .lemonFrame: return "레몬"
+        case .musicNotes: return "음표"
+        case .hearts: return "하트"
+        case .cityText: return "장소"
+        case .circles: return "원"
+        case .paletteDots: return "팔레트"
+        }
+    }
+
+    var systemImageName: String {
+        switch self {
+        case .none: return "slash.circle"
+        case .starDust: return "sparkles"
+        case .tomatoFrame: return "circle.grid.cross"
+        case .watermelonFrame: return "circle.hexagongrid"
+        case .grapeFrame: return "circle.grid.3x3.fill"
+        case .lemonFrame: return "leaf"
+        case .musicNotes: return "music.note"
+        case .hearts: return "heart.fill"
+        case .cityText: return "location.fill"
+        case .circles: return "circle.fill"
+        case .paletteDots: return "paintpalette.fill"
+        }
+    }
 }
 
 struct EditView: View {
@@ -60,6 +107,7 @@ struct EditView: View {
     @State var toolbarFrame: CGRect = .zero
     @State var completeButtonFrame: CGRect = .zero
     @State var undoRedoFrame: CGRect = .zero
+    @State var selectedDecorationStyle: CanvasDecorationStyle = .none
     
     //배경 비율
     var canvasAspectRatio: CGFloat {
@@ -89,7 +137,8 @@ struct EditView: View {
                             diaryText: diaryText,
                             editedLayoutState: EditedLayoutState(
                                 placedStickers: placedStickers,
-                                canvasSize: canvasGeoSize
+                                canvasSize: canvasGeoSize,
+                                decorationStyle: selectedDecorationStyle
                             )
                         ))
                     },
@@ -106,6 +155,7 @@ struct EditView: View {
                     backgroundState: backgroundState,
                     stickers: stickers,
                     selectedLayoutIndex: selectedLayoutIndex,
+                    decorationStyle: selectedDecorationStyle,
                     placedStickers: $placedStickers,
                     selectedStickerID: $selectedStickerID,
                     canvasSize: $canvasGeoSize,
@@ -128,6 +178,7 @@ struct EditView: View {
                     placedStickers: $placedStickers,
                     selectedStickerID: $selectedStickerID,
                     draggingItem: $draggingItem,
+                    selectedDecorationStyle: $selectedDecorationStyle,
                     onWillChange: saveHistory
                 )
                 .onGeometryChange(for: CGRect.self) { proxy in
@@ -192,6 +243,7 @@ struct EditView: View {
     func applyLayout(canvasSize: CGSize) {
         if let editedLayoutState {
             placedStickers = editedLayoutState.placedStickers
+            selectedDecorationStyle = editedLayoutState.decorationStyle
         } else {
             placedStickers = EditorLayoutCalculator.makeStickerItems(
                 stickers: stickers,
@@ -208,11 +260,556 @@ struct EditView: View {
                 placedStickers: placedStickers,
                 canvasSize: canvasGeoSize, // 실제 캔버스 크기 사용
                 selectedLayoutIndex: selectedLayoutIndex,
+                decorationStyle: selectedDecorationStyle,
                 cornerRadius: 0,
                 showsBorder: false
             )
         )
         renderer.scale = UIScreen.main.scale
         return renderer.uiImage ?? UIImage()
+    }
+}
+
+struct CanvasDecorationLayer: View {
+    let style: CanvasDecorationStyle
+    let canvasSize: CGSize
+    let mainStickerItem: StickerItem?
+    let cityName: String?
+    let placedStickers: [StickerItem]
+
+    var body: some View {
+        ZStack {
+            switch style {
+            case .none:
+                EmptyView()
+            case .starDust:
+                starDust
+            case .tomatoFrame, .watermelonFrame, .grapeFrame, .lemonFrame:
+                fruitFrame
+            case .musicNotes:
+                musicNotes
+            case .hearts:
+                hearts
+            case .cityText:
+                cityText
+            case .circles:
+                circles
+            case .paletteDots:
+                paletteDots
+            }
+        }
+        .frame(width: canvasSize.width, height: canvasSize.height)
+    }
+
+    private var frameCenter: CGPoint {
+        mainStickerItem?.position ?? CGPoint(x: canvasSize.width / 2, y: canvasSize.height / 2)
+    }
+
+    private var frameSize: CGSize {
+        let baseSize = mainStickerItem.map {
+            EditorCanvasMetrics.stickerSize(for: canvasSize) * $0.scale
+        } ?? canvasSize.width * 0.42
+
+        let width = min(canvasSize.width * 0.88, max(canvasSize.width * 0.36, baseSize * 1.32))
+        let height = min(canvasSize.height * 0.72, max(canvasSize.height * 0.25, baseSize * 1.16))
+        return CGSize(width: width, height: height)
+    }
+
+    private var starDust: some View {
+        ForEach(Array(starDustItems.enumerated()), id: \.offset) { _, item in
+            DecorationStarShape()
+                .fill(item.color)
+                .frame(width: item.size, height: item.size)
+                .rotationEffect(item.rotation)
+                .position(x: canvasSize.width * item.x, y: canvasSize.height * item.y)
+                .opacity(item.opacity)
+        }
+    }
+
+    private var musicNotes: some View {
+        ForEach(Array(musicNoteItems.enumerated()), id: \.offset) { _, item in
+            Image(systemName: item.symbol)
+                .font(.system(size: item.size, weight: .semibold))
+                .foregroundStyle(.white.opacity(item.opacity))
+                .rotationEffect(item.rotation)
+                .position(x: canvasSize.width * item.x, y: canvasSize.height * item.y)
+        }
+    }
+
+    private var fruitFrame: some View {
+        FruitFrameView(style: style, frameSize: frameSize)
+            .position(frameCenter)
+    }
+
+    private var hearts: some View {
+        ForEach(Array(heartItems.enumerated()), id: \.offset) { _, item in
+            Image(systemName: "heart.fill")
+                .font(.system(size: item.size, weight: .bold))
+                .foregroundStyle(item.color.opacity(item.opacity))
+                .rotationEffect(item.rotation)
+                .position(x: canvasSize.width * item.x, y: canvasSize.height * item.y)
+        }
+    }
+
+    private var circles: some View {
+        ForEach(Array(circleItems.enumerated()), id: \.offset) { _, item in
+            Circle()
+                .fill(item.color.opacity(item.opacity))
+                .frame(width: item.size, height: item.size)
+                .position(x: canvasSize.width * item.x, y: canvasSize.height * item.y)
+        }
+    }
+
+    @ViewBuilder
+    private var cityText: some View {
+        if let cityName, !cityName.isEmpty {
+            HStack(spacing: max(6, canvasSize.width * 0.018)) {
+                Image(systemName: "mappin.circle.fill")
+                    .font(.system(size: max(16, canvasSize.width * 0.055), weight: .bold))
+                Text(cityName.uppercased())
+                    .font(.system(size: max(20, canvasSize.width * 0.092), weight: .black, design: .rounded))
+                    .tracking(3)
+            }
+                .foregroundStyle(.white)
+                .padding(.horizontal, max(12, canvasSize.width * 0.04))
+                .padding(.vertical, max(7, canvasSize.height * 0.014))
+                .background {
+                    RoundedRectangle(cornerRadius: max(12, canvasSize.width * 0.035))
+                        .fill(Color.gray.opacity(0.42))
+                        .overlay {
+                            RoundedRectangle(cornerRadius: max(12, canvasSize.width * 0.035))
+                                .stroke(Color.white.opacity(0.55), lineWidth: max(1.5, canvasSize.width * 0.006))
+                        }
+                }
+                .shadow(color: .black.opacity(0.45), radius: 6, x: 0, y: 2)
+                .position(x: canvasSize.width / 2, y: canvasSize.height * 0.86)
+        }
+    }
+
+    private var paletteDots: some View {
+        let colors = PaletteColorExtractor.colors(from: placedStickers)
+        return ZStack {
+            ForEach(Array(colors.enumerated()), id: \.offset) { index, color in
+                let dot = paletteDotItems[index % paletteDotItems.count]
+                Circle()
+                    .fill(color.opacity(dot.opacity))
+                    .frame(width: dot.size, height: dot.size)
+                    .overlay {
+                        Circle()
+                            .stroke(Color.white.opacity(0.58), lineWidth: max(1, dot.size * 0.08))
+                    }
+                    .position(x: canvasSize.width * dot.x, y: canvasSize.height * dot.y)
+            }
+        }
+    }
+
+    private var starDustItems: [(x: CGFloat, y: CGFloat, size: CGFloat, opacity: Double, rotation: Angle, color: Color)] {
+        let scale = max(canvasSize.width, canvasSize.height) / 420
+        return [
+            (0.11, 0.16, 12 * scale, 0.82, .degrees(-8), .white),
+            (0.25, 0.10, 7 * scale, 0.62, .degrees(16), .yellow.opacity(0.9)),
+            (0.44, 0.18, 9 * scale, 0.68, .degrees(24), .white),
+            (0.78, 0.12, 14 * scale, 0.78, .degrees(-20), .white),
+            (0.90, 0.28, 8 * scale, 0.58, .degrees(8), .yellow.opacity(0.85)),
+            (0.15, 0.44, 10 * scale, 0.58, .degrees(32), .white),
+            (0.36, 0.56, 6 * scale, 0.48, .degrees(-30), .white),
+            (0.70, 0.52, 11 * scale, 0.65, .degrees(12), .yellow.opacity(0.8)),
+            (0.86, 0.68, 7 * scale, 0.56, .degrees(-14), .white),
+            (0.19, 0.80, 14 * scale, 0.72, .degrees(22), .white),
+            (0.51, 0.86, 8 * scale, 0.5, .degrees(6), .yellow.opacity(0.8)),
+            (0.76, 0.88, 12 * scale, 0.7, .degrees(-26), .white)
+        ]
+    }
+
+    private var musicNoteItems: [(x: CGFloat, y: CGFloat, size: CGFloat, opacity: Double, rotation: Angle, symbol: String)] {
+        let scale = max(canvasSize.width, canvasSize.height) / 420
+        return [
+            (0.14, 0.23, 22 * scale, 0.78, .degrees(-18), "music.note"),
+            (0.36, 0.13, 18 * scale, 0.66, .degrees(12), "music.quarternote.3"),
+            (0.68, 0.20, 24 * scale, 0.72, .degrees(20), "music.note"),
+            (0.86, 0.37, 17 * scale, 0.58, .degrees(-8), "music.note.list"),
+            (0.22, 0.57, 19 * scale, 0.62, .degrees(15), "music.note"),
+            (0.77, 0.63, 25 * scale, 0.76, .degrees(-22), "music.quarternote.3"),
+            (0.42, 0.81, 20 * scale, 0.6, .degrees(-10), "music.note"),
+            (0.91, 0.84, 18 * scale, 0.54, .degrees(18), "music.note")
+        ]
+    }
+
+    private var heartItems: [(x: CGFloat, y: CGFloat, size: CGFloat, opacity: Double, rotation: Angle, color: Color)] {
+        let scale = max(canvasSize.width, canvasSize.height) / 420
+        return [
+            (0.12, 0.18, 16 * scale, 0.8, .degrees(-18), .pink),
+            (0.30, 0.11, 10 * scale, 0.62, .degrees(12), .red),
+            (0.58, 0.16, 18 * scale, 0.7, .degrees(20), .white),
+            (0.84, 0.24, 13 * scale, 0.7, .degrees(-10), .pink),
+            (0.18, 0.48, 12 * scale, 0.56, .degrees(18), .white),
+            (0.73, 0.49, 20 * scale, 0.74, .degrees(-20), .red),
+            (0.91, 0.63, 11 * scale, 0.58, .degrees(14), .pink),
+            (0.24, 0.78, 21 * scale, 0.78, .degrees(-14), .red),
+            (0.52, 0.88, 12 * scale, 0.55, .degrees(8), .white),
+            (0.80, 0.86, 15 * scale, 0.68, .degrees(18), .pink)
+        ]
+    }
+
+    private var circleItems: [(x: CGFloat, y: CGFloat, size: CGFloat, opacity: Double, color: Color)] {
+        let scale = max(canvasSize.width, canvasSize.height) / 420
+        return [
+            (0.10, 0.20, 18 * scale, 0.54, .cyan),
+            (0.25, 0.12, 10 * scale, 0.48, .yellow),
+            (0.48, 0.18, 24 * scale, 0.42, .mint),
+            (0.82, 0.16, 14 * scale, 0.58, .orange),
+            (0.91, 0.39, 28 * scale, 0.36, .pink),
+            (0.17, 0.56, 12 * scale, 0.5, .white),
+            (0.68, 0.58, 17 * scale, 0.44, .blue),
+            (0.35, 0.75, 30 * scale, 0.34, .yellow),
+            (0.58, 0.88, 12 * scale, 0.48, .cyan),
+            (0.86, 0.82, 22 * scale, 0.4, .mint)
+        ]
+    }
+
+    private var paletteDotItems: [(x: CGFloat, y: CGFloat, size: CGFloat, opacity: Double)] {
+        let scale = max(canvasSize.width, canvasSize.height) / 420
+        return [
+            (0.14, 0.17, 24 * scale, 0.82),
+            (0.29, 0.10, 14 * scale, 0.74),
+            (0.82, 0.18, 28 * scale, 0.78),
+            (0.91, 0.42, 16 * scale, 0.68),
+            (0.18, 0.76, 30 * scale, 0.76),
+            (0.70, 0.88, 20 * scale, 0.72)
+        ]
+    }
+}
+
+private enum PaletteColorExtractor {
+    static func colors(from placedStickers: [StickerItem], maxCount: Int = 6) -> [Color] {
+        var buckets: [Int: (count: Int, red: CGFloat, green: CGFloat, blue: CGFloat)] = [:]
+
+        for item in placedStickers {
+            let image = item.sticker.imageWithoutStroke
+            guard let cgImage = image.cgImage else { continue }
+
+            let width = 22
+            let height = 22
+            let bytesPerPixel = 4
+            let bytesPerRow = width * bytesPerPixel
+            var pixels = [UInt8](repeating: 0, count: width * height * bytesPerPixel)
+
+            guard let context = CGContext(
+                data: &pixels,
+                width: width,
+                height: height,
+                bitsPerComponent: 8,
+                bytesPerRow: bytesPerRow,
+                space: CGColorSpaceCreateDeviceRGB(),
+                bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue
+            ) else { continue }
+
+            context.interpolationQuality = .medium
+            context.draw(cgImage, in: CGRect(x: 0, y: 0, width: width, height: height))
+
+            stride(from: 0, to: pixels.count, by: bytesPerPixel).forEach { offset in
+                let alpha = CGFloat(pixels[offset + 3]) / 255
+                guard alpha > 0.22 else { return }
+
+                let red = CGFloat(pixels[offset]) / 255
+                let green = CGFloat(pixels[offset + 1]) / 255
+                let blue = CGFloat(pixels[offset + 2]) / 255
+                let brightness = max(red, green, blue)
+                let saturation = brightness == 0 ? 0 : (brightness - min(red, green, blue)) / brightness
+
+                guard brightness > 0.16, brightness < 0.96, saturation > 0.1 else { return }
+
+                let key = (Int(red * 5) << 16) | (Int(green * 5) << 8) | Int(blue * 5)
+                var bucket = buckets[key] ?? (0, 0, 0, 0)
+                bucket.count += 1
+                bucket.red += red
+                bucket.green += green
+                bucket.blue += blue
+                buckets[key] = bucket
+            }
+        }
+
+        let extracted = buckets.values
+            .filter { $0.count > 3 }
+            .sorted { $0.count > $1.count }
+            .prefix(maxCount)
+            .map {
+                Color(
+                    red: Double($0.red / CGFloat($0.count)),
+                    green: Double($0.green / CGFloat($0.count)),
+                    blue: Double($0.blue / CGFloat($0.count))
+                )
+            }
+
+        return extracted.isEmpty ? [.pink, .yellow, .mint, .cyan, .orange, .purple] : Array(extracted)
+    }
+}
+
+private struct FruitFrameView: View {
+    let style: CanvasDecorationStyle
+    let frameSize: CGSize
+
+    var body: some View {
+        ZStack {
+            switch style {
+            case .tomatoFrame:
+                tomatoFrame
+            case .watermelonFrame:
+                watermelonFrame
+            case .grapeFrame:
+                grapeFrame
+            case .lemonFrame:
+                lemonFrame
+            default:
+                EmptyView()
+            }
+        }
+        .frame(width: frameSize.width, height: frameSize.height)
+    }
+
+    private var cornerRadius: CGFloat {
+        min(frameSize.width, frameSize.height) * 0.16
+    }
+
+    private var tomatoFrame: some View {
+        ZStack {
+            sketchFrame(color: .red, accent: .pink)
+            ForEach(0..<7, id: \.self) { index in
+                LeafDoodleShape()
+                    .stroke(Color.green.opacity(0.92), style: StrokeStyle(lineWidth: max(2, frameSize.width * 0.012), lineCap: .round, lineJoin: .round))
+                    .frame(width: frameSize.width * 0.13, height: frameSize.height * 0.095)
+                    .rotationEffect(.degrees(Double(index) * 22 - 66))
+                    .position(x: frameSize.width * 0.5, y: frameSize.height * 0.035)
+            }
+            ForEach(0..<5, id: \.self) { index in
+                Circle()
+                    .fill(Color.red.opacity(index.isMultiple(of: 2) ? 0.3 : 0.18))
+                    .frame(width: frameSize.width * 0.055, height: frameSize.width * 0.055)
+                    .position(tomatoDotPosition(index))
+            }
+        }
+    }
+
+    private var watermelonFrame: some View {
+        ZStack {
+            sketchFrame(color: .green, accent: .mint)
+            SketchedRoundedRectangle(wobble: 0.04)
+                .stroke(Color.red.opacity(0.78), style: StrokeStyle(lineWidth: max(2, frameSize.width * 0.018), lineCap: .round, lineJoin: .round))
+                .padding(max(8, frameSize.width * 0.06))
+            ForEach(0..<12, id: \.self) { index in
+                SeedShape()
+                    .fill(Color.black.opacity(0.62))
+                    .frame(width: frameSize.width * 0.022, height: frameSize.height * 0.043)
+                    .rotationEffect(.degrees(index.isMultiple(of: 2) ? -24 : 19))
+                    .position(seedPosition(index))
+            }
+        }
+    }
+
+    private var grapeFrame: some View {
+        ZStack {
+            sketchFrame(color: .purple, accent: .indigo)
+            ForEach(0..<18, id: \.self) { index in
+                Circle()
+                    .stroke(index.isMultiple(of: 2) ? Color.purple.opacity(0.88) : Color.indigo.opacity(0.76), lineWidth: max(2, frameSize.width * 0.01))
+                    .background {
+                        Circle()
+                            .fill(index.isMultiple(of: 3) ? Color.purple.opacity(0.22) : Color.indigo.opacity(0.16))
+                    }
+                    .frame(width: frameSize.width * 0.074, height: frameSize.width * 0.074)
+                    .position(grapePosition(index))
+            }
+            LeafDoodleShape()
+                .stroke(Color.green.opacity(0.78), style: StrokeStyle(lineWidth: max(2, frameSize.width * 0.012), lineCap: .round, lineJoin: .round))
+                .frame(width: frameSize.width * 0.14, height: frameSize.height * 0.09)
+                .rotationEffect(.degrees(-22))
+                .position(x: frameSize.width * 0.5, y: frameSize.height * 0.025)
+        }
+    }
+
+    private var lemonFrame: some View {
+        ZStack {
+            sketchFrame(color: .yellow, accent: .orange)
+            SketchedRoundedRectangle(wobble: 0.035)
+                .stroke(Color.white.opacity(0.78), style: StrokeStyle(lineWidth: max(2, frameSize.width * 0.014), lineCap: .round, lineJoin: .round))
+                .padding(max(8, frameSize.width * 0.058))
+            ForEach(0..<8, id: \.self) { index in
+                Path { path in
+                    path.move(to: CGPoint(x: frameSize.width * 0.5, y: frameSize.height * 0.5))
+                    path.addLine(to: lemonSegmentPoint(index))
+                }
+                .stroke(Color.white.opacity(0.48), style: StrokeStyle(lineWidth: max(1.2, frameSize.width * 0.006), lineCap: .round))
+            }
+            LeafDoodleShape()
+                .stroke(Color.green.opacity(0.86), style: StrokeStyle(lineWidth: max(2, frameSize.width * 0.012), lineCap: .round, lineJoin: .round))
+                .frame(width: frameSize.width * 0.17, height: frameSize.height * 0.08)
+                .rotationEffect(.degrees(-24))
+                .position(x: frameSize.width * 0.78, y: frameSize.height * 0.08)
+        }
+    }
+
+    private func sketchFrame(color: Color, accent: Color) -> some View {
+        ZStack {
+            SketchedRoundedRectangle(wobble: 0.045)
+                .stroke(color.opacity(0.88), style: StrokeStyle(lineWidth: max(5, frameSize.width * 0.04), lineCap: .round, lineJoin: .round))
+            SketchedRoundedRectangle(wobble: 0.032)
+                .stroke(accent.opacity(0.5), style: StrokeStyle(lineWidth: max(2, frameSize.width * 0.016), lineCap: .round, lineJoin: .round))
+                .padding(max(5, frameSize.width * 0.028))
+        }
+    }
+
+    private func seedPosition(_ index: Int) -> CGPoint {
+        let points: [(CGFloat, CGFloat)] = [
+            (0.25, 0.18), (0.5, 0.13), (0.75, 0.18), (0.87, 0.42),
+            (0.75, 0.82), (0.5, 0.87), (0.25, 0.82), (0.13, 0.42)
+        ]
+        let point = points[index % points.count]
+        return CGPoint(x: frameSize.width * point.0, y: frameSize.height * point.1)
+    }
+
+    private func grapePosition(_ index: Int) -> CGPoint {
+        let points: [(CGFloat, CGFloat)] = [
+            (0.06, 0.12), (0.13, 0.08), (0.20, 0.14),
+            (0.80, 0.12), (0.88, 0.08), (0.94, 0.16),
+            (0.07, 0.86), (0.15, 0.92), (0.23, 0.84),
+            (0.78, 0.86), (0.86, 0.92), (0.94, 0.84),
+            (0.08, 0.48), (0.92, 0.48), (0.48, 0.08),
+            (0.52, 0.92), (0.16, 0.28), (0.84, 0.72)
+        ]
+        let point = points[index % points.count]
+        return CGPoint(x: frameSize.width * point.0, y: frameSize.height * point.1)
+    }
+
+    private func tomatoDotPosition(_ index: Int) -> CGPoint {
+        let points: [(CGFloat, CGFloat)] = [
+            (0.12, 0.22), (0.87, 0.25), (0.16, 0.78), (0.84, 0.76), (0.50, 0.92)
+        ]
+        let point = points[index % points.count]
+        return CGPoint(x: frameSize.width * point.0, y: frameSize.height * point.1)
+    }
+
+    private func lemonSegmentPoint(_ index: Int) -> CGPoint {
+        let angle = CGFloat(index) * .pi / 4 + .pi / 8
+        let radiusX = frameSize.width * 0.34
+        let radiusY = frameSize.height * 0.28
+        return CGPoint(
+            x: frameSize.width * 0.5 + cos(angle) * radiusX,
+            y: frameSize.height * 0.5 + sin(angle) * radiusY
+        )
+    }
+}
+
+private struct DecorationStarShape: Shape {
+    func path(in rect: CGRect) -> Path {
+        let center = CGPoint(x: rect.midX, y: rect.midY)
+        let outerRadius = min(rect.width, rect.height) / 2
+        let innerRadius = outerRadius * 0.42
+        var path = Path()
+
+        for index in 0..<10 {
+            let angle = CGFloat(index) * .pi / 5 - .pi / 2
+            let radius = index.isMultiple(of: 2) ? outerRadius : innerRadius
+            let point = CGPoint(
+                x: center.x + cos(angle) * radius,
+                y: center.y + sin(angle) * radius
+            )
+
+            if index == 0 {
+                path.move(to: point)
+            } else {
+                path.addLine(to: point)
+            }
+        }
+
+        path.closeSubpath()
+        return path
+    }
+}
+
+private struct SketchedRoundedRectangle: Shape {
+    let wobble: CGFloat
+
+    func path(in rect: CGRect) -> Path {
+        let inset = min(rect.width, rect.height) * 0.06
+        let left = rect.minX + inset
+        let right = rect.maxX - inset
+        let top = rect.minY + inset
+        let bottom = rect.maxY - inset
+        let radius = min(rect.width, rect.height) * 0.16
+        var path = Path()
+
+        path.move(to: CGPoint(x: left + radius * 0.9, y: top + rect.height * wobble))
+        path.addCurve(
+            to: CGPoint(x: right - radius, y: top - rect.height * wobble * 0.5),
+            control1: CGPoint(x: rect.midX * 0.72, y: top - rect.height * wobble),
+            control2: CGPoint(x: rect.midX * 1.26, y: top + rect.height * wobble)
+        )
+        path.addQuadCurve(
+            to: CGPoint(x: right + rect.width * wobble * 0.28, y: top + radius),
+            control: CGPoint(x: right, y: top)
+        )
+        path.addCurve(
+            to: CGPoint(x: right - rect.width * wobble * 0.2, y: bottom - radius),
+            control1: CGPoint(x: right + rect.width * wobble, y: rect.midY * 0.82),
+            control2: CGPoint(x: right - rect.width * wobble * 0.65, y: rect.midY * 1.18)
+        )
+        path.addQuadCurve(
+            to: CGPoint(x: right - radius, y: bottom + rect.height * wobble * 0.34),
+            control: CGPoint(x: right, y: bottom)
+        )
+        path.addCurve(
+            to: CGPoint(x: left + radius, y: bottom - rect.height * wobble * 0.25),
+            control1: CGPoint(x: rect.midX * 1.25, y: bottom + rect.height * wobble),
+            control2: CGPoint(x: rect.midX * 0.74, y: bottom - rect.height * wobble)
+        )
+        path.addQuadCurve(
+            to: CGPoint(x: left - rect.width * wobble * 0.26, y: bottom - radius),
+            control: CGPoint(x: left, y: bottom)
+        )
+        path.addCurve(
+            to: CGPoint(x: left + rect.width * wobble * 0.18, y: top + radius),
+            control1: CGPoint(x: left - rect.width * wobble, y: rect.midY * 1.16),
+            control2: CGPoint(x: left + rect.width * wobble * 0.52, y: rect.midY * 0.83)
+        )
+        path.addQuadCurve(
+            to: CGPoint(x: left + radius * 0.9, y: top + rect.height * wobble),
+            control: CGPoint(x: left, y: top)
+        )
+        return path
+    }
+}
+
+private struct LeafDoodleShape: Shape {
+    func path(in rect: CGRect) -> Path {
+        var path = Path()
+        path.move(to: CGPoint(x: rect.minX, y: rect.midY))
+        path.addCurve(
+            to: CGPoint(x: rect.maxX, y: rect.midY),
+            control1: CGPoint(x: rect.width * 0.22, y: rect.minY),
+            control2: CGPoint(x: rect.width * 0.78, y: rect.minY + rect.height * 0.12)
+        )
+        path.addCurve(
+            to: CGPoint(x: rect.minX, y: rect.midY),
+            control1: CGPoint(x: rect.width * 0.78, y: rect.maxY - rect.height * 0.12),
+            control2: CGPoint(x: rect.width * 0.22, y: rect.maxY)
+        )
+        path.move(to: CGPoint(x: rect.minX + rect.width * 0.18, y: rect.midY))
+        path.addCurve(
+            to: CGPoint(x: rect.maxX - rect.width * 0.12, y: rect.midY),
+            control1: CGPoint(x: rect.width * 0.42, y: rect.midY - rect.height * 0.18),
+            control2: CGPoint(x: rect.width * 0.65, y: rect.midY + rect.height * 0.18)
+        )
+        return path
+    }
+}
+
+private struct SeedShape: Shape {
+    func path(in rect: CGRect) -> Path {
+        var path = Path()
+        path.move(to: CGPoint(x: rect.midX, y: rect.minY))
+        path.addQuadCurve(to: CGPoint(x: rect.midX, y: rect.maxY), control: CGPoint(x: rect.maxX, y: rect.midY))
+        path.addQuadCurve(to: CGPoint(x: rect.midX, y: rect.minY), control: CGPoint(x: rect.minX, y: rect.midY))
+        path.closeSubpath()
+        return path
     }
 }

@@ -9,6 +9,12 @@ import SwiftUI
 struct LayoutStickerPlacement {
     let position: CGPoint
     let frameSize: CGSize
-}
+    let rotation: Angle
 
+    init(position: CGPoint, frameSize: CGSize, rotation: Angle = .zero) {
+        self.position = position
+        self.frameSize = frameSize
+        self.rotation = rotation
+    }
+}
 
