@@ -47,6 +47,7 @@ struct EditView: View {
     let editedLayoutState: EditedLayoutState?
     var diaryText: String //일기 텍스트
     var selectedLayoutIndex: Int //선택된 레이아웃 번호
+    let selectedDate: Date
 
     @State var selectedStickerID: UUID? = nil //선택된 스티커 ID
     @State var draggingItem: Int? = nil //드래그 중인 스티커 인덱스
@@ -90,7 +91,8 @@ struct EditView: View {
                             editedLayoutState: EditedLayoutState(
                                 placedStickers: placedStickers,
                                 canvasSize: canvasGeoSize
-                            )
+                            ),
+                            selectedDate: selectedDate
                         ))
                     },
                     onUndo: undo,
