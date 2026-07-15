@@ -140,7 +140,8 @@ struct EditView: View {
                                 placedStickers: placedStickers,
                                 canvasSize: canvasGeoSize,
                                 decorationStyle: selectedDecorationStyle
-                            )
+                            ),
+                            selectedDate: selectedDate
                         ))
                     },
                     onUndo: undo,
