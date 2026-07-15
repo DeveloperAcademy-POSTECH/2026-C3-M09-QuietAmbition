@@ -66,7 +66,7 @@ struct onboardingFirstPage: View {
             .clipShape(RoundedRectangle(cornerRadius: 24))
             .overlay(RoundedRectangle(cornerRadius: 24).stroke(Color.white, lineWidth: 2))
             .allowsHitTesting(false)
-            .padding(.top, 33)
+            .padding(.top, 2)
             Spacer()
         }
     }
@@ -89,7 +89,7 @@ struct onboardingSecondPage: View {
             .clipShape(RoundedRectangle(cornerRadius: 24))
             .overlay(RoundedRectangle(cornerRadius: 24).stroke(Color.white, lineWidth: 2))
             .allowsHitTesting(false)
-            .padding(.top, 33)
+            .padding(.top, 2)
             Spacer()
         }
     }
@@ -108,7 +108,7 @@ struct onboardingThirdPage: View {
                 .foregroundStyle(.white)
                 .multilineTextAlignment(.center)
             CarouselView(images: onboardingImages)
-                .padding(.top, 33)
+                .padding(.top, 2)
             Spacer()
             Button {
                 isFirstLaunch = false
