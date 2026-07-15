@@ -11,8 +11,9 @@ import CoreML
 import Vision
 
 struct PickPhotosView: View {
-    init(path: Binding<[AppRoute]>) {
+    init(path: Binding<[AppRoute]>, selectedDate: Date = Date()) {
         self._path = path
+        self.selectedDate = selectedDate
         
         let appearance = UINavigationBarAppearance()
         
@@ -26,6 +27,7 @@ struct PickPhotosView: View {
     }
     
     @Binding var path: [AppRoute]
+    let selectedDate: Date
     
     // 1. 기존 BGImageData 대신 전체 상태를 관리할 구조체를 선언
     @State private var backgroundState = BackgroundImageState(imageData: nil, ratio: "1:1", scale: 1.0, offset: .zero)
@@ -126,13 +128,13 @@ struct PickPhotosView: View {
                                 let classified = try await stickerClassifier.classify(collected)
                                 await MainActor.run {
                                     stickers = classified
-                                    path.append(.loadingView(backgroundState: backgroundState, stickers: stickers))
+                                    path.append(.loadingView(backgroundState: backgroundState, stickers: stickers, selectedDate: selectedDate))
                                 }
                             } catch {
                                 print("Failed to classify stickers: \(error)")
                                 await MainActor.run {
                                     stickers = collected
-                                    path.append(.loadingView(backgroundState: backgroundState, stickers: stickers))
+                                    path.append(.loadingView(backgroundState: backgroundState, stickers: stickers, selectedDate: selectedDate))
                                 }
                             }
                         }

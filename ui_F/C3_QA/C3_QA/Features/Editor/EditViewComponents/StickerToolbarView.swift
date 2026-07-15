@@ -21,10 +21,12 @@ struct StickerToolbarView: View {
     @State private var scrollViewWidth: CGFloat = 0
     
     @State private var showPhotoPicker: Bool = false
-    @State private var selectedPhotoItem: PhotosPickerItem? = nil
+    @State private var selectedPhotoItem: [PhotosPickerItem] = []
 
     // 스티커 변경 전 Undo 기록을 저장하는 함수
     let onWillChange: () -> Void
+    
+    let context = CIContext()
 
     var body: some View {
         VStack(spacing: 12) {
@@ -37,15 +39,16 @@ struct StickerToolbarView: View {
                     ForEach(placedStickers.indices, id: \.self) { index in
                         stickerThumbnail(at: index)
                     }
-                    Button{
-                        showPhotoPicker = true
-                    }label: {
-                        Image(systemName: "plus")
-                            .font(.system(size: 24))
-                            .frame(width: 80,height: 80)
-                            .background(Color.gray.opacity(0.3))
-                            .cornerRadius(15)
-                            .foregroundColor(.white)
+                    
+                    if placedStickers.count < 9{
+                        PhotosPicker(selection: $selectedPhotoItem, maxSelectionCount: (9 - placedStickers.count), matching: .images) {
+                            Image(systemName: "plus")
+                                .font(.title2)
+                                .foregroundStyle(.white)
+                                .frame(width: 80, height: 80)
+                                .background(Color.gray.opacity(0.3))
+                                .clipShape(RoundedRectangle(cornerRadius: 15))
+                        }
                     }
                 }
                 // 스크롤 콘텐츠의 좌우 여백
@@ -69,7 +72,28 @@ struct StickerToolbarView: View {
                 .frame(height: 3)
                 .padding(.horizontal, 16)
         }
-        .photosPicker(isPresented: $showPhotoPicker, selection: $selectedPhotoItem)
+        .onChange(of: selectedPhotoItem) { _, newValue in
+            guard !newValue.isEmpty else { return }
+            
+            Task {
+                var loadedDatas: [Data] = []
+                for item in newValue {
+                    if let data = try? await item.loadTransferable(type: Data.self) {
+                        loadedDatas.append(data)
+                    }
+                }
+                
+                let generatedStickers = await processImagesToStickers(from: loadedDatas)
+                
+                await MainActor.run {
+                    onWillChange()
+                    for sticker in generatedStickers {
+                        self.placedStickers.append(StickerItem(sticker: sticker))
+                    }
+                    self.selectedPhotoItem = []
+                }
+            }
+        }
     }
 
     private var decorationStylePicker: some View {
@@ -244,5 +268,66 @@ struct StickerToolbarView: View {
                     )
             }
         }
+    }
+    
+    private func processImagesToStickers(from datas: [Data]) async -> [Sticker] {
+            await withTaskGroup(of: Sticker?.self) { group in
+                for imageData in datas {
+                    group.addTask {
+                        await self.makeSticker(from: imageData)
+                    }
+                }
+                
+                var results: [Sticker] = []
+                for await result in group {
+                    if let sticker = result {
+                        results.append(sticker)
+                    }
+                }
+                return results
+            }
+        }
+    
+    private func makeSticker(from imageData: Data) async -> Sticker? {
+        guard var image = CIImage(data: imageData) else {
+            print("Fail to create image from selected photo")
+            return nil
+        }
+
+        if let orientation = image.properties["Orientation"] as? Int32, orientation != 1 {
+            image = image.oriented(forExifOrientation: orientation)
+        }
+
+        let helper = SegmentationHelper()
+        let outputCIImages: [CIImage] = await withCheckedContinuation { cont in
+            helper.removeBackGround(from: image) { images in
+                cont.resume(returning: images)
+            }
+        }
+
+        guard outputCIImages.count >= 2 else {
+            print("Invalid segmentation result")
+            return nil
+        }
+
+        let outputCIImage = outputCIImages[0]
+        let outputStrokedCIImage = outputCIImages[1]
+
+        guard let outputCGImage = context.createCGImage(outputCIImage, from: outputCIImage.extent),
+              let outputStrokedCGImage = context.createCGImage(outputStrokedCIImage, from: outputStrokedCIImage.extent) else {
+            return nil
+        }
+
+        let outputUIImage = UIImage(cgImage: outputCGImage)
+        let outputStrokedUIImage = UIImage(cgImage: outputStrokedCGImage)
+
+        return Sticker(
+            imageWithStroke: outputStrokedUIImage,
+            imageWithoutStroke: outputUIImage,
+            isStroke: false,
+            score: 0.0,
+            labels: [],
+            category: .decoration
+        )
     }
 }

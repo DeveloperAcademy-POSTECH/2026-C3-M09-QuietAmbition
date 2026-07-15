@@ -107,7 +107,7 @@ struct DailyCollectionListView: View {
                 .foregroundStyle(.white.opacity(0.8))
             
             Button {
-                path.append(.pickPhotosView)
+                path.append(.dailyDateSelectionView)
             } label: {
                 Text("하루 한 장 만들기")
                     .font(.title3)

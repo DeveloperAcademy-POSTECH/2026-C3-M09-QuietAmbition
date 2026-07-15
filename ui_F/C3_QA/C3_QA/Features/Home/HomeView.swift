@@ -19,9 +19,9 @@ struct HomeView: View {
 
     private func formattedDate(_ date: Date) -> String {
         let formatter = DateFormatter()
-        formatter.locale = Locale(identifier: "ko_KR")
-        formatter.dateFormat = "yyyy년 M월 d일 EEEE"
-        return formatter.string(from: date)
+        formatter.locale = Locale(identifier: "en_US_POSIX")
+        formatter.dateFormat = "d MMM yyyy"
+        return formatter.string(from: date).uppercased()
     }
 
 //  MARK: 하루에도 여러 장 제출할 수 있도록 수정함
@@ -66,6 +66,10 @@ struct HomeView: View {
         }
     }
 
+    private var diaryRefreshKey: [UUID] {
+        diaries.map(\.id)
+    }
+
     var body: some View {
         NavigationStack(path: $path) {
             VStack(spacing: 0) {
@@ -73,36 +77,50 @@ struct HomeView: View {
                     ? carouselDates[currentImageIndex]
                     : (carouselDates.first ?? Date())
 
-                // Header row: title + chevron on right
-                HStack(alignment: .center) {
-                    
+                // Top-right action buttons (Figma: 44x44 circles, y=70, trailing 28, spacing 10)
+                HStack(spacing: 10) {
+                    Spacer()
                     Button {
                         path.append(.dailyCollectionListView)
                     } label: {
-                        HStack {
-                            Text("지난 날들의 한 장")
-                                .font(.title2)
-                                .bold()
-                                .foregroundStyle(.white)
-                            Spacer()
-                            Image(systemName: "chevron.right")
-                                .font(.system(size: 17))
-                                .foregroundStyle(.white)
-                                .frame(width: 50, height: 50)
-                        }
+                        Image(systemName: "photo.stack.fill")
+                            .font(.system(size: 17, weight: .semibold))
+                            .foregroundStyle(.black)
+                            .frame(width: 44, height: 44)
+                            .background(Circle().fill(.white))
+                    }
+                    .buttonStyle(.plain)
+
+                    Menu {
+                        Link(
+                            "개인정보처리방침",
+                            destination: URL(string: "https://app.notion.com/p/387087623cac80cbb85cc9f188a682f9?source=copy_link")!
+                        )
+                        Link(
+                            "피드백",
+                            destination: URL(string: "mailto:quietambition26@gmail.com")!
+                        )
+                    } label: {
+                        Image(systemName: "ellipsis")
+                            .font(.system(size: 17, weight: .semibold))
+                            .foregroundStyle(.black)
+                            .frame(width: 44, height: 44)
+                            .background(Circle().fill(.white))
                     }
                     .buttonStyle(.plain)
                 }
-                .padding(.leading, 45)
-                .padding(.trailing, 29)
-                .padding(.top, 158)
+                .padding(.trailing, 28)
+                .padding(.top, 70)
 
+                // Date (Figma: Archivo Black 40pt, y=188, h=41, centered)
                 Text(formattedDate(safeDate))
-                    .font(.body)
+                    .font(Font.custom("ArchivoBlack-Regular", size: 40))
+                    .kerning(0.4)
                     .foregroundStyle(.white)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .padding(.leading, 45)
-                    .padding(.top, 18)
+                    .multilineTextAlignment(.center)
+                    .frame(maxWidth: .infinity)
+                    .frame(height: 41)
+                    .padding(.top, 74)
 
                 // Carousel reused from onboarding
                 CarouselView(
@@ -111,7 +129,7 @@ struct HomeView: View {
                         currentImageIndex = newIndex
                     }
                 )
-                .padding(.top, 10)
+                .padding(.top, 17)
                 
                 Spacer()
                 Spacer()
@@ -125,7 +143,7 @@ struct HomeView: View {
 //                    .multilineTextAlignment(.center)
 
                 Button {
-                    path.append(.pickPhotosView)
+                    path.append(.dailyDateSelectionView)
                 } label: {
                     Text(hasTodayDiary ? "오늘의 한 장 완성" : "하루 한 장 만들기")
                         .font(.title3.bold())
@@ -137,34 +155,17 @@ struct HomeView: View {
                 .foregroundStyle(.black)
                 .padding(.top, 8)
                 .disabled(hasTodayDiary)
-
-                HStack(spacing: 8) {
-                    Link(
-                        "개인정보처리방침",
-                        destination: URL(string: "https://app.notion.com/p/387087623cac80cbb85cc9f188a682f9?source=copy_link")!
-                    )
-                    Text("|")
-                    Link(
-                        "피드백",
-                        destination: URL(string: "mailto:quietambition26@gmail.com")!
-                    )
-                }
-                .font(.caption2)
-                .foregroundStyle(.white.opacity(0.6))
-                .padding(.top, 12)
+                .padding(.bottom, 2)
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .ignoresSafeArea(edges: .top)
-            .background(Color.black)
+            .background(Color(red: 21/255, green: 21/255, blue: 21/255))
             .onAppear {
                 if carouselImages.isEmpty {
                     refreshCarousel()
                 }
             }
-            .onChange(of: diaries.count) { _, _ in
-                refreshCarousel()
-            }
-            .onChange(of: diaries.first?.id) { _, _ in
+            .onChange(of: diaryRefreshKey) { _, _ in
                 refreshCarousel()
             }
             .navigationBarBackButtonHidden(true)
@@ -172,32 +173,36 @@ struct HomeView: View {
                 switch screen {
                 case .dailyCollectionListView:
                     DailyCollectionListView(path: $path)
+                case .dailyDateSelectionView:
+                    DailyDateSelectionView(path: $path, diaries: diaries)
                 case .dailyCollectionDetailView(let diaries, let selectedDiary):
                     DailyCollectionDetailView(
                        diaries: diaries,
                        selectedDiary: selectedDiary)
-                case .pickPhotosView:
-                    PickPhotosView(path: $path)
-                case .loadingView(let backgroundState, let stickers):
-                    LoadingView(path: $path, backgroundState: backgroundState, stickers: stickers)
-                case .layoutSelectView(let backgroundState, let stickers):
-                    LayoutSelect(path: $path, backgroundState: backgroundState, stickers: stickers)
-                case .layoutTextView(let backgroundState, let stickers, let selectedLayoutIndex, let diaryText, let editedLayoutState):
+                case .pickPhotosView(let selectedDate):
+                    PickPhotosView(path: $path, selectedDate: selectedDate)
+                case .loadingView(let backgroundState, let stickers, let selectedDate):
+                    LoadingView(path: $path, backgroundState: backgroundState, stickers: stickers, selectedDate: selectedDate)
+                case .layoutSelectView(let backgroundState, let stickers, let selectedDate):
+                    LayoutSelect(path: $path, backgroundState: backgroundState, stickers: stickers, selectedDate: selectedDate)
+                case .layoutTextView(let backgroundState, let stickers, let selectedLayoutIndex, let diaryText, let editedLayoutState, let selectedDate):
                     LayoutText(
                         path: $path,
                         backgroundState: backgroundState,
                         stickers: stickers,
                         selectedLayoutIndex: selectedLayoutIndex,
                         diaryText: diaryText,
-                        editedLayoutState: editedLayoutState
+                        editedLayoutState: editedLayoutState,
+                        selectedDate: selectedDate
                     )
-                case .editView(let backgroundState, let stickers, let diaryText, let selectedLayoutIndex, let editedLayoutState):
+                case .editView(let backgroundState, let stickers, let diaryText, let selectedLayoutIndex, let editedLayoutState, let selectedDate):
                     EditView(
                         path: $path,
                         backgroundState: backgroundState,
                         stickers: stickers,
                         editedLayoutState: editedLayoutState, diaryText: diaryText,
-                        selectedLayoutIndex: selectedLayoutIndex
+                        selectedLayoutIndex: selectedLayoutIndex,
+                        selectedDate: selectedDate
                     )
                 case .detailView(let backgroundState, let stickers, let selectedLayoutIndex, let diaryText, let finalImage):
                     DetailView(
