@@ -93,6 +93,16 @@ private struct DailyCollectionDetailContentView: View {
     private var finalImage: UIImage? {
         UIImage(data: diary.finalImageData)
     }
+    
+    /// [추가] 공유 모달에 표시되는 제목 수정
+    private var sharePreviewTitle: String {
+        let formatter = DateFormatter()
+        formatter.locale = Locale(identifier: "ko_KR")
+        formatter.dateFormat = "M월 d일"
+
+        return "\(formatter.string(from: diary.createdAt))의 하루 한 장"
+    }
+    
 
     var body: some View {
         ScrollViewReader { proxy in ///ScrollViewReader: 텍스트 박스 위치로 화면 자동 이동
@@ -142,7 +152,6 @@ private struct DailyCollectionDetailContentView: View {
                 
             }
             .scrollDismissesKeyboard(.interactively)
-            //.background(.black)
             
             ///옆쪽 배경을 눌렀을 때도 키보드가 내려감
             .background {
@@ -251,7 +260,7 @@ private struct DailyCollectionDetailContentView: View {
                 ShareLink(
                     item: Image(uiImage: finalImage),
                     preview: SharePreview(
-                        "오늘의 하루 한장",
+                        sharePreviewTitle, /// [수정] 'n월 n일의 하루 한 장' 형태가 되도록 불러옴
                         image: Image(uiImage: finalImage)
                     )
                 ) {
