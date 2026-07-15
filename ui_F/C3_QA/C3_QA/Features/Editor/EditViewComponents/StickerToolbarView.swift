@@ -37,7 +37,7 @@ struct StickerToolbarView: View {
                     }
                     
                     if placedStickers.count < 9{
-                        PhotosPicker(selection: $selectedPhotoItem, maxSelectionCount: 9, matching: .images) {
+                        PhotosPicker(selection: $selectedPhotoItem, maxSelectionCount: (9 - placedStickers.count), matching: .images) {
                             Image(systemName: "plus")
                                 .font(.title2)
                                 .foregroundStyle(.white)
