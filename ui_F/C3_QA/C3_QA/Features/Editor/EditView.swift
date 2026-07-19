@@ -109,12 +109,24 @@ struct EditView: View {
     @State var completeButtonFrame: CGRect = .zero
     @State var undoRedoFrame: CGRect = .zero
     @State var selectedDecorationStyle: CanvasDecorationStyle = .none
+    @State private var showRevertAlert: Bool = false // [추가] '복귀 버튼' 클릭 시, Alert 표시 여부
     
     //배경 비율
     var canvasAspectRatio: CGFloat {
         let parts = backgroundState.ratio.split(separator: ":").compactMap { Double($0) } // "3:4" → ["3", "4"]
         guard parts.count == 2, parts[1] != 0 else { return 1 }// → [3.0, 4.0]
         return CGFloat(parts[0] / parts[1]) // → 0.75
+    }
+    
+    //[추가] 저장된 편집 상태와 현재 편집 상태가 동일한지 확인(저장된 상태==편집 상태이면 '복귀'/저장된 상태와 편집 상태가 다르면 '완료')
+    var shouldShowRevertButton: Bool {
+        guard let editedLayoutState else {
+            // editedLayoutState가 nil이면 최초 편집 상태
+            return false
+        }
+
+        return placedStickers == editedLayoutState.placedStickers
+            && selectedDecorationStyle == editedLayoutState.decorationStyle
     }
     
     var body: some View {
@@ -128,6 +140,10 @@ struct EditView: View {
                     selectedLayoutIndex: selectedLayoutIndex,
                     diaryText: diaryText,
                     makeFinalImage: renderEditedImage,
+                    
+                    // [추가] 저장 상태와 현재 상태가 같으면 복귀 버튼 표시
+                    showsRevertButton: shouldShowRevertButton,
+                    
                     onCancel: { path.removeLast() },
                     onComplete: {
                         path.removeLast()
@@ -144,6 +160,12 @@ struct EditView: View {
                             selectedDate: selectedDate
                         ))
                     },
+                    
+                    // [추가] '복귀 버튼'을 눌렀을 때, 바로 원본으로 바뀌지 않고 확인 alert를 표시
+                    onRevert: {
+                            showRevertAlert = true
+                        },
+                    
                     onUndo: undo,
                     onRedo: redo,
                     onShowTip: { showTip = true },
@@ -218,6 +240,22 @@ struct EditView: View {
         }
         .navigationBarBackButtonHidden(true)
         .statusBarHidden(true)
+        
+        // [추가] 복귀 버튼을 눌렀을 때, 원본으로 복귀 여부를 확인하는 alert
+        .alert(
+            "원본으로 복귀하시겠습니까?",
+            isPresented: $showRevertAlert
+        ) {
+            // 취소하면 아무것도 변경하지 않고 편집 화면을 유지
+            Button("취소", role: .cancel) { }
+
+            // 편집 내용을 제거하는 동작이므로 destructive 역할 지정
+            Button("확인", role: .destructive) {
+                revertToOriginal()
+            }
+        } message: {
+            Text("이전의 모든 편집 내용이 사라지고, 원본으로 돌아갑니다.")
+        }
     }
 
     // 현재 상태를 history에 저장
@@ -240,6 +278,24 @@ struct EditView: View {
         guard !redoHistory.isEmpty else { return } //guard는 조건이 거짓이면 else를 실행한다.
         undohistory.append(placedStickers)
         placedStickers = redoHistory.removeLast()
+    }
+    
+    // [추가] 복귀 alert에서 사용자가 '확인'을 눌렀을 경우 '복귀' 실행
+    func revertToOriginal() {
+        // 현재 EditView를 navigation path에서 제거
+        path.removeLast()
+
+        // editedLayoutState를 nil로 전달하면 저장된 편집 상태를 제거하고, 기존의 초기 레이아웃 상태를 사용
+        path.append(
+            .layoutTextView(
+                backgroundState: backgroundState,
+                stickers: stickers,
+                selectedLayoutIndex: selectedLayoutIndex,
+                diaryText: diaryText,
+                editedLayoutState: nil,
+                selectedDate: selectedDate
+            )
+        )
     }
     
     func applyLayout(canvasSize: CGSize) {
