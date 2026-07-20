@@ -228,38 +228,50 @@ private struct DailyDateCell: View {
         return String(calendar.component(.day, from: date))
     }
 
+    private var isAlreadyCreated: Bool {
+        diary != nil
+    }
+
     var body: some View {
-        Button(action: onSelect) {
-            GeometryReader { geometry in
-                ZStack {
-                    RoundedRectangle(cornerRadius: 8)
-                        .fill(isSelected ? Color.white : Color.clear)
+        if day.date == nil {
+            Color.clear
+                .frame(height: 60)
+        } else {
+            Button {
+                guard !isAlreadyCreated else { return }
+                onSelect()
+            } label: {
+                GeometryReader { geometry in
+                    ZStack {
+                        RoundedRectangle(cornerRadius: 8)
+                            .fill(isSelected ? Color.white : Color.clear)
 
-                    if let imageData = diary?.finalImageData,
-                       let image = UIImage(data: imageData) {
-                        Image(uiImage: image)
-                            .resizable()
-                            .scaledToFill()
-                            .frame(width: geometry.size.width, height: geometry.size.height)
-                            .clipped()
-                            .clipShape(RoundedRectangle(cornerRadius: 8))
-                            .overlay(Color.black.opacity(isSelected ? 0.08 : 0.18))
+                        if let imageData = diary?.finalImageData,
+                           let image = UIImage(data: imageData) {
+                            Image(uiImage: image)
+                                .resizable()
+                                .scaledToFill()
+                                .frame(width: geometry.size.width, height: geometry.size.height)
+                                .clipped()
+                                .clipShape(RoundedRectangle(cornerRadius: 8))
+                                .overlay(Color.black.opacity(isSelected ? 0.08 : 0.18))
+                        }
+
+                        RoundedRectangle(cornerRadius: 8)
+                            .strokeBorder(isToday ? Color.white : Color.white.opacity(0.35), lineWidth: isToday ? 1.6 : 1)
+
+                        Text(dayText)
+                            .font(.system(size: 14, weight: isToday ? .bold : .semibold))
+                            .foregroundStyle(isSelected ? .black : .white)
+                            .opacity(isFuture ? 0.6 : 1)
                     }
-
-                    RoundedRectangle(cornerRadius: 8)
-                        .stroke(isToday ? Color.white : Color.white.opacity(0.35), lineWidth: isToday ? 1.6 : 1)
-
-                    Text(dayText)
-                        .font(.system(size: 14, weight: isToday ? .bold : .semibold))
-                        .foregroundStyle(isSelected ? .black : .white)
-                        .opacity(isFuture ? 0.22 : 1)
                 }
+                .frame(height: 60)
+                .opacity(isFuture ? 0.6 : 1)
             }
-            .frame(height: 60)
-            .opacity(isFuture ? 0.38 : 1)
+            .buttonStyle(.plain)
+            .disabled(isFuture)
         }
-        .buttonStyle(.plain)
-        .disabled(day.date == nil || isFuture)
     }
 }
 
