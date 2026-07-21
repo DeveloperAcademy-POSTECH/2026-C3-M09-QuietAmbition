@@ -8,6 +8,8 @@ struct StickerToolbarView: View {
 
     // 현재 선택된 스티커 ID
     @Binding var selectedStickerID: UUID?
+    @Binding var decorationPickerFrame: CGRect
+    @Binding var stickerRowFrame: CGRect
 
     // 순서 변경 중인 스티커의 배열 인덱스
     @Binding var draggingItem: Int?
@@ -17,20 +19,27 @@ struct StickerToolbarView: View {
     // 현재 스티커 목록의 가로 스크롤 위치
     @State private var scrollOffset: CGFloat = 0
 
+
     // 실제 ScrollView의 화면 너비
     @State private var scrollViewWidth: CGFloat = 0
-    
+
     @State private var showPhotoPicker: Bool = false
     @State private var selectedPhotoItem: [PhotosPickerItem] = []
 
     // 스티커 변경 전 Undo 기록을 저장하는 함수
     let onWillChange: () -> Void
-    
+
     let context = CIContext()
 
     var body: some View {
         VStack(spacing: 12) {
             decorationStylePicker
+                // 장식 스타일 피커의 실제 화면 프레임 측정 (TipView 특수효과 안내 위치용)
+                .onGeometryChange(for: CGRect.self) { proxy in
+                    proxy.frame(in: .global)
+                } action: { newFrame in
+                    decorationPickerFrame = newFrame
+                }
 
             // 스티커 썸네일을 보여주는 가로 스크롤 영역
             ScrollView(.horizontal, showsIndicators: false) {
@@ -39,7 +48,7 @@ struct StickerToolbarView: View {
                     ForEach(placedStickers.indices, id: \.self) { index in
                         stickerThumbnail(at: index)
                     }
-                    
+
                     if placedStickers.count < 9{
                         PhotosPicker(selection: $selectedPhotoItem, maxSelectionCount: (9 - placedStickers.count), matching: .images) {
                             Image(systemName: "plus")
@@ -66,6 +75,12 @@ struct StickerToolbarView: View {
             } action: { _, newOffset in
                 scrollOffset = newOffset
             }
+            // 스티커 목록(가로 스크롤 영역)의 실제 화면 프레임 측정 (TipView 스티커 추가 안내 위치용)
+            .onGeometryChange(for: CGRect.self) { proxy in
+                proxy.frame(in: .global)
+            } action: { newFrame in
+                stickerRowFrame = newFrame
+            }
 
             // 하단 커스텀 스크롤바
             scrollIndicator
@@ -74,7 +89,7 @@ struct StickerToolbarView: View {
         }
         .onChange(of: selectedPhotoItem) { _, newValue in
             guard !newValue.isEmpty else { return }
-            
+
             Task {
                 var loadedDatas: [Data] = []
                 for item in newValue {
@@ -82,9 +97,9 @@ struct StickerToolbarView: View {
                         loadedDatas.append(data)
                     }
                 }
-                
+
                 let generatedStickers = await processImagesToStickers(from: loadedDatas)
-                
+
                 await MainActor.run {
                     onWillChange()
                     for sticker in generatedStickers {
@@ -269,7 +284,7 @@ struct StickerToolbarView: View {
             }
         }
     }
-    
+
     private func processImagesToStickers(from datas: [Data]) async -> [Sticker] {
             await withTaskGroup(of: Sticker?.self) { group in
                 for imageData in datas {
@@ -277,7 +292,7 @@ struct StickerToolbarView: View {
                         await self.makeSticker(from: imageData)
                     }
                 }
-                
+
                 var results: [Sticker] = []
                 for await result in group {
                     if let sticker = result {
@@ -287,7 +302,7 @@ struct StickerToolbarView: View {
                 return results
             }
         }
-    
+
     private func makeSticker(from imageData: Data) async -> Sticker? {
         guard var image = CIImage(data: imageData) else {
             print("Fail to create image from selected photo")

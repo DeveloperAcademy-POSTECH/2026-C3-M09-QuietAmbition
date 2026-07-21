@@ -16,6 +16,16 @@ struct DetailView: View {
     var selectedLayoutIndex: Int = 0
     var diaryText: String
     var finalImage: UIImage = UIImage()
+    
+    var selectedDate: Date = Date()
+
+    private var dailyTitle: String {
+        let formatter = DateFormatter()
+        formatter.locale = Locale(identifier: "ko_KR")
+        formatter.dateFormat = "M월 d일의 하루한장"
+        return formatter.string(from: selectedDate)
+    }
+    
     @State private var showSavedAlert = false
     @State private var showSaveFailedAlert = false //사진 권한 거부 등으로 저장 실패했을 때
     
@@ -25,7 +35,7 @@ struct DetailView: View {
                 .ignoresSafeArea()
             VStack() {
                 // 상단 텍스트
-                Text("오늘의 하루 한 장")
+                Text(dailyTitle)
                     .font(.title2)
                     .bold()
                     .foregroundColor(Color.white)
@@ -85,7 +95,7 @@ struct DetailView: View {
                     
                     Spacer()
                     VStack(spacing: 6) {
-                        ShareLink(item: Image(uiImage: finalImage), preview: SharePreview("오늘의 하루 한장", image: Image(uiImage: finalImage))) {
+                        ShareLink(item: Image(uiImage: finalImage), preview: SharePreview(dailyTitle, image: Image(uiImage: finalImage))) {
                             Image(systemName: "square.and.arrow.up")
                                 .font(.system(size: 22))
                                 .frame(width: 62, height: 62)
