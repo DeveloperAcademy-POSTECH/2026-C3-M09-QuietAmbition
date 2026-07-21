@@ -7,6 +7,12 @@
 
 import SwiftUI
 
+// fullScreenCover(item:)에 사용할 수 있도록 편집 대상 레이아웃 인덱스를 감싸는 래퍼입니다.
+struct EditingLayoutItem: Identifiable {
+    let id: Int          // == 레이아웃 인덱스 (0/1/2)
+    var index: Int { id }
+}
+
 // 레이아웃 선택 화면입니다.
 // 배경 이미지와 누끼 스티커들을 받아서 3가지 배치안을 미리 보여주고,
 // 사용자가 선택한 배치안을 다음 화면(LayoutText)으로 넘깁니다.
@@ -17,16 +23,24 @@ struct LayoutSelect: View {
     // 0, 1, 2 중 하나를 저장합니다.
     @State private var selectedLayoutIndex = 0
 
+    // 3개 레이아웃 각각의 편집본입니다. 편집되지 않은 레이아웃은 nil로 두고 원본을 렌더링합니다.
+    @State private var editedStates: [EditedLayoutState?] = [nil, nil, nil]
+
+    // 현재 편집 화면(fullScreenCover)으로 띄울 레이아웃입니다.
+    @State private var editingItem: EditingLayoutItem? = nil
+
+    // 메인 미리보기를 길게 눌러 원본과 편집본을 비교할 때 사용합니다.
+    @State private var isShowingOriginal = false
+
     // 사용자가 선택한 배경 이미지 상태입니다.
     // 이미지 데이터, 비율, 확대/축소값, 위치값을 포함합니다.
     let backgroundState: BackgroundImageState
-    
+
 
     // 사용자가 선택한 누끼 스티커 배열입니다.
     // 메인, 보조, 장식 카테고리로 나누어 사용됩니다.
     let stickers: [Sticker]
     let selectedDate: Date
-    @Binding var editedPlacedStickers: [StickerItem]?
 
     // LayoutSelect를 만들 때 필요한 데이터를 받는 초기화 함수입니다.
     // 기본값을 넣어두면 프리뷰나 테스트 시에도 화면을 쉽게 띄울 수 있습니다.
@@ -34,14 +48,12 @@ struct LayoutSelect: View {
         path: Binding<[AppRoute]>,
         backgroundState: BackgroundImageState = BackgroundImageState(imageData: nil, ratio: "1:1", scale: 1.0, offset: .zero),
         stickers: [Sticker] = [],
-        selectedDate: Date = Date(),
-        editedPlacedStickers: Binding<[StickerItem]?> = .constant(nil)
+        selectedDate: Date = Date()
     ) {
         self._path = path
         self.backgroundState = backgroundState
         self.stickers = stickers
         self.selectedDate = selectedDate
-        self._editedPlacedStickers = editedPlacedStickers
     }
 
     // LayoutOptionPreview와 같은 비율 계산을 사용해서,
@@ -68,26 +80,86 @@ struct LayoutSelect: View {
                 let thumbnailHeight = thumbnailWidth * previewHeightMultiplier
                 let remainingHeight = geometry.size.height - thumbnailHeight - guideTextHeight - contentSpacing * 4
                 let mainPreviewWidth = min(maxContentWidth, max(120, remainingHeight / previewHeightMultiplier))
+                let mainPreviewHeight = mainPreviewWidth * previewHeightMultiplier
 
                 VStack(spacing: contentSpacing) {
                     Spacer(minLength: 0)
 
                     // 현재 선택된 레이아웃을 크게 보여주는 메인 미리보기입니다.
-                    if stickers.count <= 3 || stickers.count >= 7 {
-                        AnyLayoutPreview(
-                            backgroundState: backgroundState,
-                            stickers: stickers,
-                            optionIndex: selectedLayoutIndex,
-                            previewWidth: mainPreviewWidth
-                        )
-                    } else {
-                        LayoutOptionPreview(
-                            backgroundState: backgroundState,
-                            stickers: stickers,
-                            optionIndex: selectedLayoutIndex,
-                            previewWidth: mainPreviewWidth
-                        )
+                    ZStack(alignment: .topTrailing) {
+                        // 원본과 편집본을 항상 동일한 크기의 상자 안에서 렌더링합니다.
+                        // 원본을 항상 아래에 깔아두고 편집본을 opacity로만 토글하여
+                        // 롱 프레스 중에도 뷰 트리 구조가 바뀌지 않게 해 제스처가 취소되지 않도록 합니다.
+                        ZStack {
+                            if stickers.count <= 3 || stickers.count >= 7 {
+                                AnyLayoutPreview(
+                                    backgroundState: backgroundState,
+                                    stickers: stickers,
+                                    optionIndex: selectedLayoutIndex,
+                                    previewWidth: mainPreviewWidth,
+                                    cornerRadius: 16,
+                                    showsBorder: false
+                                )
+                            } else {
+                                LayoutOptionPreview(
+                                    backgroundState: backgroundState,
+                                    stickers: stickers,
+                                    optionIndex: selectedLayoutIndex,
+                                    previewWidth: mainPreviewWidth,
+                                    cornerRadius: 16,
+                                    showsBorder: false
+                                )
+                            }
+
+                            // 편집본이 있으면 원본 위에 겹쳐 보여주고, 롱 프레스 중에는 숨겨 원본을 노출합니다.
+                            if let edited = editedStates[selectedLayoutIndex],
+                               edited.canvasSize.width > 0 {
+                                EditedCanvasSnapshot(
+                                    backgroundState: backgroundState,
+                                    placedStickers: edited.placedStickers,
+                                    canvasSize: edited.canvasSize,
+                                    selectedLayoutIndex: selectedLayoutIndex,
+                                    decorationStyle: edited.decorationStyle,
+                                    cornerRadius: 0,
+                                    showsBorder: false
+                                )
+                                .scaleEffect(mainPreviewWidth / edited.canvasSize.width)
+                                .frame(width: mainPreviewWidth, height: mainPreviewHeight)
+                                .opacity(isShowingOriginal ? 0 : 1)
+                            }
+                        }
+                        .frame(width: mainPreviewWidth, height: mainPreviewHeight)
+                        .clipShape(RoundedRectangle(cornerRadius: 16))
+                        .overlay {
+                            RoundedRectangle(cornerRadius: 16)
+                                .stroke(Color.white, lineWidth: 5)
+                        }
+                        .contentShape(Rectangle())
+                        // 미리보기를 길게 누르면 원본을 보여주고, 떼면 편집본으로 돌아옵니다.
+                        .onLongPressGesture(minimumDuration: 0.2, maximumDistance: .infinity) {
+                            // 길게 누름 완료 시 별도 동작 없음
+                        } onPressingChanged: { pressing in
+                            isShowingOriginal = pressing
+                        }
+
+                        // 메인 미리보기 우측 상단의 편집 버튼입니다.
+                        Button {
+                            editingItem = EditingLayoutItem(id: selectedLayoutIndex)
+                        } label: {
+                            Text("편집")
+                                .font(.system(size: 13))
+                                .bold()
+                                .foregroundStyle(.white)
+                                .frame(maxWidth: 65)
+                                .frame(height: 30)
+                                .background(Color.black.opacity(0.6))
+                                .clipShape(Capsule())
+                        }
+                        .padding(.top, 16)
+                        .padding(.trailing, 16)
                     }
+                    .frame(width: mainPreviewWidth, height: mainPreviewHeight)
+
                     // 사용자에게 선택 방법을 알려주는 안내 문구입니다.
                     Text("3가지 배치 중 가장 마음에 드는 사진을 선택해주세요.")
                         .font(.caption)
@@ -104,7 +176,8 @@ struct LayoutSelect: View {
                                 stickers: stickers,
                                 optionIndex: index,
                                 isSelected: selectedLayoutIndex == index,
-                                previewWidth: thumbnailWidth
+                                previewWidth: thumbnailWidth,
+                                editedState: editedStates[index]
                             ) {
                                 // 썸네일을 누르면 해당 레이아웃 번호가 선택됩니다.
                                 selectedLayoutIndex = index
@@ -123,13 +196,12 @@ struct LayoutSelect: View {
 
             // 선택한 레이아웃 번호를 가지고 다음 화면으로 이동하는 버튼입니다.
             Button {
-                editedPlacedStickers = nil
                 path.append(.layoutTextView(
                     backgroundState: backgroundState,
                     stickers: stickers,
                     selectedLayoutIndex: selectedLayoutIndex,
                     diaryText: "",
-                    editedLayoutState: nil,
+                    editedLayoutState: editedStates[selectedLayoutIndex],
                     selectedDate: selectedDate
                 ))
             } label: {
@@ -148,6 +220,19 @@ struct LayoutSelect: View {
         .background(Color.black)
         .navigationTitle("레이아웃 선택")
         .navigationBarTitleDisplayMode(.inline)
+        .fullScreenCover(item: $editingItem) { item in
+            EditView(
+                path: $path,
+                backgroundState: backgroundState,
+                stickers: stickers,
+                editedLayoutState: editedStates[item.index],
+                diaryText: "",
+                selectedLayoutIndex: item.index,
+                selectedDate: selectedDate,
+                onCommit: { newState in editedStates[item.index] = newState },
+                onRevert: { editedStates[item.index] = nil }
+            )
+        }
     }
 }
 
