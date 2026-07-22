@@ -6,6 +6,7 @@ struct EditedCanvasSnapshot: View { //ImageRenderer로 최종 이미지 렌더�
     let canvasSize: CGSize//캔버스 실제 크기
     let selectedLayoutIndex: Int //선택된 레이아웃 번호 0,1,2
     let decorationStyle: CanvasDecorationStyle
+    let selectedDate: Date
     var cornerRadius: CGFloat = 15
     var showsBorder: Bool = true
 
@@ -18,35 +19,9 @@ struct EditedCanvasSnapshot: View { //ImageRenderer로 최종 이미지 렌더�
                 canvasSize: canvasSize,
                 mainStickerItem: mainStickerItem,
                 cityName: backgroundState.locationName,
-                placedStickers: placedStickers
+                placedStickers: placedStickers,
+                selectedDate: selectedDate
             )
-            largeScrapbookDateOverlay
-            mediumOptionTwoStars
-
-            if placedStickers.count <= 3 && selectedLayoutIndex == 0 { //1-3장이고 optionIndex 0일때만 별과 도트를 표시한다.
-                let result = SmallLayoutPlacement.placements(
-                    for: placedStickers.map { $0.sticker },
-                    canvasSize: canvasSize,
-                    optionIndex: selectedLayoutIndex
-                )
-
-                ForEach(result.decorations.indices, id: \.self) { index in //decorations 배열을 하나씩 꺼낸다.
-                    let decoration = result.decorations[index] //배열 길이만큼 반복해서 별과 도트를 하나씩 그리낟.
-                    if decoration.shape == .star {
-                        Image(systemName: "star.fill")
-                            .resizable()
-                            .frame(width: decoration.size, height: decoration.size)
-                            .foregroundColor(decoration.color)
-                            .rotationEffect(decoration.rotation)
-                            .position(decoration.position)
-                    } else {
-                        Circle()
-                            .fill(decoration.color)
-                            .frame(width: decoration.size, height: decoration.size)
-                            .position(decoration.position)
-                    }
-                }
-            }
 
             ForEach(placedStickers.reversed()) { item in //palcedStickers 배열을 뒤집어서 반복. 배열 앞에 있는 스티커가 화면 위에 쌓이도록 한다.
                 Image(uiImage: item.sticker.isStroke ? item.sticker.imageWithStroke : item.sticker.imageWithoutStroke)// 테두리 on/off에 따라 이미지 선택
@@ -71,62 +46,8 @@ struct EditedCanvasSnapshot: View { //ImageRenderer로 최종 이미지 렌더�
         }
     }
 
-    private var showsLargeScrapbookDate: Bool {
-        placedStickers.count >= 7 && placedStickers.count <= 9 && selectedLayoutIndex == 2
-    }
-
-    private var isMediumStickerCount: Bool {
-        placedStickers.count >= 4 && placedStickers.count <= 6
-    }
-
     private var mainStickerItem: StickerItem? {
         placedStickers.first { $0.sticker.category == .main } ?? placedStickers.first
-    }
-
-    private var optionTwoStarPlacements: [(position: CGPoint, size: CGSize, opacity: Double)] {
-        let baseScale = canvasSize.width / 326
-        let sizes: [CGFloat] = [60, 24, 42, 18, 36, 52, 22, 34, 46, 28].map { $0 * baseScale }
-        let points: [CGPoint] = [
-            CGPoint(x: canvasSize.width * 0.10, y: canvasSize.height * 0.13),
-            CGPoint(x: canvasSize.width * 0.28, y: canvasSize.height * 0.10),
-            CGPoint(x: canvasSize.width * 0.18, y: canvasSize.height * 0.33),
-            CGPoint(x: canvasSize.width * 0.43, y: canvasSize.height * 0.27),
-            CGPoint(x: canvasSize.width * 0.34, y: canvasSize.height * 0.52),
-            CGPoint(x: canvasSize.width * 0.60, y: canvasSize.height * 0.45),
-            CGPoint(x: canvasSize.width * 0.50, y: canvasSize.height * 0.70),
-            CGPoint(x: canvasSize.width * 0.76, y: canvasSize.height * 0.62),
-            CGPoint(x: canvasSize.width * 0.68, y: canvasSize.height * 0.86),
-            CGPoint(x: canvasSize.width * 0.90, y: canvasSize.height * 0.82)
-        ]
-
-        return zip(points, sizes).enumerated().map { index, item in
-            let (point, size) = item
-            return (
-                position: point,
-                size: CGSize(width: size, height: size),
-                opacity: index % 2 == 0 ? 0.9 : 0.65
-            )
-        }
-    }
-
-    private var todayDateText: String {
-        let formatter = DateFormatter()
-        formatter.locale = Locale(identifier: "en_US_POSIX")
-        formatter.dateFormat = "yyyy\nMMMM\nd"
-        return formatter.string(from: Date())
-    }
-
-    @ViewBuilder
-    private var mediumOptionTwoStars: some View {
-        if isMediumStickerCount && selectedLayoutIndex == 1 {
-            ForEach(Array(optionTwoStarPlacements.enumerated()), id: \.offset) { _, star in
-                StarShape()
-                    .fill(Color.white)
-                    .frame(width: star.size.width, height: star.size.height)
-                    .position(star.position)
-                    .opacity(star.opacity)
-            }
-        }
     }
     
     @ViewBuilder
@@ -143,46 +64,5 @@ struct EditedCanvasSnapshot: View { //ImageRenderer로 최종 이미지 렌더�
             .aspectRatio(contentMode: .fill)
             .frame(width: canvasSize.width, height: canvasSize.height)
             .clipped()
-    }
-
-
-    @ViewBuilder
-    private var largeScrapbookDateOverlay: some View {
-        if showsLargeScrapbookDate {
-            Text(todayDateText)
-                .font(.system(size: 30, weight: .bold))
-                .multilineTextAlignment(.center)
-                .foregroundColor(.white)
-                .lineSpacing(2)
-                .shadow(color: .black.opacity(0.55), radius: 3, x: 0, y: 1)
-                .position(x: canvasSize.width / 2, y: canvasSize.height / 2)
-        }
-    }
-}
-
-private struct StarShape: Shape {
-    func path(in rect: CGRect) -> Path {
-        let center = CGPoint(x: rect.midX, y: rect.midY)
-        let outerRadius = min(rect.width, rect.height) / 2
-        let innerRadius = outerRadius * 0.42
-        var path = Path()
-
-        for index in 0..<10 {
-            let angle = CGFloat(index) * .pi / 5 - .pi / 2
-            let radius = index.isMultiple(of: 2) ? outerRadius : innerRadius
-            let point = CGPoint(
-                x: center.x + cos(angle) * radius,
-                y: center.y + sin(angle) * radius
-            )
-
-            if index == 0 {
-                path.move(to: point)
-            } else {
-                path.addLine(to: point)
-            }
-        }
-
-        path.closeSubpath()
-        return path
     }
 }

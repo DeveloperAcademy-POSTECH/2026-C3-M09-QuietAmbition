@@ -63,7 +63,8 @@ struct LayoutText: View {
                             placedStickers: editedLayoutState.placedStickers,
                             canvasSize: editedLayoutState.canvasSize,
                             selectedLayoutIndex: selectedLayoutIndex,
-                            decorationStyle: editedLayoutState.decorationStyle
+                            decorationStyle: editedLayoutState.decorationStyle,
+                            selectedDate: selectedDate
                         )
                         .scaleEffect(previewWidth / editedLayoutState.canvasSize.width)
                         .frame(width: previewWidth, height: previewHeight)
@@ -208,6 +209,7 @@ struct LayoutText: View {
                     canvasSize: editedLayoutState.canvasSize,
                     selectedLayoutIndex: selectedLayoutIndex,
                     decorationStyle: editedLayoutState.decorationStyle,
+                    selectedDate: selectedDate,
                     cornerRadius: 0,
                     showsBorder: false
                 )
