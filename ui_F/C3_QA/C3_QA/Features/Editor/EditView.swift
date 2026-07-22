@@ -112,6 +112,8 @@ struct EditView: View {
     @State var toolbarFrame: CGRect = .zero
     @State var completeButtonFrame: CGRect = .zero
     @State var undoRedoFrame: CGRect = .zero
+    @State var decorationPickerFrame: CGRect = .zero
+    @State var stickerRowFrame: CGRect = .zero
     @State var selectedDecorationStyle: CanvasDecorationStyle = .none
     @State private var showRevertAlert: Bool = false // [추가] '복귀 버튼' 클릭 시, Alert 표시 여부
     @Environment(\.dismiss) private var dismiss // [추가] fullScreenCover를 닫기 위한 dismiss
@@ -207,6 +209,8 @@ struct EditView: View {
                 StickerToolbarView( //하단 스티커 목록
                     placedStickers: $placedStickers,
                     selectedStickerID: $selectedStickerID,
+                    decorationPickerFrame: $decorationPickerFrame,
+                    stickerRowFrame: $stickerRowFrame,
                     draggingItem: $draggingItem,
                     selectedDecorationStyle: $selectedDecorationStyle,
                     onWillChange: saveHistory
@@ -225,8 +229,16 @@ struct EditView: View {
             
             //TipView 연결
             if showTip{
-                TipView(isPresented: $showTip, canvasFrame: canvasFrame, toolbarFrame: toolbarFrame, completeButtonFrame: completeButtonFrame, undoRedoFrame: undoRedoFrame)
-                    .ignoresSafeArea()
+                TipView(
+                    isPresented: $showTip,
+                    canvasFrame: canvasFrame,
+                    toolbarFrame: toolbarFrame,
+                    completeButtonFrame: completeButtonFrame,
+                    undoRedoFrame: undoRedoFrame,
+                    decorationPickerFrame: decorationPickerFrame,
+                    stickerRowFrame: stickerRowFrame
+                )
+                .ignoresSafeArea()
             }
 
         }

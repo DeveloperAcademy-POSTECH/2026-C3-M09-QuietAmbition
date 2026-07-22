@@ -47,6 +47,7 @@ enum AppRoute: Hashable {
         stickers: [Sticker],
         selectedLayoutIndex: Int,
         diaryText: String,
-        finalImage: UIImage?
+        finalImage: UIImage?,
+        selectedDate: Date
     )
 }
