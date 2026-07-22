@@ -88,8 +88,8 @@ struct MonthYearPickerView: View {
                     .font(.title3)
                     .bold()
                     .frame(width: 346, height: 53)
-                    .background(.black)
-                    .foregroundStyle(.white)
+                    .background(.white) // [수정] 완료 버튼 배경색상 & 폰트 색상 변경
+                    .foregroundStyle(.black)
                     .clipShape(RoundedRectangle(cornerRadius: 30))
             }
             .padding(.horizontal, 24)

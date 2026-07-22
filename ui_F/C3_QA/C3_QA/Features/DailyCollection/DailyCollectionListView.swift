@@ -48,7 +48,6 @@ struct DailyCollectionListView: View {
                 
             }
         }
-        //.navigationTitle(Text("하루 모음"))
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             
@@ -70,11 +69,21 @@ struct DailyCollectionListView: View {
                         Image(systemName: "calendar")
                             .font(.title3)
                             .foregroundStyle(.white)
-                            .padding(10)
+                            .frame(width: 50, height: 50)
+                        
+                            // [수정] 터치 판정 영역도 원형으로 지정
+                            .contentShape(Circle())
                     }
                     .buttonStyle(.plain)
+                    
+                    // [수정] 타원형 기본 배경 대신 원형 Liquid Glass를 직접 적용
+                    .glassEffect(
+                        .regular.interactive(),
+                        in: Circle()
+                    )
             }
-            
+            // [수정] ToolbarItem 바깥에 자동으로 생기는 타원형 Glass 배경을 숨김
+            .sharedBackgroundVisibility(.hidden)
             
             }
         }
