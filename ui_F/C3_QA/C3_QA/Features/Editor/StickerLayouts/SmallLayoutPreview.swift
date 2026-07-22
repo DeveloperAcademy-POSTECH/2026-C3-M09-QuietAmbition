@@ -38,24 +38,6 @@ struct SmallLayoutPreview: View {
             let result = SmallLayoutPlacement.placements(for: stickers, canvasSize: canvasSize, optionIndex: optionIndex)
             let placements = result.stickerPlacements
 
-            // 별/도트 장식
-            ForEach(result.decorations.indices, id: \.self) { i in
-                let deco = result.decorations[i]
-                if deco.shape == .star {
-                    Image(systemName: "star.fill")
-                        .resizable()
-                        .frame(width: deco.size, height: deco.size)
-                        .foregroundColor(deco.color)
-                        .rotationEffect(deco.rotation)
-                        .position(deco.position)
-                } else {
-                    Circle()
-                        .fill(deco.color)
-                        .frame(width: deco.size, height: deco.size)
-                        .position(deco.position)
-                }
-            }
-
             // 스티커
             ForEach(stickers.indices, id: \.self) { index in
                 if index < placements.count {

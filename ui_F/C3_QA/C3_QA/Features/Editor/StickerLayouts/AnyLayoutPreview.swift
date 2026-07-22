@@ -36,25 +36,6 @@ struct AnyLayoutPreview: View {
         )
     }
 
-    private var showsLargeScrapbookDate: Bool {
-        stickers.count >= 7 && stickers.count <= 9 && optionIndex == 2
-    }
-
-    private var todayDateText: String {
-        let formatter = DateFormatter()
-        formatter.locale = Locale(identifier: "en_US_POSIX")
-        formatter.dateFormat = "yyyy\nMMMM\nd"
-        return formatter.string(from: Date())
-    }
-
-    private var scrapbookDateFontSize: CGFloat {
-        max(6, min(30, previewWidth * 0.092))
-    }
-
-    private var scrapbookDateLineSpacing: CGFloat {
-        max(0, scrapbookDateFontSize * 0.067)
-    }
-
     var body: some View {
         Group {
             if usesMediumLayoutPreview {
@@ -81,7 +62,6 @@ struct AnyLayoutPreview: View {
         ZStack {
             Color.black
             backgroundImage
-            decorations
 
             ForEach(placedStickers.reversed()) { item in
                 Image(uiImage: stickerImage(for: item.sticker))
@@ -95,8 +75,6 @@ struct AnyLayoutPreview: View {
                     .rotationEffect(item.rotation)
                     .position(item.position)
             }
-
-            largeScrapbookDateOverlay
         }
     }
 
@@ -114,16 +92,6 @@ struct AnyLayoutPreview: View {
                     .offset(scaledOffset(backgroundState.offset))
             }
             
-            if optionIndex == 1 {
-                ForEach(Array(optionTwoStarPlacements.enumerated()), id: \.offset) { _, star in
-                    AnyMediumStarShape()
-                        .fill(Color.white)
-                        .frame(width: star.size.width, height: star.size.height)
-                        .position(star.position)
-                        .opacity(star.opacity)
-                }
-            }
-
             ForEach(Array(decorationStickers.prefix(mediumLayout.decoration.count).enumerated()), id: \.offset) { index, sticker in
                 Image(uiImage: stickerImage(for: sticker))
                     .resizable()
@@ -171,32 +139,6 @@ struct AnyLayoutPreview: View {
 
     private var decorationStickerFrameSize: CGSize {
         CGSize(width: previewWidth * 0.15, height: previewHeight * 0.15)
-    }
-
-    private var optionTwoStarPlacements: [(position: CGPoint, size: CGSize, opacity: Double)] {
-        let baseScale = previewWidth / 326
-        let sizes: [CGFloat] = [60, 24, 42, 18, 36, 52, 22, 34, 46, 28].map { $0 * baseScale }
-        let points: [CGPoint] = [
-            CGPoint(x: previewWidth * 0.10, y: previewHeight * 0.13),
-            CGPoint(x: previewWidth * 0.28, y: previewHeight * 0.10),
-            CGPoint(x: previewWidth * 0.18, y: previewHeight * 0.33),
-            CGPoint(x: previewWidth * 0.43, y: previewHeight * 0.27),
-            CGPoint(x: previewWidth * 0.34, y: previewHeight * 0.52),
-            CGPoint(x: previewWidth * 0.60, y: previewHeight * 0.45),
-            CGPoint(x: previewWidth * 0.50, y: previewHeight * 0.70),
-            CGPoint(x: previewWidth * 0.76, y: previewHeight * 0.62),
-            CGPoint(x: previewWidth * 0.68, y: previewHeight * 0.86),
-            CGPoint(x: previewWidth * 0.90, y: previewHeight * 0.82)
-        ]
-
-        return zip(points, sizes).enumerated().map { index, item in
-            let (point, size) = item
-            return (
-                position: point,
-                size: CGSize(width: size, height: size),
-                opacity: index % 2 == 0 ? 0.9 : 0.65
-            )
-        }
     }
 
     private var mainStickers: [Sticker] {
@@ -249,74 +191,5 @@ struct AnyLayoutPreview: View {
             .aspectRatio(contentMode: .fill)
             .frame(width: previewWidth, height: previewHeight)
             .clipped()
-    }
-
-
-    @ViewBuilder
-    private var largeScrapbookDateOverlay: some View {
-        if showsLargeScrapbookDate {
-            Text(todayDateText)
-                .font(.system(size: scrapbookDateFontSize, weight: .bold))
-                .multilineTextAlignment(.center)
-                .foregroundColor(.white)
-                .lineSpacing(scrapbookDateLineSpacing)
-                .shadow(color: .black.opacity(0.55), radius: scrapbookDateFontSize * 0.1, x: 0, y: scrapbookDateFontSize * 0.03)
-                .position(x: canvasSize.width / 2, y: canvasSize.height / 2)
-        }
-    }
-
-    @ViewBuilder
-    private var decorations: some View {
-        if stickers.count <= 3 && optionIndex == 0 {
-            let result = SmallLayoutPlacement.placements(
-                for: stickers,
-                canvasSize: canvasSize,
-                optionIndex: optionIndex
-            )
-
-            ForEach(result.decorations.indices, id: \.self) { index in
-                let decoration = result.decorations[index]
-                if decoration.shape == .star {
-                    Image(systemName: "star.fill")
-                        .resizable()
-                        .frame(width: decoration.size, height: decoration.size)
-                        .foregroundColor(decoration.color)
-                        .rotationEffect(decoration.rotation)
-                        .position(decoration.position)
-                } else {
-                    Circle()
-                        .fill(decoration.color)
-                        .frame(width: decoration.size, height: decoration.size)
-                        .position(decoration.position)
-                }
-            }
-        }
-    }
-}
-
-private struct AnyMediumStarShape: Shape {
-    func path(in rect: CGRect) -> Path {
-        let center = CGPoint(x: rect.midX, y: rect.midY)
-        let outerRadius = min(rect.width, rect.height) / 2
-        let innerRadius = outerRadius * 0.42
-        var path = Path()
-
-        for index in 0..<10 {
-            let angle = CGFloat(index) * .pi / 5 - .pi / 2
-            let radius = index.isMultiple(of: 2) ? outerRadius : innerRadius
-            let point = CGPoint(
-                x: center.x + cos(angle) * radius,
-                y: center.y + sin(angle) * radius
-            )
-
-            if index == 0 {
-                path.move(to: point)
-            } else {
-                path.addLine(to: point)
-            }
-        }
-
-        path.closeSubpath()
-        return path
     }
 }
