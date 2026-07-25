@@ -52,6 +52,9 @@ enum CanvasDecorationStyle: String, CaseIterable, Hashable {
     case cityText
     case circles
     case paletteDots
+    case smallLayoutStars
+    case mediumLayoutStars
+    case scrapbookDate
 
     var title: String {
         switch self {
@@ -66,6 +69,9 @@ enum CanvasDecorationStyle: String, CaseIterable, Hashable {
         case .cityText: return "장소"
         case .circles: return "원"
         case .paletteDots: return "팔레트"
+        case .smallLayoutStars: return "작은별"
+        case .mediumLayoutStars: return "큰별"
+        case .scrapbookDate: return "날짜"
         }
     }
 
@@ -82,6 +88,9 @@ enum CanvasDecorationStyle: String, CaseIterable, Hashable {
         case .cityText: return "location.fill"
         case .circles: return "circle.fill"
         case .paletteDots: return "paintpalette.fill"
+        case .smallLayoutStars: return "star.fill"
+        case .mediumLayoutStars: return "sparkle"
+        case .scrapbookDate: return "calendar"
         }
     }
 }
@@ -188,6 +197,7 @@ struct EditView: View {
                     stickers: stickers,
                     selectedLayoutIndex: selectedLayoutIndex,
                     decorationStyle: selectedDecorationStyle,
+                    selectedDate: selectedDate,
                     placedStickers: $placedStickers,
                     selectedStickerID: $selectedStickerID,
                     canvasSize: $canvasGeoSize,
@@ -326,6 +336,7 @@ struct EditView: View {
                 canvasSize: canvasGeoSize, // 실제 캔버스 크기 사용
                 selectedLayoutIndex: selectedLayoutIndex,
                 decorationStyle: selectedDecorationStyle,
+                selectedDate: selectedDate,
                 cornerRadius: 0,
                 showsBorder: false
             )
@@ -341,6 +352,7 @@ struct CanvasDecorationLayer: View {
     let mainStickerItem: StickerItem?
     let cityName: String?
     let placedStickers: [StickerItem]
+    let selectedDate: Date
 
     var body: some View {
         ZStack {
@@ -361,6 +373,12 @@ struct CanvasDecorationLayer: View {
                 circles
             case .paletteDots:
                 paletteDots
+            case .smallLayoutStars:
+                smallLayoutStars
+            case .mediumLayoutStars:
+                mediumLayoutStars
+            case .scrapbookDate:
+                scrapbookDate
             }
         }
         .frame(width: canvasSize.width, height: canvasSize.height)
@@ -468,6 +486,52 @@ struct CanvasDecorationLayer: View {
         }
     }
 
+    private var smallLayoutStars: some View {
+        let result = SmallLayoutPlacement.placements(
+            for: placedStickers.map { $0.sticker },
+            canvasSize: canvasSize,
+            optionIndex: 0
+        )
+
+        return ZStack {
+            ForEach(result.decorations.indices, id: \.self) { index in
+                let decoration = result.decorations[index]
+                if decoration.shape == .star {
+                    DecorationStarShape()
+                        .fill(decoration.color)
+                        .frame(width: decoration.size, height: decoration.size)
+                        .rotationEffect(decoration.rotation)
+                        .position(decoration.position)
+                } else {
+                    Circle()
+                        .fill(decoration.color)
+                        .frame(width: decoration.size, height: decoration.size)
+                        .position(decoration.position)
+                }
+            }
+        }
+    }
+
+    private var mediumLayoutStars: some View {
+        ForEach(Array(mediumStarItems.enumerated()), id: \.offset) { _, star in
+            DecorationStarShape()
+                .fill(Color.white)
+                .frame(width: star.size.width, height: star.size.height)
+                .position(star.position)
+                .opacity(star.opacity)
+        }
+    }
+
+    private var scrapbookDate: some View {
+        Text(scrapbookDateText)
+            .font(.system(size: max(18, min(42, canvasSize.width * 0.12)), weight: .bold))
+            .multilineTextAlignment(.center)
+            .foregroundColor(.white)
+            .lineSpacing(max(1, canvasSize.width * 0.008))
+            .shadow(color: .black.opacity(0.55), radius: max(2, canvasSize.width * 0.01), x: 0, y: 1)
+            .position(x: canvasSize.width / 2, y: canvasSize.height / 2)
+    }
+
     private var starDustItems: [(x: CGFloat, y: CGFloat, size: CGFloat, opacity: Double, rotation: Angle, color: Color)] {
         let scale = max(canvasSize.width, canvasSize.height) / 420
         return [
@@ -542,6 +606,39 @@ struct CanvasDecorationLayer: View {
             (0.18, 0.76, 30 * scale, 0.76),
             (0.70, 0.88, 20 * scale, 0.72)
         ]
+    }
+
+    private var mediumStarItems: [(position: CGPoint, size: CGSize, opacity: Double)] {
+        let baseScale = canvasSize.width / 326
+        let sizes: [CGFloat] = [60, 24, 42, 18, 36, 52, 22, 34, 46, 28].map { $0 * baseScale }
+        let points: [CGPoint] = [
+            CGPoint(x: canvasSize.width * 0.10, y: canvasSize.height * 0.13),
+            CGPoint(x: canvasSize.width * 0.28, y: canvasSize.height * 0.10),
+            CGPoint(x: canvasSize.width * 0.18, y: canvasSize.height * 0.33),
+            CGPoint(x: canvasSize.width * 0.43, y: canvasSize.height * 0.27),
+            CGPoint(x: canvasSize.width * 0.34, y: canvasSize.height * 0.52),
+            CGPoint(x: canvasSize.width * 0.60, y: canvasSize.height * 0.45),
+            CGPoint(x: canvasSize.width * 0.50, y: canvasSize.height * 0.70),
+            CGPoint(x: canvasSize.width * 0.76, y: canvasSize.height * 0.62),
+            CGPoint(x: canvasSize.width * 0.68, y: canvasSize.height * 0.86),
+            CGPoint(x: canvasSize.width * 0.90, y: canvasSize.height * 0.82)
+        ]
+
+        return zip(points, sizes).enumerated().map { index, item in
+            let (point, size) = item
+            return (
+                position: point,
+                size: CGSize(width: size, height: size),
+                opacity: index % 2 == 0 ? 0.9 : 0.65
+            )
+        }
+    }
+
+    private var scrapbookDateText: String {
+        let formatter = DateFormatter()
+        formatter.locale = Locale(identifier: "en_US_POSIX")
+        formatter.dateFormat = "yyyy\nMMMM\nd"
+        return formatter.string(from: selectedDate)
     }
 }
 

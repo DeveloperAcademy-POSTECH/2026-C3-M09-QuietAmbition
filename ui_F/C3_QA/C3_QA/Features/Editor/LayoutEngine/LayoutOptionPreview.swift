@@ -43,33 +43,6 @@ struct LayoutOptionPreview: View {
         CGSize(width: previewWidth * 0.15, height: previewHeight * 0.15)
     }
 
-    // 2번째 레이아웃에서 대각선 방향으로 배치할 별 장식 위치입니다.
-    private var optionTwoStarPlacements: [(position: CGPoint, size: CGSize, opacity: Double)] {
-        let baseScale = previewWidth / 326
-        let sizes: [CGFloat] = [60, 24, 42, 18, 36, 52, 22, 34, 46, 28].map { $0 * baseScale }
-        let points: [CGPoint] = [
-            CGPoint(x: previewWidth * 0.10, y: previewHeight * 0.13),
-            CGPoint(x: previewWidth * 0.28, y: previewHeight * 0.10),
-            CGPoint(x: previewWidth * 0.18, y: previewHeight * 0.33),
-            CGPoint(x: previewWidth * 0.43, y: previewHeight * 0.27),
-            CGPoint(x: previewWidth * 0.34, y: previewHeight * 0.52),
-            CGPoint(x: previewWidth * 0.60, y: previewHeight * 0.45),
-            CGPoint(x: previewWidth * 0.50, y: previewHeight * 0.70),
-            CGPoint(x: previewWidth * 0.76, y: previewHeight * 0.62),
-            CGPoint(x: previewWidth * 0.68, y: previewHeight * 0.86),
-            CGPoint(x: previewWidth * 0.90, y: previewHeight * 0.82)
-        ]
-
-        return zip(points, sizes).enumerated().map { index, item in
-            let (point, size) = item
-            return (
-                position: point,
-                size: CGSize(width: size, height: size),
-                opacity: index % 2 == 0 ? 0.9 : 0.65
-            )
-        }
-    }
-
     // MARK: - 스티커 필터
     private var mainStickers: [Sticker] {
         stickers.filter { $0.category == .main }
@@ -111,16 +84,6 @@ struct LayoutOptionPreview: View {
                     .frame(width: previewWidth, height: previewHeight)
                     .scaleEffect(backgroundState.scale)
                     .offset(scaledOffset(backgroundState.offset))
-            }
-
-            if optionIndex == 1 {
-                ForEach(Array(optionTwoStarPlacements.enumerated()), id: \.offset) { _, star in
-                    StarShape()
-                        .fill(Color.white)
-                        .frame(width: star.size.width, height: star.size.height)
-                        .position(star.position)
-                        .opacity(star.opacity)
-                }
             }
 
             ForEach(Array(decorationStickers.prefix(layout.decoration.count).enumerated()), id: \.offset) { index, sticker in
@@ -168,32 +131,5 @@ struct LayoutOptionPreview: View {
 
     private func stickerImage(for sticker: Sticker) -> UIImage {
         sticker.isStroke ? sticker.imageWithStroke : sticker.imageWithoutStroke
-    }
-}
-
-private struct StarShape: Shape {
-    func path(in rect: CGRect) -> Path {
-        let center = CGPoint(x: rect.midX, y: rect.midY)
-        let outerRadius = min(rect.width, rect.height) / 2
-        let innerRadius = outerRadius * 0.42
-        var path = Path()
-
-        for index in 0..<10 {
-            let angle = CGFloat(index) * .pi / 5 - .pi / 2
-            let radius = index.isMultiple(of: 2) ? outerRadius : innerRadius
-            let point = CGPoint(
-                x: center.x + cos(angle) * radius,
-                y: center.y + sin(angle) * radius
-            )
-
-            if index == 0 {
-                path.move(to: point)
-            } else {
-                path.addLine(to: point)
-            }
-        }
-
-        path.closeSubpath()
-        return path
     }
 }

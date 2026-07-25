@@ -161,7 +161,7 @@ struct LayoutSelect: View {
                     .frame(width: mainPreviewWidth, height: mainPreviewHeight)
 
                     // 사용자에게 선택 방법을 알려주는 안내 문구입니다.
-                    Text("3가지 배치 중 가장 마음에 드는 사진을 선택해주세요.")
+                    Text("3가지 배치 중 가장 마음에 드는 사진 한 장을 선택해주세요.")
                         .font(.caption)
                         .foregroundStyle(.white.opacity(0.8))
                         .frame(maxWidth: .infinity, minHeight: guideTextHeight, alignment: .center)
