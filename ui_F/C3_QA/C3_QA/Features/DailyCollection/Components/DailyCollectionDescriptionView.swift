@@ -52,7 +52,8 @@ struct DailyCollectionDescriptionView: View {
             .clipShape(RoundedRectangle(cornerRadius: 15)) // 상단 이미지의 곡률과 동일하게 조정
             .frame(minHeight: 120, alignment: .top)
             .focused(isDescriptionFocused)
-            
+            .keyboardDoneButton()
+
             HStack(spacing: 12) {
                 cancelButton
                 saveButton
