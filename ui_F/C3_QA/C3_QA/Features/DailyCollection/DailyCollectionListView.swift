@@ -48,7 +48,6 @@ struct DailyCollectionListView: View {
                 
             }
         }
-        //.navigationTitle(Text("하루 모음"))
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             
@@ -68,13 +67,23 @@ struct DailyCollectionListView: View {
                         
                     } label: {
                         Image(systemName: "calendar")
-                            .font(.title3)
-                            .foregroundStyle(.white)
-                            .padding(10)
+                            // [수정] HomeView 아이콘과 동일한 디자인으로 수정
+                            .font(.system(size: 17, weight: .semibold))
+                            .foregroundStyle(.black)
+                            .frame(width: 44, height: 44)
+                        
+                            // [수정] HomeView의 버튼과 동일한 흰색 원형 배경
+                            .background(
+                                Circle().fill(.white)
+                            )
+                            
+                            .contentShape(Circle())
                     }
                     .buttonStyle(.plain)
+                    
             }
-            
+            // [수정] ToolbarItem 바깥에 자동으로 생기는 타원형 Glass 배경을 숨김
+            .sharedBackgroundVisibility(.hidden)
             
             }
         }
