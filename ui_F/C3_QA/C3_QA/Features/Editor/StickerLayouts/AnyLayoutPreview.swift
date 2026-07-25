@@ -1,11 +1,12 @@
-//
-//  AnyLayoutPreview.swift
-//  C3_QA
-//
-
 import SwiftUI
 
-// 편집 화면과 같은 계산 결과를 미리 보여주는 View
+// MARK: - AnyLayoutPreview
+//
+// "레이아웃 선택" 화면(LayoutSelect)의 메인 미리보기 / 하단 썸네일에서 쓰는 View
+// 실제 편집 화면(EditView)에 들어가지 않고도, 배경 사진 + 스티커가 어떻게 배치될지 보여준다.
+//   - 1~3장 / 7~9장 -> defaultLayoutPreview (편집 화면과 동일한 EditorLayoutCalculator 재사용)
+//   - 4~6장         -> mediumLayoutPreview (MediumLayoutPlacement의 카테고리별 고정 프레임 방식)
+
 struct AnyLayoutPreview: View {
     let backgroundState: BackgroundImageState
     let stickers: [Sticker]
@@ -14,6 +15,8 @@ struct AnyLayoutPreview: View {
     var cornerRadius: CGFloat = 16
     var showsBorder: Bool = true
 
+    // MARK: 미리보기 크기 계산
+    // 배경 사진 비율(3:4, 4:3, 9:16, 16:9)에 맞춰 세로 길이를 정하고, 그 크기를 캔버스 크기로 쓴다.
     private var previewHeight: CGFloat {
         switch backgroundState.ratio {
         case "3:4":  return previewWidth * 420 / 326
@@ -28,6 +31,7 @@ struct AnyLayoutPreview: View {
         CGSize(width: previewWidth, height: previewHeight)
     }
 
+    // 1~3장/7~9장 구간에서 쓰는, 편집 화면과 동일한 배치 계산 결과
     private var placedStickers: [StickerItem] {
         EditorLayoutCalculator.makeStickerItems(
             stickers: stickers,
@@ -36,6 +40,7 @@ struct AnyLayoutPreview: View {
         )
     }
 
+    // MARK: body - 스티커 개수에 따라 두 미리보기 중 하나를 고르기
     var body: some View {
         Group {
             if usesMediumLayoutPreview {
@@ -58,6 +63,8 @@ struct AnyLayoutPreview: View {
         stickers.count >= 4 && stickers.count <= 6
     }
 
+    // MARK: 1~3장 / 7~9장용 미리보기
+    // EditorLayoutCalculator가 계산해준 placedStickers를 그대로 그린다.
     private var defaultLayoutPreview: some View {
         ZStack {
             Color.black
@@ -78,6 +85,9 @@ struct AnyLayoutPreview: View {
         }
     }
 
+    // MARK: 4~6장(Medium)용 미리보기
+    // main 스티커 1개(있으면) + sub 여러 개 + decoration 여러 개를 MediumLayoutPlacement가
+    // 계산해준 좌표에 맞춰 각각 그린다. 세 카테고리가 서로 다른 고정 프레임 크기를 쓰낟.
     private var mediumLayoutPreview: some View {
         ZStack {
             Color.black
@@ -91,7 +101,7 @@ struct AnyLayoutPreview: View {
                     .scaleEffect(backgroundState.scale)
                     .offset(scaledOffset(backgroundState.offset))
             }
-            
+
             ForEach(Array(decorationStickers.prefix(mediumLayout.decoration.count).enumerated()), id: \.offset) { index, sticker in
                 Image(uiImage: stickerImage(for: sticker))
                     .resizable()
@@ -122,6 +132,8 @@ struct AnyLayoutPreview: View {
         }
     }
 
+    // MARK: Medium 레이아웃 전용 고정 프레임 크기 + 카테고리 분류
+    // previewWidth/Height 비율로 잡혀 있어 미리보기 크기가 바뀌어도 비율은 유지
     private var mainStickerFrameSize: CGSize {
         CGSize(width: previewWidth * 0.58, height: previewHeight * 0.5)
     }
@@ -168,6 +180,7 @@ struct AnyLayoutPreview: View {
         )
     }
 
+    // MARK: 공용 헬퍼
     private func scaledOffset(_ offset: CGSize) -> CGSize {
         let scale = previewWidth / 326
         return CGSize(width: offset.width * scale, height: offset.height * scale)
