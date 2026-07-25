@@ -100,6 +100,7 @@ struct LayoutText: View {
                     .focused($isDiaryTextFocused)
                     .scrollContentBackground(.hidden)
                     .background(Color.clear)
+                    .keyboardDoneButton()
             }
             .frame(maxHeight: isDiaryTextFocused ? 150 : .infinity)
             .padding(.horizontal, 40)

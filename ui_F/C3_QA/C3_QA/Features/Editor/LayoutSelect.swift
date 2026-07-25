@@ -32,6 +32,8 @@ struct LayoutSelect: View {
     // 메인 미리보기를 길게 눌러 원본과 편집본을 비교할 때 사용합니다.
     @State private var isShowingOriginal = false
 
+    @State private var showBackAlert = false
+
     // 사용자가 선택한 배경 이미지 상태입니다.
     // 이미지 데이터, 비율, 확대/축소값, 위치값을 포함합니다.
     let backgroundState: BackgroundImageState
@@ -66,6 +68,11 @@ struct LayoutSelect: View {
         case "16:9": return 184 / 326
         default: return 1
         }
+    }
+
+    // 세 레이아웃 중 하나라도 편집본이 있으면 true 입니다.
+    private var hasAnyEdit: Bool {
+        editedStates.contains { $0 != nil }
     }
 
     var body: some View {
@@ -120,6 +127,7 @@ struct LayoutSelect: View {
                                     canvasSize: edited.canvasSize,
                                     selectedLayoutIndex: selectedLayoutIndex,
                                     decorationStyle: edited.decorationStyle,
+                                    selectedDate: selectedDate,
                                     cornerRadius: 0,
                                     showsBorder: false
                                 )
@@ -177,7 +185,8 @@ struct LayoutSelect: View {
                                 optionIndex: index,
                                 isSelected: selectedLayoutIndex == index,
                                 previewWidth: thumbnailWidth,
-                                editedState: editedStates[index]
+                                editedState: editedStates[index],
+                                selectedDate: selectedDate
                             ) {
                                 // 썸네일을 누르면 해당 레이아웃 번호가 선택됩니다.
                                 selectedLayoutIndex = index
@@ -220,6 +229,27 @@ struct LayoutSelect: View {
         .background(Color.black)
         .navigationTitle("레이아웃 선택")
         .navigationBarTitleDisplayMode(.inline)
+        .navigationBarBackButtonHidden(true)
+        .toolbar {
+            ToolbarItem(placement: .navigationBarLeading) {
+                Button {
+                    if hasAnyEdit {
+                        showBackAlert = true
+                    } else if !path.isEmpty {
+                        path.removeLast()
+                    }
+                } label: {
+                    Image(systemName: "chevron.backward")
+                        .foregroundStyle(.white)
+                }
+            }
+        }
+        .alert("뒤로 가면 현재까지의 편집 내용은 사라집니다. 정말 사진 선택 화면으로 돌아가시겠습니까?", isPresented: $showBackAlert) {
+            Button("취소", role: .cancel) { }
+            Button("돌아가기", role: .destructive) {
+                if !path.isEmpty { path.removeLast() }
+            }
+        }
         .fullScreenCover(item: $editingItem) { item in
             EditView(
                 path: $path,

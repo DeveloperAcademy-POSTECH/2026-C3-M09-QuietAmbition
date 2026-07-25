@@ -26,6 +26,9 @@ struct LayoutThumbnailButton: View {
     // 편집본이 있으면 원본 대신 편집된 스냅샷을 보여줍니다.
     var editedState: EditedLayoutState? = nil
 
+    // 편집본 미리보기에 사용할 선택된 날짜입니다.
+    let selectedDate: Date
+
     // 썸네일을 눌렀을 때 실행할 동작입니다.
     let action: () -> Void
 
@@ -55,6 +58,7 @@ struct LayoutThumbnailButton: View {
                         canvasSize: editedState.canvasSize,
                         selectedLayoutIndex: optionIndex,
                         decorationStyle: editedState.decorationStyle,
+                        selectedDate: selectedDate,
                         cornerRadius: 0,
                         showsBorder: false
                     )
