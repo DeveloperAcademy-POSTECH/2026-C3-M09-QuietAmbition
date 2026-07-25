@@ -130,14 +130,14 @@ struct LayoutText: View {
             textFocused = false
         }
         .alert("하루 한 장", isPresented: $showDailyAlert){
-            Button("다시 보지 않음",role: .destructive){//빨간색, "위험하거나 되돌릴 수 없는 액션"
-                dontShowDailyAlert = true 
+            Button("다시 보지 않음", role: .destructive){
+                dontShowDailyAlert = true
                 saveDiary()
             }
             Button("만들기"){ saveDiary() }
-            Button("취소",role: .cancel) {} //"취소" 의미, 굵은 글씨로 표시됨
+            Button("취소", role: .cancel) {}
         } message: {
-            Text("하루에 한 장만 만들 수 있어요.\n정말 만드시겠습니까?")
+            Text("이 날짜에는 하루 한 장을 한 번만 만들 수 있어요.\n만들고 나면 이 날짜는 다시 만들 수 없어요. 정말 만드시겠습니까?")
         }
         .navigationTitle("기록 작성")
         .navigationBarBackButtonHidden(true)
@@ -181,7 +181,8 @@ struct LayoutText: View {
                     stickers: stickers,
                     selectedLayoutIndex: selectedLayoutIndex,
                     diaryText: diaryText,
-                    finalImage: renderedImage
+                    finalImage: renderedImage,
+                    selectedDate: selectedDate
                 ))
             } catch {
                 print("디스크 저장 실패: \(error.localizedDescription)")

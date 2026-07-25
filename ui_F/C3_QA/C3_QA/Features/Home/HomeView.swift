@@ -204,14 +204,15 @@ struct HomeView: View {
                         selectedLayoutIndex: selectedLayoutIndex,
                         selectedDate: selectedDate
                     )
-                case .detailView(let backgroundState, let stickers, let selectedLayoutIndex, let diaryText, let finalImage):
+                case .detailView(let backgroundState, let stickers, let selectedLayoutIndex, let diaryText, let finalImage, let selectedDate):
                     DetailView(
                         path: $path,
                         backgroundState: backgroundState,
                         stickers: stickers,
                         selectedLayoutIndex: selectedLayoutIndex,
                         diaryText: diaryText,
-                        finalImage: finalImage ?? UIImage()
+                        finalImage: finalImage ?? UIImage(),
+                        selectedDate: selectedDate
                     )
                 }
             }
