@@ -4,7 +4,6 @@
 //
 //  Created by unsistty on 5/30/26.
 //
-
 import SwiftUI
 
 // fullScreenCover(item:)에 사용할 수 있도록 편집 대상 레이아웃 인덱스를 감싸는 래퍼입니다.
@@ -31,6 +30,9 @@ struct LayoutSelect: View {
 
     // 메인 미리보기를 길게 눌러 원본과 편집본을 비교할 때 사용합니다.
     @State private var isShowingOriginal = false
+
+    // 롱프레스 안내 토스트를 보여줄지 여부입니다.
+    @State private var isShowingToast = true
 
     @State private var showBackAlert = false
 
@@ -167,6 +169,18 @@ struct LayoutSelect: View {
                         .padding(.trailing, 16)
                     }
                     .frame(width: mainPreviewWidth, height: mainPreviewHeight)
+                    .overlay(alignment: .top) {
+                        // 화면 진입 시 잠깐 떴다가 사라지는 롱프레스 안내 토스트입니다.
+                        if isShowingToast {
+                            ToastView(message: "화면을 꾹 눌러서 원본을 확인해보세요")
+                                .padding(.top, 8)
+                                .onAppear {
+                                    DispatchQueue.main.asyncAfter(deadline: .now() + 2) {
+                                        withAnimation { isShowingToast = false }
+                                    }
+                                }
+                        }
+                    }
 
                     // 사용자에게 선택 방법을 알려주는 안내 문구입니다.
                     Text("3가지 배치 중 가장 마음에 드는 사진 한 장을 선택해주세요.")
@@ -259,7 +273,10 @@ struct LayoutSelect: View {
                 diaryText: "",
                 selectedLayoutIndex: item.index,
                 selectedDate: selectedDate,
-                onCommit: { newState in editedStates[item.index] = newState },
+                onCommit: { newState in
+                    editedStates[item.index] = newState
+                    isShowingToast = true   // 편집 완료 후 다시 안내
+                },
                 onRevert: { editedStates[item.index] = nil }
             )
         }

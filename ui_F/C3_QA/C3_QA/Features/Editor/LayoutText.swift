@@ -174,7 +174,11 @@ struct LayoutText: View {
     private func saveDiary() {
         let renderedImage = completeImage()
         if let data = renderedImage.jpegData(compressionQuality: 0.8) {
-            let newDiary = Diary(finalImageData: data, diaryText: diaryText, createdAt: selectedDate)
+            let newDiary = Diary(
+                finalImageData: data,
+                diaryText: diaryText,
+                createdAt: selectedDate
+            )
             context.insert(newDiary)
             do {
                 try context.save()

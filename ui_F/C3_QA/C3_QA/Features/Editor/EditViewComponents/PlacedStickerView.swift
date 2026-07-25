@@ -21,14 +21,14 @@ struct PlacedStickerView: View {
             .resizable()
             .scaledToFit()
             .frame(
-                width: EditorCanvasMetrics.stickerSize(for: canvasSize),
-                height: EditorCanvasMetrics.stickerSize(for: canvasSize)
-            ) //캔버스 너비의 30% 크기
+                        width: EditorCanvasMetrics.stickerSize(for: canvasSize) * item.scale,   // 확정된 배율을 프레임 크기에 직접 반영
+                        height: EditorCanvasMetrics.stickerSize(for: canvasSize) * item.scale
+            )//캔버스 너비의 30% 크기
             .overlay(
-                RoundedRectangle(cornerRadius: 8)
-                    .stroke(selectedStickerID == item.id ? Color.blue : Color.clear, lineWidth: 3)
-            ) //선택된 스티커면 파란 테두리, 아니면 투명
-            .scaleEffect(item.scale * magnification) //저장된 크기  * 핀치 중 배율
+            RoundedRectangle(cornerRadius: 8)
+                .stroke(selectedStickerID == item.id ? Color.blue : Color.clear, lineWidth: 3 * item.scale)
+            )//선택된 스티커면 파란 테두리, 아니면 투명
+            .scaleEffect(magnification) //저장된 크기  * 핀치 중 배율
             .rotationEffect(item.rotation + rotationAngle) // 저장된 회전 + 회전 중 각도
             .position(
                 x: item.position.x + dragOffset.width,
