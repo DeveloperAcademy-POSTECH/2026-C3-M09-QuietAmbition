@@ -4,6 +4,7 @@
 //
 //  Created by unsistty on 5/31/26.
 //
+// 화면에 오늘의 한마디 입력하는 부분 
 
 import SwiftUI
 import SwiftData
