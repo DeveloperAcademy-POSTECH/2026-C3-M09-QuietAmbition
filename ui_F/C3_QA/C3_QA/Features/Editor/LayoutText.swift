@@ -16,13 +16,13 @@ struct LayoutText: View {
     @Environment(\.dismiss) private var dismiss
     
     @State private var diaryText: String
-    @State private var showBackAlert: Bool = false
     @FocusState private var isDiaryTextFocused: Bool
     @FocusState private var textFocused: Bool
 
     @State private var backgroundState: BackgroundImageState
     @State private var stickers: [Sticker]
     @State private var showDailyAlert: Bool = false
+    @State private var showBackAlert: Bool = false
     @AppStorage("dontShowDailyAlert") private var dontShowDailyAlert: Bool = false
     let selectedLayoutIndex: Int
     let editedLayoutState: EditedLayoutState?
@@ -50,12 +50,18 @@ struct LayoutText: View {
         VStack {
             ZStack(alignment: .topTrailing) {
                 let previewWidth: CGFloat = isDiaryTextFocused ? 210 : 270
-                let ratioParts = backgroundState.ratio
-                    .split(separator: ":")
-                    .compactMap { Double($0) }
-                let previewHeight: CGFloat = ratioParts.count == 2 && ratioParts[0] != 0
-                    ? previewWidth * CGFloat(ratioParts[1] / ratioParts[0])
-                    : previewWidth
+                // 미리보기 카드(AnyLayoutPreview 등)와 동일한 높이 배수를 사용해
+                // 편집본/원본 미리보기의 크기가 완전히 일치하도록 합니다.
+                let previewHeightMultiplier: CGFloat = {
+                    switch backgroundState.ratio {
+                    case "3:4":  return 420 / 326
+                    case "4:3":  return 244 / 326
+                    case "9:16": return 580 / 326
+                    case "16:9": return 184 / 326
+                    default:     return 1
+                    }
+                }()
+                let previewHeight: CGFloat = previewWidth * previewHeightMultiplier
 
                 Group {
                     if let editedLayoutState {
@@ -79,28 +85,6 @@ struct LayoutText: View {
                     }
                 }
                 .animation(.easeInOut(duration: 0.25), value: isDiaryTextFocused)
-
-                Button {
-                    path.append(.editView(
-                        backgroundState: backgroundState,
-                        stickers: stickers,
-                        diaryText: diaryText,
-                        selectedLayoutIndex: selectedLayoutIndex,
-                        editedLayoutState: editedLayoutState,
-                        selectedDate: selectedDate
-                    ))
-                } label: {
-                    Text("편집")
-                        .font(.system(size: 13))
-                        .bold()
-                        .foregroundStyle(.white)
-                        .frame(maxWidth: 65)
-                        .frame(height: 30)
-                        .background(Color.black.opacity(0.6))
-                        .clipShape(Capsule())
-                }
-                .padding(.top, 16)
-                .padding(.trailing, 16)
             }
             .padding(20)
 
@@ -117,6 +101,7 @@ struct LayoutText: View {
                     .focused($isDiaryTextFocused)
                     .scrollContentBackground(.hidden)
                     .background(Color.clear)
+                    .keyboardDoneButton()
             }
             .frame(maxHeight: isDiaryTextFocused ? 150 : .infinity)
             .padding(.horizontal, 40)
@@ -162,7 +147,13 @@ struct LayoutText: View {
         .toolbar {
             ToolbarItem(placement: .navigationBarLeading) {
                 Button {
-                    showBackAlert = true
+                    // 작성한 기록이 있을 때만 경고 알럿을 띄우고,
+                    // 아무것도 입력하지 않았다면 바로 뒤로 이동합니다.
+                    if diaryText.isEmpty {
+                        path.removeLast()
+                    } else {
+                        showBackAlert = true
+                    }
                 } label: {
                     Image(systemName: "chevron.left")
                         .foregroundColor(.white)
@@ -175,7 +166,7 @@ struct LayoutText: View {
                 path.removeLast()
             }
         } message: {
-            Text("편집한 내용이 사라집니다.")
+            Text("작성한 기록이 사라집니다.")
         }
         .navigationBarTitleDisplayMode(.inline)
         .ignoresSafeArea(.keyboard, edges: .bottom)
@@ -184,7 +175,11 @@ struct LayoutText: View {
     private func saveDiary() {
         let renderedImage = completeImage()
         if let data = renderedImage.jpegData(compressionQuality: 0.8) {
-            let newDiary = Diary(finalImageData: data, diaryText: diaryText, createdAt: selectedDate)
+            let newDiary = Diary(
+                finalImageData: data,
+                diaryText: diaryText,
+                createdAt: selectedDate
+            )
             context.insert(newDiary)
             do {
                 try context.save()

@@ -105,6 +105,10 @@ struct EditView: View {
     var selectedLayoutIndex: Int //선택된 레이아웃 번호
     let selectedDate: Date
 
+    // [추가] fullScreenCover에서 편집 결과를 상위 뷰로 전달하기 위한 클로저 (nil 기본값으로 기존 호출부 호환)
+    var onCommit: ((EditedLayoutState) -> Void)? = nil
+    var onRevert: (() -> Void)? = nil
+
     @State var selectedStickerID: UUID? = nil //선택된 스티커 ID
     @State var draggingItem: Int? = nil //드래그 중인 스티커 인덱스
     @State var placedStickers: [StickerItem] = [] //캔버스에 배치된 스티커들
@@ -121,12 +125,20 @@ struct EditView: View {
     @State var stickerRowFrame: CGRect = .zero
     @State var selectedDecorationStyle: CanvasDecorationStyle = .none
     @State private var showRevertAlert: Bool = false // [추가] '복귀 버튼' 클릭 시, Alert 표시 여부
-    
-    //배경 비율
+    @Environment(\.dismiss) private var dismiss // [추가] fullScreenCover를 닫기 위한 dismiss
+
+    // 미리보기 카드(AnyLayoutPreview / LayoutOptionPreview 등)와 완전히 동일한 종횡비를 사용합니다.
+    // 미리보기는 previewHeight = previewWidth * (아래 표) 로 카드 높이를 정하므로,
+    // 편집 캔버스의 종횡비(width/height)도 그 역수로 맞춰야 편집 화면과
+    // 미리보기/최종 이미지의 배경·스티커 배치가 어긋나지 않습니다.
     var canvasAspectRatio: CGFloat {
-        let parts = backgroundState.ratio.split(separator: ":").compactMap { Double($0) } // "3:4" → ["3", "4"]
-        guard parts.count == 2, parts[1] != 0 else { return 1 }// → [3.0, 4.0]
-        return CGFloat(parts[0] / parts[1]) // → 0.75
+        switch backgroundState.ratio {
+        case "3:4":  return 326 / 420
+        case "4:3":  return 326 / 244
+        case "9:16": return 326 / 580
+        case "16:9": return 326 / 184
+        default:     return 1
+        }
     }
     
     //[추가] 저장된 편집 상태와 현재 편집 상태가 동일한지 확인(저장된 상태==편집 상태이면 '복귀'/저장된 상태와 편집 상태가 다르면 '완료')
@@ -155,21 +167,15 @@ struct EditView: View {
                     // [추가] 저장 상태와 현재 상태가 같으면 복귀 버튼 표시
                     showsRevertButton: shouldShowRevertButton,
                     
-                    onCancel: { path.removeLast() },
+                    onCancel: { dismiss() },
                     onComplete: {
-                        path.removeLast()
-                        path.append(.layoutTextView(
-                            backgroundState: backgroundState,
-                            stickers: stickers,
-                            selectedLayoutIndex: selectedLayoutIndex,
-                            diaryText: diaryText,
-                            editedLayoutState: EditedLayoutState(
-                                placedStickers: placedStickers,
-                                canvasSize: canvasGeoSize,
-                                decorationStyle: selectedDecorationStyle
-                            ),
-                            selectedDate: selectedDate
-                        ))
+                        let state = EditedLayoutState(
+                            placedStickers: placedStickers,
+                            canvasSize: canvasGeoSize,
+                            decorationStyle: selectedDecorationStyle
+                        )
+                        onCommit?(state)
+                        dismiss()
                     },
                     
                     // [추가] '복귀 버튼'을 눌렀을 때, 바로 원본으로 바뀌지 않고 확인 alert를 표시
@@ -304,20 +310,9 @@ struct EditView: View {
     
     // [추가] 복귀 alert에서 사용자가 '확인'을 눌렀을 경우 '복귀' 실행
     func revertToOriginal() {
-        // 현재 EditView를 navigation path에서 제거
-        path.removeLast()
-
-        // editedLayoutState를 nil로 전달하면 저장된 편집 상태를 제거하고, 기존의 초기 레이아웃 상태를 사용
-        path.append(
-            .layoutTextView(
-                backgroundState: backgroundState,
-                stickers: stickers,
-                selectedLayoutIndex: selectedLayoutIndex,
-                diaryText: diaryText,
-                editedLayoutState: nil,
-                selectedDate: selectedDate
-            )
-        )
+        // 상위 뷰의 편집 상태를 제거하고 편집 화면을 닫습니다.
+        onRevert?()
+        dismiss()
     }
     
     func applyLayout(canvasSize: CGSize) {

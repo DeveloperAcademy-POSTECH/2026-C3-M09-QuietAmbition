@@ -23,15 +23,16 @@ struct EditedCanvasSnapshot: View { //ImageRenderer로 최종 이미지 렌더�
                 selectedDate: selectedDate
             )
 
+            // 변경 후
             ForEach(placedStickers.reversed()) { item in //palcedStickers 배열을 뒤집어서 반복. 배열 앞에 있는 스티커가 화면 위에 쌓이도록 한다.
-                Image(uiImage: item.sticker.isStroke ? item.sticker.imageWithStroke : item.sticker.imageWithoutStroke)// 테두리 on/off에 따라 이미지 선택
+
+                Image(uiImage: item.sticker.isStroke ? item.sticker.imageWithStroke : item.sticker.imageWithoutStroke)
                     .resizable()
                     .scaledToFit()
                     .frame(
-                        width: EditorCanvasMetrics.stickerSize(for: canvasSize),
-                        height: EditorCanvasMetrics.stickerSize(for: canvasSize)
+                        width: EditorCanvasMetrics.stickerSize(for: canvasSize) * item.scale,
+                        height: EditorCanvasMetrics.stickerSize(for: canvasSize) * item.scale
                     )
-                    .scaleEffect(item.scale)
                     .rotationEffect(item.rotation)
                     .position(item.position)
             }

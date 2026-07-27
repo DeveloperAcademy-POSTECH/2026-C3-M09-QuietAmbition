@@ -1,11 +1,15 @@
 import SwiftUI
 
+// 스티커가 캔버스에서 사용할 위치, 회전값, 크기 배율을 담는다.
 struct SmallPlacementResult {
     let position: CGPoint
     let rotation: Angle
     let scale: CGFloat
 }
 
+// 스티커 수가 적을 때(1~3개) 사용할 자동 레이아웃 계산기.
+// 스티커의 역할(main/sub/decoration)과 선택한 옵션에 따라
+// 미리 정의된 좌표·회전·크기 프리셋을 반환한다.
 struct SmallLayoutPlacement {
 
     static func placements(
@@ -14,42 +18,60 @@ struct SmallLayoutPlacement {
         optionIndex: Int
     ) -> SmallLayoutResult {
 
+        // 캔버스의 중심과 가로·세로 길이.
+        // 모든 좌표는 화면 크기에 대응하도록 비율값으로 계산한다.
         let cx = canvasSize.width / 2
         let cy = canvasSize.height / 2
         let w = canvasSize.width
         let h = canvasSize.height
 
-        let mainStickers  = stickers.filter { $0.category == .main }
-        let subStickers   = stickers.filter { $0.category == .sub }
-        let decoStickers  = stickers.filter { $0.category == .decoration }
+        // 분류 결과에 따라 주인공(main) → 보조(sub) → 장식(decoration) 순으로 정렬한다.
+        // 배치 프리셋도 이 정렬 순서를 기준으로 만들어진다.
+        let mainStickers = stickers.filter { $0.category == .main }
+        let subStickers = stickers.filter { $0.category == .sub }
+        let decoStickers = stickers.filter { $0.category == .decoration }
         let ordered = mainStickers + subStickers + decoStickers
 
+        // ordered 순서에 맞춰 계산한 자동 배치 결과를 저장한다.
         var positionResults: [SmallPlacementResult] = []
 
+        // 스티커 개수와 사용자가 고른 레이아웃 옵션에 따라
+        // 위치, 회전, 크기 배율이 다른 프리셋을 적용한다.
         switch ordered.count {
         case 1:
             switch optionIndex {
             case 0:
+                // 중앙을 크게 강조하는 기본 레이아웃.
                 positionResults = [make(cx, cy, 0, 3.5)]
+
             case 1:
+                // 좌하단으로 살짝 이동하고 기울기를 준 레이아웃.
                 positionResults = [make(cx - w * 0.08, cy + h * 0.06, -8, 2.6)]
+
             default:
+                // 우상단으로 살짝 이동한 반대 방향 레이아웃.
                 positionResults = [make(cx + w * 0.08, cy - h * 0.06, 8, 2.6)]
             }
 
         case 2:
             switch optionIndex {
             case 0:
+                // 첫 번째(main) 스티커를 크게 두고,
+                // 두 번째 스티커는 대각선 반대편에 작게 배치한다.
                 positionResults = [
                     make(cx - w * 0.1, cy + h * 0.05, -5, 2.4),
                     make(cx + w * 0.12, cy - h * 0.08, 12, 1.6)
                 ]
+
             case 1:
+                // option 0의 좌우 구성을 반전한 레이아웃.
                 positionResults = [
                     make(cx + w * 0.1, cy + h * 0.05, 5, 2.4),
                     make(cx - w * 0.12, cy - h * 0.08, -12, 1.6)
                 ]
+
             default:
+                // 두 스티커를 더 멀리 떨어뜨려 여백을 크게 만드는 레이아웃.
                 positionResults = [
                     make(cx - w * 0.28, cy - h * 0.18, -8, 2.4),
                     make(cx + w * 0.28, cy + h * 0.18, 10, 1.6)
@@ -59,18 +81,24 @@ struct SmallLayoutPlacement {
         case 3:
             switch optionIndex {
             case 0:
+                // main은 중앙, sub는 아래쪽, decoration은 좌상단에 배치해
+                // 시선이 중앙의 주인공 스티커로 향하게 만든다.
                 positionResults = [
-                    make(cx, cy - h * 0.05, -3, 2.6),           // main 중앙
-                    make(cx - w * 0.05, cy + h * 0.28, 8, 1.6), // sub 하단 중앙
-                    make(cx - w * 0.28, cy - h * 0.28, -15, 0.9) // deco 좌상단
+                    make(cx, cy - h * 0.05, -3, 2.6),
+                    make(cx - w * 0.05, cy + h * 0.28, 8, 1.6),
+                    make(cx - w * 0.28, cy - h * 0.28, -15, 0.9)
                 ]
+
             case 1:
+                // main을 중심에 두고 sub와 decoration을 양쪽 아래에 배치해 삼각형 형태
                 positionResults = [
                     make(cx, cy - h * 0.08, 3, 2.2),
                     make(cx - w * 0.18, cy + h * 0.15, -12, 1.5),
                     make(cx + w * 0.18, cy + h * 0.15, 10, 0.9)
                 ]
+
             default:
+                // 대각선 방향
                 positionResults = [
                     make(cx - w * 0.16, cy - h * 0.12, -8, 2.2),
                     make(cx + w * 0.18, cy + h * 0.08, 12, 1.5),
@@ -82,23 +110,51 @@ struct SmallLayoutPlacement {
             break
         }
 
+        // 자동 배치는 category 순서(ordered)로 계산했지만,
+        // 최종 결과는 입력받은 원래 stickers 배열 순서와 동일해야 한다.
+        // 이미지 객체를 기준으로 해당 스티커의 계산 결과를 다시 연결한다.
         let stickerPlacements = stickers.map { sticker -> SmallPlacementResult in
-            if let index = ordered.firstIndex(where: { $0.imageWithoutStroke === sticker.imageWithoutStroke }) {
-                return index < positionResults.count ? positionResults[index] : make(cx, cy, 0, 1.0)
+            if let index = ordered.firstIndex(
+                where: { $0.imageWithoutStroke === sticker.imageWithoutStroke }
+            ) {
+                // 계산 결과가 없는 예외 상황에서는 중앙의 기본값을 사용한다.
+                return index < positionResults.count
+                    ? positionResults[index]
+                    : make(cx, cy, 0, 1.0)
             }
+
             return make(cx, cy, 0, 1.0)
         }
 
-        let decorations: [DecorationItem] = optionIndex == 0 ? makeDecorations(canvasSize: canvasSize) : []
-        return SmallLayoutResult(stickerPlacements: stickerPlacements, decorations: decorations)
+        // 첫 번째 레이아웃 옵션에서만 별·점 장식을 함께 표시한다.
+        // 나머지 옵션은 스티커 자체의 구성에 집중한다.
+        let decorations: [DecorationItem] = optionIndex == 0
+            ? makeDecorations(canvasSize: canvasSize)
+            : []
+
+        return SmallLayoutResult(
+            stickerPlacements: stickerPlacements,
+            decorations: decorations
+        )
     }
 
+    // 첫 번째 레이아웃에 사용할 별·점 형태의 보조 장식을 생성한다.
+    // 장식은 캔버스 테두리 위주로 놓아 스티커와의 시각적 충돌을 줄인다.
     private static func makeDecorations(canvasSize: CGSize) -> [DecorationItem] {
         let w = canvasSize.width
         let h = canvasSize.height
 
-        let colors: [Color] = [.red, .blue, .green, .yellow, .purple, Color(red: 0.4, green: 0.2, blue: 0.1)]
+        // 장식 요소에 순환 적용할 색상 팔레트.
+        let colors: [Color] = [
+            .red,
+            .blue,
+            .green,
+            .yellow,
+            .purple,
+            Color(red: 0.4, green: 0.2, blue: 0.1)
+        ]
 
+        // 별 장식의 위치와 회전값.
         let starPositions: [(CGFloat, CGFloat, Double)] = [
             (w * 0.05, h * 0.08, 15),
             (w * 0.20, h * 0.04, -10),
@@ -111,9 +167,10 @@ struct SmallLayoutPlacement {
             (w * 0.10, h * 0.88, -15),
             (w * 0.45, h * 0.96, 10),
             (w * 0.80, h * 0.92, 20),
-            (w * 0.95, h * 0.85, -5),
+            (w * 0.95, h * 0.85, -5)
         ]
 
+        // 점 장식의 위치.
         let dotPositions: [(CGFloat, CGFloat)] = [
             (w * 0.12, h * 0.12),
             (w * 0.35, h * 0.03),
@@ -124,34 +181,43 @@ struct SmallLayoutPlacement {
             (w * 0.03, h * 0.75),
             (w * 0.25, h * 0.97),
             (w * 0.65, h * 0.97),
-            (w * 0.90, h * 0.75),
+            (w * 0.90, h * 0.75)
         ]
 
         var items: [DecorationItem] = []
 
+        // 별 장식은 위치별 회전값을 적용한다.
         for (i, pos) in starPositions.enumerated() {
-            items.append(DecorationItem(
-                position: CGPoint(x: pos.0, y: pos.1),
-                shape: .star,
-                size: 10,
-                color: colors[i % colors.count],
-                rotation: .degrees(pos.2)
-            ))
+            items.append(
+                DecorationItem(
+                    position: CGPoint(x: pos.0, y: pos.1),
+                    shape: .star,
+                    size: 10,
+                    color: colors[i % colors.count],
+                    rotation: .degrees(pos.2)
+                )
+            )
         }
 
+        // 점 장식은 회전이 필요 없으며,
+        // 별과 색상이 겹치지 않도록 팔레트 시작 인덱스를 이동한다.
         for (i, pos) in dotPositions.enumerated() {
-            items.append(DecorationItem(
-                position: CGPoint(x: pos.0, y: pos.1),
-                shape: .dot,
-                size: 6,
-                color: colors[(i + 2) % colors.count],
-                rotation: .zero
-            ))
+            items.append(
+                DecorationItem(
+                    position: CGPoint(x: pos.0, y: pos.1),
+                    shape: .dot,
+                    size: 6,
+                    color: colors[(i + 2) % colors.count],
+                    rotation: .zero
+                )
+            )
         }
 
         return items
     }
 
+    // 좌표, 각도, 배율을 SmallPlacementResult로 만드는 보조 함수.
+    // 프리셋 정의를 짧고 읽기 쉽게 유지하기 위해 사용한다.
     private static func make(
         _ x: CGFloat,
         _ y: CGFloat,
