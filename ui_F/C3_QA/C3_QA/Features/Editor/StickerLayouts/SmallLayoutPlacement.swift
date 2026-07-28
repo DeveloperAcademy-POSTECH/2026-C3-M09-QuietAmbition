@@ -38,43 +38,46 @@ struct SmallLayoutPlacement {
         // 스티커 개수와 사용자가 고른 레이아웃 옵션에 따라
         // 위치, 회전, 크기 배율이 다른 프리셋을 적용한다.
         switch ordered.count {
-        case 1:
+        case 1: // 1장 레이아웃
             switch optionIndex {
             case 0:
-                // 중앙을 크게 강조하는 기본 레이아웃.
-                positionResults = [make(cx, cy, 0, 3.5)]
+                // 중앙을 강조하는 기본 레이아웃.
+                positionResults = [make(cx, cy, 0, 1.5)]
 
             case 1:
-                // 좌하단으로 살짝 이동하고 기울기를 준 레이아웃.
-                positionResults = [make(cx - w * 0.08, cy + h * 0.06, -8, 2.6)]
+                // 큰 스티커 한 장을 중앙보다 오른쪽에 배치한 레이아웃
+                positionResults = [make(cx + w * 0.14, cy, 0, 2.5)]
 
             default:
-                // 우상단으로 살짝 이동한 반대 방향 레이아웃.
-                positionResults = [make(cx + w * 0.08, cy - h * 0.06, 8, 2.6)]
+                // 작은 스티커 한 장을 캔버스 오른쪽 위에 배치한 레이아웃(오른쪽과 위쪽 가장자리에 여백을 둠)
+                positionResults = [make(cx + w * 0.23, cy - h * 0.23, 0, 1.55)]
             }
 
-        case 2:
+        case 2: // 2장 레이아웃
             switch optionIndex {
             case 0:
-                // 첫 번째(main) 스티커를 크게 두고,
-                // 두 번째 스티커는 대각선 반대편에 작게 배치한다.
+                // 크기가 비슷한 두 스티커를 캔버스 중앙에서 겹쳐 배치한 레이아웃
+                // 첫 번째 스티커는 왼쪽 위 방향으로 회전하고, 두 번째 스티커는 오른쪽 아래 방향으로 회전함
                 positionResults = [
-                    make(cx - w * 0.1, cy + h * 0.05, -5, 2.4),
-                    make(cx + w * 0.12, cy - h * 0.08, 12, 1.6)
+                    make(cx - w * 0.10, cy - h * 0.03, -10, 2.0),
+                    make(cx + w * 0.15, cy + h * 0.12, 13, 1.65)
                 ]
 
             case 1:
-                // option 0의 좌우 구성을 반전한 레이아웃.
+                // 첫 번째 스티커는 왼쪽 아래에 매우 크게 배치해 스티커 일부가 캔버스 바깥으로 잘림
+                // 두 번째 스티커는 오른쪽 아래 모서리에 작게 배치하고, 일부가 캔버스 바깥으로 잘리도록 위치함
                 positionResults = [
-                    make(cx + w * 0.1, cy + h * 0.05, 5, 2.4),
-                    make(cx - w * 0.12, cy - h * 0.08, -12, 1.6)
+                    make(cx - w * 0.19, cy + h * 0.08, 17, 2.45),
+                    make(cx + w * 0.37, cy + h * 0.38, -15, 1.00)
                 ]
 
             default:
-                // 두 스티커를 더 멀리 떨어뜨려 여백을 크게 만드는 레이아웃.
+                // 두 스티커가 서로 겹치지 않도록 대각선으로 분리함
+                // 첫 번째 스티커는 왼쪽 아래, 두 번째 스티커는 오른쪽 위에 배치
+                // 두 스티커 모두 회전 없음
                 positionResults = [
-                    make(cx - w * 0.28, cy - h * 0.18, -8, 2.4),
-                    make(cx + w * 0.28, cy + h * 0.18, 10, 1.6)
+                    make(cx - w * 0.23, cy + h * 0.24, 0, 1.5),
+                    make(cx + w * 0.23, cy - h * 0.25, 0, 1.5)
                 ]
             }
 
