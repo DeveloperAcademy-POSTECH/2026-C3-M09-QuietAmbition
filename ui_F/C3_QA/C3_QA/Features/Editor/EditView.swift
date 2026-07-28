@@ -212,10 +212,6 @@ struct EditView: View {
 
                 Spacer()
 
-                Text("스티커를 눌러서 레이아웃을 변경해보세요.")
-                    .font(.caption)
-                    .foregroundColor(.gray)
-
                 StickerToolbarView( //하단 스티커 목록
                     placedStickers: $placedStickers,
                     selectedStickerID: $selectedStickerID,

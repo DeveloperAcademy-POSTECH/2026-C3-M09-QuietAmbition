@@ -40,6 +40,10 @@ struct StickerToolbarView: View {
                 } action: { newFrame in
                     decorationPickerFrame = newFrame
                 }
+            
+            Text("스티커를 눌러서 레이아웃을 변경해보세요.")
+                .font(.caption)
+                .foregroundColor(.gray)
 
             // 스티커 썸네일을 보여주는 가로 스크롤 영역
             ScrollView(.horizontal, showsIndicators: false) {
