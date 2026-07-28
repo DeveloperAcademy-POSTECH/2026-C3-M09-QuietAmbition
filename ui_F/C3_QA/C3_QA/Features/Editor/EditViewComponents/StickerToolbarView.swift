@@ -112,28 +112,49 @@ struct StickerToolbarView: View {
     }
 
     private var decorationStylePicker: some View {
+        VStack(spacing: 8) {
+            decorationStyleRow(styles: backgroundDecorationStyles)
+            decorationStyleRow(styles: dateAndLocationStyles)
+        }
+    }
+
+    private var backgroundDecorationStyles: [CanvasDecorationStyle] {
+        CanvasDecorationStyle.allCases.filter {
+            $0 != .cityText && $0 != .scrapbookDate
+        }
+    }
+
+    private var dateAndLocationStyles: [CanvasDecorationStyle] {
+        [.cityText, .scrapbookDate]
+    }
+
+    private func decorationStyleRow(styles: [CanvasDecorationStyle]) -> some View {
         ScrollView(.horizontal, showsIndicators: false) {
             HStack(spacing: 8) {
-                ForEach(CanvasDecorationStyle.allCases, id: \.self) { style in
-                    Button {
-                        selectedDecorationStyle = style
-                    } label: {
-                        VStack(spacing: 4) {
-                            Image(systemName: style.systemImageName)
-                                .font(.system(size: 16, weight: .semibold))
-                            Text(style.title)
-                                .font(.caption2.weight(.semibold))
-                        }
-                        .foregroundStyle(selectedDecorationStyle == style ? .black : .white)
-                        .frame(width: 58, height: 48)
-                        .background(selectedDecorationStyle == style ? Color.white : Color.gray.opacity(0.3))
-                        .clipShape(RoundedRectangle(cornerRadius: 12))
-                    }
-                    .buttonStyle(.plain)
+                ForEach(styles, id: \.self) { style in
+                    decorationStyleButton(for: style)
                 }
             }
             .padding(.horizontal, 16)
         }
+    }
+
+    private func decorationStyleButton(for style: CanvasDecorationStyle) -> some View {
+        Button {
+            selectedDecorationStyle = style
+        } label: {
+            VStack(spacing: 4) {
+                Image(systemName: style.systemImageName)
+                    .font(.system(size: 16, weight: .semibold))
+                Text(style.title)
+                    .font(.caption2.weight(.semibold))
+            }
+            .foregroundStyle(selectedDecorationStyle == style ? .black : .white)
+            .frame(width: 58, height: 48)
+            .background(selectedDecorationStyle == style ? Color.white : Color.gray.opacity(0.3))
+            .clipShape(RoundedRectangle(cornerRadius: 12))
+        }
+        .buttonStyle(.plain)
     }
 
     // 지정한 인덱스에 해당하는 스티커 썸네일 생성
