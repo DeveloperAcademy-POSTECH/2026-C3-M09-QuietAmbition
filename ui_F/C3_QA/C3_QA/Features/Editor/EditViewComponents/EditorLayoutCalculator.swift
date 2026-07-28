@@ -11,8 +11,24 @@ enum EditorLayoutCalculator {
             y: canvasSize.height / 2
         ) //캔버스 중앙 좌표 미리 계산해서 저장
 
+        let result: [StickerItem] //분기 결과를 담아뒀다가 마지막에 한 번만 정렬하기 위한 변수
+
         if stickers.count <= 3 { //1-3장
-            return makeSmallLayout(
+            result = makeSmallLayout(
+                stickers: stickers,
+                canvasSize: canvasSize,
+                selectedLayoutIndex: selectedLayoutIndex,
+                center: center
+            )
+        } else if stickers.count <= 6 { //4-6장
+            result = MediumLayoutPlacement.stickerItems(
+                stickers: stickers,
+                canvasSize: canvasSize,
+                optionIndex: selectedLayoutIndex,
+                fallbackPosition: center
+            )
+        } else { //7-9장
+            result = makeLargeLayout(
                 stickers: stickers,
                 canvasSize: canvasSize,
                 selectedLayoutIndex: selectedLayoutIndex,
@@ -20,21 +36,19 @@ enum EditorLayoutCalculator {
             )
         }
 
-        if stickers.count <= 6 { //4-6장
-            return MediumLayoutPlacement.stickerItems(
-                stickers: stickers,
-                canvasSize: canvasSize,
-                optionIndex: selectedLayoutIndex,
-                fallbackPosition: center
-            )
-        }
+        return sortedByCategory(result) //메인 -> 보조 -> 장식 순으로 정렬해서 반환
+    }
 
-        return makeLargeLayout( //7-9장
-            stickers: stickers,
-            canvasSize: canvasSize,
-            selectedLayoutIndex: selectedLayoutIndex,
-            center: center
-        )
+    // 메인 -> 보조 -> 장식 순으로 정렬
+    private static func sortedByCategory(_ items: [StickerItem]) -> [StickerItem] {
+        func priority(_ category: Sticker.StickerCategory) -> Int {
+            switch category {
+            case .main: return 0
+            case .sub: return 1
+            case .decoration: return 2
+            }
+        }
+        return items.sorted { priority($0.sticker.category) < priority($1.sticker.category) }
     }
 
     private static func makeSmallLayout(
