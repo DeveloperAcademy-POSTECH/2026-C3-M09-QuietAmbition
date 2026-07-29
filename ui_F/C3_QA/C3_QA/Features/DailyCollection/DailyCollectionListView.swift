@@ -67,22 +67,19 @@ struct DailyCollectionListView: View {
                         
                     } label: {
                         Image(systemName: "calendar")
-                            // [수정] HomeView 아이콘과 동일한 디자인으로 수정
-                            .font(.system(size: 17, weight: .semibold))
-                            .foregroundStyle(.black)
-                            .frame(width: 44, height: 44)
+                            // [수정] 캘린더 버튼을 리퀴드 글래스 효과로 수정
+                            .font(.title3)
+                            .foregroundStyle(.white)
+                            .frame(width: 46, height: 46)
                         
-                            // [수정] HomeView의 버튼과 동일한 흰색 원형 배경
-                            .background(
-                                Circle().fill(.white)
-                            )
-                            
-                            .contentShape(Circle())
+                            .contentShape(Circle()) // 터치 가능 영역 원형으로 지정
                     }
                     .buttonStyle(.plain)
-                    
+                    // [수정] 원형 Liquid Glass를 직접 적용 (하단의 툴바 아이템 배경 때문)
+                    .glassEffect(.regular.interactive(),
+                                in: Circle())
             }
-            // [수정] ToolbarItem 바깥에 자동으로 생기는 타원형 Glass 배경을 숨김
+            // ToolbarItem 바깥에 자동으로 생기는 타원형 Glass 배경을 숨김
             .sharedBackgroundVisibility(.hidden)
             
             }
