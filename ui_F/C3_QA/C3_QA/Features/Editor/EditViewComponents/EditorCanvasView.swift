@@ -5,6 +5,9 @@ struct EditorCanvasView: View { //배경과 편집중인 스티커
     let stickers: [Sticker] //원본 스티커 배열
     let selectedLayoutIndex: Int //선택된 레이아웃 번호
     let decorationStyle: CanvasDecorationStyle
+    let informationStyles: Set<CanvasDecorationStyle>
+    @Binding var informationPositions: [CanvasDecorationStyle: CGPoint]
+    @Binding var informationScales: [CanvasDecorationStyle: CGFloat]
     let selectedDate: Date
     @Binding var placedStickers: [StickerItem] //캔버스에 배치된 스티커
     @Binding var selectedStickerID: UUID?// 선택된 스티커 ID
@@ -23,7 +26,6 @@ struct EditorCanvasView: View { //배경과 편집중인 스티커
                     placedStickers: placedStickers,
                     selectedDate: selectedDate
                 )
-
                 ForEach(placedStickers.reversed()) { item in
                     PlacedStickerView(
                         item: item,
@@ -33,7 +35,21 @@ struct EditorCanvasView: View { //배경과 편집중인 스티커
                         onWillChange: onStickerWillChange
                     )
                 }
+
+                ForEach(Array(informationStyles).sorted { $0.title < $1.title }, id: \.self) { style in
+                    CanvasDecorationLayer(
+                        style: style,
+                        canvasSize: geometry.size,
+                        mainStickerItem: mainStickerItem,
+                        cityName: backgroundState.locationName,
+                        placedStickers: placedStickers,
+                        selectedDate: selectedDate,
+                        informationPosition: informationPositionBinding(for: style),
+                        informationScale: informationScaleBinding(for: style)
+                    )
+                }
             }
+            .coordinateSpace(name: "editorCanvas")
             .onChange(of: geometry.size) { newSize in //크기 바뀌면 저장
                 canvasSize = newSize
             }
@@ -66,5 +82,27 @@ struct EditorCanvasView: View { //배경과 편집중인 스티커
 
     private var mainStickerItem: StickerItem? {
         placedStickers.first { $0.sticker.category == .main } ?? placedStickers.first
+    }
+
+    private func informationPositionBinding(for style: CanvasDecorationStyle) -> Binding<CGPoint> {
+        Binding(
+            get: {
+                informationPositions[style] ?? defaultInformationPosition(for: style)
+            },
+            set: { newPosition in
+                informationPositions[style] = newPosition
+            }
+        )
+    }
+
+    private func defaultInformationPosition(for style: CanvasDecorationStyle) -> CGPoint {
+        style == .cityText ? CGPoint(x: 0.5, y: 0.86) : CGPoint(x: 0.5, y: 0.5)
+    }
+
+    private func informationScaleBinding(for style: CanvasDecorationStyle) -> Binding<CGFloat> {
+        Binding(
+            get: { informationScales[style] ?? 1 },
+            set: { informationScales[style] = $0 }
+        )
     }
 }

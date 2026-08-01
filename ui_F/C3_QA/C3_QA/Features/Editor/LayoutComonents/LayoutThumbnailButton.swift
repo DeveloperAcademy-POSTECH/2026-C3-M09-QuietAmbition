@@ -58,6 +58,9 @@ struct LayoutThumbnailButton: View {
                         canvasSize: editedState.canvasSize,
                         selectedLayoutIndex: optionIndex,
                         decorationStyle: editedState.decorationStyle,
+                        informationStyles: editedState.informationStyles,
+                        informationPositions: editedState.informationPositions,
+                        informationScales: editedState.informationScales,
                         selectedDate: selectedDate,
                         cornerRadius: 0,
                         showsBorder: false

@@ -15,6 +15,7 @@ struct StickerToolbarView: View {
     @Binding var draggingItem: Int?
 
     @Binding var selectedDecorationStyle: CanvasDecorationStyle
+    @Binding var selectedInformationStyles: Set<CanvasDecorationStyle>
 
     // 현재 스티커 목록의 가로 스크롤 위치
     @State private var scrollOffset: CGFloat = 0
@@ -33,7 +34,10 @@ struct StickerToolbarView: View {
 
     var body: some View {
         VStack(spacing: 12) {
-            decorationStylePicker
+            DecorationStylePickerView(
+                selectedDecorationStyle: $selectedDecorationStyle,
+                selectedInformationStyles: $selectedInformationStyles
+            )
                 // 장식 스타일 피커의 실제 화면 프레임 측정 (TipView 특수효과 안내 위치용)
                 .onGeometryChange(for: CGRect.self) { proxy in
                     proxy.frame(in: .global)
@@ -113,52 +117,6 @@ struct StickerToolbarView: View {
                 }
             }
         }
-    }
-
-    private var decorationStylePicker: some View {
-        VStack(spacing: 8) {
-            decorationStyleRow(styles: backgroundDecorationStyles)
-            decorationStyleRow(styles: dateAndLocationStyles)
-        }
-    }
-
-    private var backgroundDecorationStyles: [CanvasDecorationStyle] {
-        CanvasDecorationStyle.allCases.filter {
-            $0 != .cityText && $0 != .scrapbookDate
-        }
-    }
-
-    private var dateAndLocationStyles: [CanvasDecorationStyle] {
-        [.cityText, .scrapbookDate]
-    }
-
-    private func decorationStyleRow(styles: [CanvasDecorationStyle]) -> some View {
-        ScrollView(.horizontal, showsIndicators: false) {
-            HStack(spacing: 8) {
-                ForEach(styles, id: \.self) { style in
-                    decorationStyleButton(for: style)
-                }
-            }
-            .padding(.horizontal, 16)
-        }
-    }
-
-    private func decorationStyleButton(for style: CanvasDecorationStyle) -> some View {
-        Button {
-            selectedDecorationStyle = style
-        } label: {
-            VStack(spacing: 4) {
-                Image(systemName: style.systemImageName)
-                    .font(.system(size: 16, weight: .semibold))
-                Text(style.title)
-                    .font(.caption2.weight(.semibold))
-            }
-            .foregroundStyle(selectedDecorationStyle == style ? .black : .white)
-            .frame(width: 58, height: 48)
-            .background(selectedDecorationStyle == style ? Color.white : Color.gray.opacity(0.3))
-            .clipShape(RoundedRectangle(cornerRadius: 12))
-        }
-        .buttonStyle(.plain)
     }
 
     // 지정한 인덱스에 해당하는 스티커 썸네일 생성

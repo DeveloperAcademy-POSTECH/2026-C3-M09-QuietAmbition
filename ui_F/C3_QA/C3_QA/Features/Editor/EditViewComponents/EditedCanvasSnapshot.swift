@@ -6,6 +6,9 @@ struct EditedCanvasSnapshot: View { //ImageRenderer로 최종 이미지 렌더�
     let canvasSize: CGSize//캔버스 실제 크기
     let selectedLayoutIndex: Int //선택된 레이아웃 번호 0,1,2
     let decorationStyle: CanvasDecorationStyle
+    let informationStyles: Set<CanvasDecorationStyle>
+    let informationPositions: [CanvasDecorationStyle: CGPoint]
+    let informationScales: [CanvasDecorationStyle: CGFloat]
     let selectedDate: Date
     var cornerRadius: CGFloat = 15
     var showsBorder: Bool = true
@@ -22,7 +25,6 @@ struct EditedCanvasSnapshot: View { //ImageRenderer로 최종 이미지 렌더�
                 placedStickers: placedStickers,
                 selectedDate: selectedDate
             )
-
             // 변경 후
             ForEach(placedStickers.reversed()) { item in //palcedStickers 배열을 뒤집어서 반복. 배열 앞에 있는 스티커가 화면 위에 쌓이도록 한다.
 
@@ -35,6 +37,21 @@ struct EditedCanvasSnapshot: View { //ImageRenderer로 최종 이미지 렌더�
                     )
                     .rotationEffect(item.rotation)
                     .position(item.position)
+            }
+
+            ForEach(Array(informationStyles).sorted { $0.title < $1.title }, id: \.self) { style in
+                CanvasDecorationLayer(
+                    style: style,
+                    canvasSize: canvasSize,
+                    mainStickerItem: mainStickerItem,
+                    cityName: backgroundState.locationName,
+                    placedStickers: placedStickers,
+                    selectedDate: selectedDate,
+                    informationPosition: .constant(
+                        informationPositions[style] ?? defaultInformationPosition(for: style)
+                    ),
+                    informationScale: .constant(informationScales[style] ?? 1)
+                )
             }
         }
         .frame(width: canvasSize.width, height: canvasSize.height)
@@ -49,6 +66,10 @@ struct EditedCanvasSnapshot: View { //ImageRenderer로 최종 이미지 렌더�
 
     private var mainStickerItem: StickerItem? {
         placedStickers.first { $0.sticker.category == .main } ?? placedStickers.first
+    }
+
+    private func defaultInformationPosition(for style: CanvasDecorationStyle) -> CGPoint {
+        style == .cityText ? CGPoint(x: 0.5, y: 0.86) : CGPoint(x: 0.5, y: 0.5)
     }
     
     @ViewBuilder
