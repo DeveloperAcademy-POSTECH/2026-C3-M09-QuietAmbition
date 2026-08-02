@@ -125,7 +125,6 @@ private struct DailyCollectionDetailContentView: View {
                         editedDescription: $editedDescription,
                         isEditingDescription: $isEditingDescription,
                         isDescriptionFocused: $isDescriptionFocused, /// 키보드 입력 포커스 값을 수정 페이지에 넘겨줌
-                        saveAction: saveDescription
                     )
                     /// ScrollReader가 View의 위치를 찾을 수 있도록 id 값을 제공
                     .id("descriptionEditor")
@@ -165,7 +164,7 @@ private struct DailyCollectionDetailContentView: View {
                 guard isFocused else { return } /// 수정 상태가 아닐 때는 자동 스크롤 비활성화
                 
                 /// 키보드가 나타나 레이아웃이 조정된 다음 스크롤
-                DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) {
+                DispatchQueue.main.asyncAfter(deadline: .now()) {
                     /// 화면 스크롤 이동을 자연스럽게 하는 애니메이션 효과
                     withAnimation(.easeInOut) {
                         proxy.scrollTo("descriptionEditor", anchor: .top
@@ -175,6 +174,22 @@ private struct DailyCollectionDetailContentView: View {
                 }
             }
         }
+        
+        // [+ 수정] 취소/저장 버튼을 ScrollView 바깥으로 배치
+        .safeAreaInset(edge: .bottom, spacing: 0) {
+            if isEditingDescription && isSelected {
+                HStack(spacing: 12) {
+                    cancelDescriptionButton
+                    saveDescriptionButton
+                }
+                // HomeView의 '하루 한 장 만들기' 버튼과 동일한 위치값
+                .padding(.horizontal, 28)
+                .padding(.top, 8)
+                .padding(.bottom, 2)
+                .background(Color.black)
+            }
+        }
+        
         .navigationBarTitleDisplayMode(.inline) /// 내비게이션 바의 제목을 상단 중앙에 작고 고정된 형태로 표시
         
         .toolbar {
@@ -230,6 +245,42 @@ private struct DailyCollectionDetailContentView: View {
                 Text("이미지가 사진 앨범에 저장되었습니다.")
             }
         }
+    
+    // + MARK: - 취소/저장 버튼 기능
+    // [+ 추가] 취소/저장 버튼은 기존 CTA와 동일한 위치에 고정
+    // [+ 추가 1] 취소 버튼
+    private var cancelDescriptionButton: some View {
+        Button {
+            cancelEditing()
+        } label: {
+            Text("취소")
+                .font(.title3)
+                .bold()
+                .foregroundStyle(.white)
+                .frame(maxWidth: .infinity)
+                .frame(height: 53)
+                .background(Color.white.opacity(0.08))
+                .clipShape(RoundedRectangle(cornerRadius: 30))
+        }
+    }
+    
+    // [+ 추가 2] 저장 버튼
+    private var saveDescriptionButton: some View {
+        Button {
+            // 기존에 있던 저장 함수를 그대로 사용
+            saveDescription()
+        } label: {
+            Text("저장")
+                .font(.title3)
+                .bold()
+                .foregroundStyle(.black)
+                .frame(maxWidth: .infinity)
+                .frame(height: 53)
+                .background(.white)
+                .clipShape(RoundedRectangle(cornerRadius: 30))
+        }
+    }
+    
     
     /// [추가] 이미지 저장 / 공유 버튼
     private func imageSaveAndShareButtons(finalImage: UIImage) -> some View {
@@ -296,6 +347,18 @@ private struct DailyCollectionDetailContentView: View {
         //isShowingOptionMenu = false
         isEditingDescription = true
     }
+    
+    // [+ 추가 3] 취소 버튼의 동작을 DetailView로 이동
+    private func cancelEditing() {
+        // 키보드 내림
+        isDescriptionFocused = false
+
+        // 사용자가 수정한 내용을 버리고 기존에 저장된 텍스트로 복구
+        editedDescription = diary.diaryText
+
+        // 수정 모드 종료
+        isEditingDescription = false
+    }
 
     /// 옵션 메뉴를 닫고 삭제 확인 Alert 표시
     private func showDeleteAlert() {
@@ -309,6 +372,10 @@ private struct DailyCollectionDetailContentView: View {
 
         do {
             try modelContext.save()
+            
+            // [+ 추가 4] 저장이 완료되면 키보드를 내림
+            isDescriptionFocused = false
+            
             isEditingDescription = false
         } catch {
             print("설명 저장 실패: \(error)")
