@@ -81,31 +81,34 @@ struct SmallLayoutPlacement {
                 ]
             }
 
-        case 3:
+        case 3: // 3장 레이아웃
             switch optionIndex {
             case 0:
-                // main은 중앙, sub는 아래쪽, decoration은 좌상단에 배치해
-                // 시선이 중앙의 주인공 스티커로 향하게 만든다.
+                // main은 오른쪽 중앙, sub는 왼쪽 위, decoration은 왼쪽 하단에 가장 작게 배치
                 positionResults = [
-                    make(cx, cy - h * 0.05, -3, 2.6),
-                    make(cx - w * 0.05, cy + h * 0.28, 8, 1.6),
-                    make(cx - w * 0.28, cy - h * 0.28, -15, 0.9)
+                    make(cx + w * 0.195, cy, 0, 1.90),
+                    make(cx - w * 0.27, cy - h * 0.12, 0, 1.35),
+                    make(cx - w * 0.30, cy + h * 0.20, 0, 0.75)
                 ]
 
             case 1:
-                // main을 중심에 두고 sub와 decoration을 양쪽 아래에 배치해 삼각형 형태
+                // main은 오른쪽 위에 크게 배치 + 회전 x
+                // sub는 중앙에 배치하고 반시계 방향으로 회전
+                // decoration은 왼쪽 아래에 작게 배치 + 회전
                 positionResults = [
-                    make(cx, cy - h * 0.08, 3, 2.2),
-                    make(cx - w * 0.18, cy + h * 0.15, -12, 1.5),
-                    make(cx + w * 0.18, cy + h * 0.15, 10, 0.9)
+                    make(cx + w * 0.21, cy - h * 0.13, 0, 1.85),
+                    make(cx - w * 0.11, cy + h * 0.06, -20, 1.35),
+                    make(cx - w * 0.30, cy + h * 0.32, -50, 0.75)
                 ]
 
             default:
-                // 대각선 방향
+                // 스티커를 왼쪽 위와 오른쪽 아래 모서리에 나누어 배치
+                // main은 왼쪽 위에서 일부가 잘리도록 크게 배치
+                // sub와 decoration은 오른쪽 아래에서 서로 겹치고 일부가 캔버스 바깥으로 잘리도록 배치
                 positionResults = [
-                    make(cx - w * 0.16, cy - h * 0.12, -8, 2.2),
-                    make(cx + w * 0.18, cy + h * 0.08, 12, 1.5),
-                    make(cx + w * 0.28, cy - h * 0.26, 15, 0.9)
+                    make(cx - w * 0.25, cy - h * 0.30, 17, 1.85),
+                    make(cx + w * 0.31, cy + h * 0.34, -15, 1.35),
+                    make(cx + w * 0.06, cy + h * 0.39, -40, 0.75)
                 ]
             }
 
