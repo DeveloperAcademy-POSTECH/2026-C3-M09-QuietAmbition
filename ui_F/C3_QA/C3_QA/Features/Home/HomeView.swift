@@ -77,19 +77,15 @@ struct HomeView: View {
                     ? carouselDates[currentImageIndex]
                     : (carouselDates.first ?? Date())
 
-                // Top-right action buttons (Figma: 44x44 circles, y=70, trailing 28, spacing 10)
+                // Top-right action buttons (Figma: y=70, trailing 28, spacing 10)
+                // 툴바가 아니므로 원 크기를 직접 지정한다. 뒤로가기 버튼과 같은 44pt.
                 HStack(spacing: 10) {
                     Spacer()
-                    Button {
+                    GlassCircleButton {
                         path.append(.dailyCollectionListView)
                     } label: {
                         Image(systemName: "photo.stack.fill")
-                            .font(.system(size: 17, weight: .semibold))
-                            .foregroundStyle(.black)
-                            .frame(width: 44, height: 44)
-                            .background(Circle().fill(.white))
                     }
-                    .buttonStyle(.plain)
 
                     Menu {
                         Link(
@@ -102,12 +98,10 @@ struct HomeView: View {
                         )
                     } label: {
                         Image(systemName: "ellipsis")
-                            .font(.system(size: 17, weight: .semibold))
-                            .foregroundStyle(.black)
-                            .frame(width: 44, height: 44)
-                            .background(Circle().fill(.white))
+                            .glassCircleIcon()
                     }
                     .buttonStyle(.plain)
+                    .glassCircleBackground()
                 }
                 .padding(.trailing, 28)
                 .padding(.top, 70)
@@ -142,24 +136,16 @@ struct HomeView: View {
 //                    .foregroundStyle(.white.opacity(0.8))
 //                    .multilineTextAlignment(.center)
 
-                Button {
+                PrimaryCTAButton(
+                    title: hasTodayDiary ? "오늘의 한 장 완성" : "하루 한 장 만들기",
+                    isEnabled: !hasTodayDiary
+                ) {
                     path.append(.dailyDateSelectionView)
-                } label: {
-                    Text(hasTodayDiary ? "오늘의 한 장 완성" : "하루 한 장 만들기")
-                        .font(.title3.bold())
-                        .frame(maxWidth: .infinity, maxHeight: 40)
                 }
-                .buttonStyle(.borderedProminent)
-                .padding(.horizontal, 28)
-                .tint(.white)
-                .foregroundStyle(.black)
-                .padding(.top, 8)
-                .disabled(hasTodayDiary)
-                .padding(.bottom, 2)
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .ignoresSafeArea(edges: .top)
-            .background(Color(red: 21/255, green: 21/255, blue: 21/255))
+            .background(Color.appBackground)
             .onAppear {
                 if carouselImages.isEmpty {
                     refreshCarousel()

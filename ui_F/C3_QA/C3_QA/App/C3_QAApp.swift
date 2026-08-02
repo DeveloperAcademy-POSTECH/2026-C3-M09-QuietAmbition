@@ -14,11 +14,14 @@ struct C3_QAApp: App {
     
     var body: some Scene {
         WindowGroup {
-            if isFirstLaunch {
-                OnboardingView(isFirstLaunch: $isFirstLaunch)
-            } else {
-                HomeView()
+            Group {
+                if isFirstLaunch {
+                    OnboardingView(isFirstLaunch: $isFirstLaunch)
+                } else {
+                    HomeView()
+                }
             }
+            .preferredColorScheme(.dark)
         }
         .modelContainer(for: [DailyCollection.self, Diary.self])
     }

@@ -104,33 +104,22 @@ struct LayoutText: View {
                     .focused($isDiaryTextFocused)
                     .scrollContentBackground(.hidden)
                     .background(Color.clear)
-                    .keyboardDoneButton()
             }
             .frame(maxHeight: isDiaryTextFocused ? 150 : .infinity)
             .padding(.horizontal, 40)
 
             Spacer()
 
-            Button {
+            PrimaryCTAButton(title: "완성하기") {
                 if dontShowDailyAlert {
                     saveDiary()
                 } else {
                     showDailyAlert = true
                 }
-            } label: {
-                Text("완성하기")
-                    .font(.title3.bold())
-                    .frame(maxWidth: .infinity, maxHeight: 40)
             }
-            
-            .buttonStyle(.borderedProminent)
-            .padding(.horizontal, 28)
-            .padding(.top, 8)
-            .tint(.white)
-            .foregroundStyle(.black)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background(Color.black)
+        .background(Color.appBackground)
         .onTapGesture {
             isDiaryTextFocused = false
             textFocused = false

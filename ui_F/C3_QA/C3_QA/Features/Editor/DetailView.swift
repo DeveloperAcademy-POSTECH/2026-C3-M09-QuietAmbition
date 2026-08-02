@@ -31,7 +31,7 @@ struct DetailView: View {
     
     var body: some View {
         ZStack {
-            Color.black
+            Color.appBackground
                 .ignoresSafeArea()
             VStack() {
                 // 상단 텍스트

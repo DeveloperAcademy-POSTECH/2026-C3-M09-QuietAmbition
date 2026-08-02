@@ -68,27 +68,21 @@ struct DailyDateSelectionView: View {
 
             Spacer()
 
-            Button {
+            PrimaryCTAButton(
+                title: "날짜 선택하기",
+                isEnabled: !viewModel.isSelectionUnavailable(in: diaries),
+                horizontalPadding: 0
+            ) {
                 path.append(.pickPhotosView(selectedDate: viewModel.selectedDate))
-            } label: {
-                Text("날짜 선택하기")
-                    .font(.title3.bold())
-                    .frame(maxWidth: .infinity, maxHeight: 40)
             }
-            .buttonStyle(.borderedProminent)
-            .padding(.bottom, 36)
-            .tint(.white)
-            .foregroundStyle(.black)
-            .disabled(viewModel.isSelectionUnavailable(in: diaries))
-            .opacity(viewModel.isSelectionUnavailable(in: diaries) ? 0.45 : 1)
         }
         .padding(.horizontal, 28)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background(Color.black)
+        .background(Color.appBackground)
         .navigationTitle("날짜 선택")
         .navigationBarTitleDisplayMode(.inline)
         .navigationBarBackButtonHidden(true)
-        .toolbarBackground(.black, for: .navigationBar)
+        .toolbarBackground(Color.appBackground, for: .navigationBar)
         .toolbarColorScheme(.dark, for: .navigationBar)
         .toolbar {
             ToolbarItem(placement: .principal) {
