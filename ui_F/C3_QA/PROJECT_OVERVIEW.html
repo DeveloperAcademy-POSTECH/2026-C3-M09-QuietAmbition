@@ -1,0 +1,326 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>C3_QA 프로젝트 구조 안내</title>
+  <style>
+    :root {
+      --bg: #f5f5f2;
+      --surface: #ffffff;
+      --ink: #171717;
+      --muted: #686868;
+      --line: #deded8;
+      --accent: #5c46d8;
+      --accent-soft: #eeeaff;
+      --green: #16784a;
+      --green-soft: #e8f6ee;
+      --orange: #a84d00;
+      --orange-soft: #fff0e2;
+      --code: #202124;
+      --shadow: 0 12px 30px rgba(20, 20, 20, .07);
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      color: var(--ink);
+      background: var(--bg);
+      font-family: Pretendard, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      line-height: 1.65;
+    }
+    a { color: inherit; }
+    code {
+      padding: .14rem .38rem;
+      border-radius: 6px;
+      color: #f4f4f4;
+      background: var(--code);
+      font-size: .9em;
+    }
+
+    .shell {
+      display: grid;
+      grid-template-columns: 240px minmax(0, 920px);
+      gap: 42px;
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 38px 28px 80px;
+    }
+    nav {
+      position: sticky;
+      top: 28px;
+      align-self: start;
+      padding: 20px;
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      background: rgba(255, 255, 255, .86);
+      backdrop-filter: blur(12px);
+    }
+    nav strong { display: block; margin-bottom: 12px; font-size: .9rem; }
+    nav a {
+      display: block;
+      padding: 7px 9px;
+      border-radius: 8px;
+      color: var(--muted);
+      text-decoration: none;
+      font-size: .9rem;
+    }
+    nav a:hover { color: var(--accent); background: var(--accent-soft); }
+
+    main { min-width: 0; }
+    header {
+      padding: 44px;
+      border-radius: 28px;
+      color: white;
+      background: linear-gradient(135deg, #171717 0%, #2d246b 60%, #5c46d8 100%);
+      box-shadow: var(--shadow);
+    }
+    header .eyebrow { margin: 0 0 10px; opacity: .72; font-size: .8rem; letter-spacing: .12em; }
+    h1 { margin: 0; font-size: clamp(2rem, 5vw, 3.5rem); line-height: 1.12; }
+    header p { max-width: 670px; margin: 20px 0 0; color: rgba(255,255,255,.78); }
+    .badges { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 24px; }
+    .badge { padding: 6px 11px; border: 1px solid rgba(255,255,255,.2); border-radius: 999px; font-size: .78rem; }
+
+    section { scroll-margin-top: 28px; margin-top: 54px; }
+    h2 { margin: 0 0 8px; font-size: 1.75rem; letter-spacing: -.03em; }
+    h3 { margin: 0 0 8px; font-size: 1.08rem; }
+    .lead { margin: 0 0 22px; color: var(--muted); }
+    .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+    .grid.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .card {
+      padding: 22px;
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      background: var(--surface);
+      box-shadow: 0 5px 16px rgba(20,20,20,.035);
+    }
+    .card p { margin: 7px 0 0; color: var(--muted); font-size: .92rem; }
+    .number {
+      display: inline-grid;
+      place-items: center;
+      width: 28px;
+      height: 28px;
+      margin-bottom: 12px;
+      border-radius: 9px;
+      color: var(--accent);
+      background: var(--accent-soft);
+      font-weight: 750;
+    }
+    .tag { display: inline-block; padding: 3px 8px; border-radius: 999px; font-size: .74rem; font-weight: 700; }
+    .tag.view { color: var(--accent); background: var(--accent-soft); }
+    .tag.logic { color: var(--green); background: var(--green-soft); }
+    .tag.data { color: var(--orange); background: var(--orange-soft); }
+
+    .flow {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 26px;
+      margin-top: 22px;
+    }
+    .flow .step { position: relative; padding: 17px; border-radius: 14px; background: var(--surface); border: 1px solid var(--line); }
+    .flow .step:not(:last-child)::after {
+      content: "→";
+      position: absolute;
+      right: -21px;
+      top: 50%;
+      color: var(--accent);
+      font-weight: 800;
+      transform: translateY(-50%);
+    }
+    .step b { display: block; font-size: .9rem; }
+    .step small { color: var(--muted); }
+
+    table { width: 100%; border-collapse: collapse; overflow: hidden; border-radius: 16px; background: var(--surface); }
+    th, td { padding: 14px 16px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+    th { color: var(--muted); background: #fafaf8; font-size: .78rem; letter-spacing: .04em; text-transform: uppercase; }
+    td { font-size: .9rem; }
+    tr:last-child td { border-bottom: 0; }
+    .path { color: var(--muted); font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: .78rem; word-break: break-all; }
+
+    .callout { padding: 20px 22px; border-left: 4px solid var(--accent); border-radius: 0 14px 14px 0; background: var(--accent-soft); }
+    .callout p { margin: 4px 0 0; color: #4a4273; }
+    .tree { padding: 22px; border-radius: 18px; color: #e9e9e9; background: var(--code); overflow-x: auto; }
+    .tree pre { margin: 0; font: 13px/1.75 ui-monospace, SFMono-Regular, Menlo, monospace; }
+    footer { margin-top: 56px; padding-top: 22px; border-top: 1px solid var(--line); color: var(--muted); font-size: .84rem; }
+
+    @media (max-width: 900px) {
+      .shell { display: block; padding: 18px 16px 60px; }
+      nav { position: static; margin-bottom: 18px; }
+      nav a { display: inline-block; }
+      header { padding: 30px 24px; }
+      .grid, .grid.three { grid-template-columns: 1fr; }
+      .flow { grid-template-columns: 1fr; }
+      .flow .step:not(:last-child)::after { content: "↓"; right: 50%; top: auto; bottom: -25px; transform: translateX(50%); }
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <nav aria-label="문서 목차">
+      <strong>문서 목차</strong>
+      <a href="#summary">프로젝트 한 줄 요약</a>
+      <a href="#journey">사용자 흐름</a>
+      <a href="#architecture">폴더 구조</a>
+      <a href="#layout">레이아웃 핵심 구조</a>
+      <a href="#medium">4~6장 처리 흐름</a>
+      <a href="#state">상태와 데이터</a>
+      <a href="#files">주요 파일 사전</a>
+      <a href="#edit-guide">수정 위치 안내</a>
+    </nav>
+
+    <main>
+      <header>
+        <p class="eyebrow">C3_QA · PROJECT MAP</p>
+        <h1>사진을 골라<br>하루의 콜라주를 만드는 앱</h1>
+        <p>이 문서는 프로젝트를 처음 보는 사람도 “어떤 화면이 있고, 사진과 스티커가 어디에서 분류되며, 레이아웃이 어떻게 계산되고 그려지는지” 빠르게 이해하도록 만든 최종 구조 안내서입니다.</p>
+        <div class="badges">
+          <span class="badge">SwiftUI</span>
+          <span class="badge">NavigationStack</span>
+          <span class="badge">Vision · Core ML</span>
+          <span class="badge">1~9장 자동 배치</span>
+        </div>
+      </header>
+
+      <section id="summary">
+        <h2>프로젝트 한 줄 요약</h2>
+        <p class="lead">배경 사진과 누끼 스티커를 선택하면, 피사체 중요도를 분류하고 3가지 자동 배치를 제안한 뒤 사용자가 편집·저장·공유할 수 있게 하는 일기형 콜라주 앱입니다.</p>
+        <div class="grid three">
+          <article class="card"><span class="tag view">화면</span><h3>선택과 편집</h3><p>날짜, 배경, 스티커, 레이아웃, 문구를 순서대로 선택하고 결과물을 직접 편집합니다.</p></article>
+          <article class="card"><span class="tag logic">계산</span><h3>자동 레이아웃</h3><p>스티커 장수와 main/sub/decoration 카테고리에 따라 크기와 위치를 계산합니다.</p></article>
+          <article class="card"><span class="tag data">보관</span><h3>일기 컬렉션</h3><p>완성된 결과를 날짜별로 저장하고 월별 컬렉션과 상세 화면에서 다시 확인합니다.</p></article>
+        </div>
+      </section>
+
+      <section id="journey">
+        <h2>사용자 흐름</h2>
+        <p class="lead"><code>AppRoute</code>가 아래 화면 전환에 필요한 데이터를 함께 전달합니다.</p>
+        <div class="flow">
+          <div class="step"><b>HomeView</b><small>홈 · 날짜 선택</small></div>
+          <div class="step"><b>PickPhotosView</b><small>배경과 스티커 선택</small></div>
+          <div class="step"><b>LoadingView</b><small>분류 작업 후 이동</small></div>
+          <div class="step"><b>LayoutSelect</b><small>3가지 배치 비교</small></div>
+        </div>
+        <div class="flow">
+          <div class="step"><b>EditView</b><small>스티커 직접 편집</small></div>
+          <div class="step"><b>LayoutText</b><small>오늘의 한마디</small></div>
+          <div class="step"><b>DetailView</b><small>최종 이미지 · 공유</small></div>
+          <div class="step"><b>DailyCollection</b><small>날짜별 결과 조회</small></div>
+        </div>
+      </section>
+
+      <section id="architecture">
+        <h2>폴더 구조</h2>
+        <p class="lead">최상위 폴더는 기능 단위로 나뉘며, Editor 안에서는 화면·렌더링·좌표 계산을 다시 분리합니다.</p>
+        <div class="tree"><pre>C3_QA/
+├─ App/                         앱 진입점
+├─ Features/
+│  ├─ Home/                    홈과 전체 화면 라우팅
+│  ├─ Onboarding/              최초 안내 영상
+│  ├─ PhotoSelection/          배경·스티커 선택과 누끼 생성
+│  ├─ Classification/          피사체 라벨·중요도 분류
+│  ├─ Editor/
+│  │  ├─ LayoutSelect.swift    3가지 레이아웃 선택 화면
+│  │  ├─ EditView.swift        직접 편집 화면
+│  │  ├─ LayoutText.swift      문구 입력 화면
+│  │  ├─ DetailView.swift      최종 결과 화면
+│  │  ├─ StickerLayouts/       1~3장·7~9장 배치
+│  │  ├─ LayoutEngine/         4~6장 배치와 미리보기
+│  │  └─ EditViewComponents/   편집 화면 세부 컴포넌트
+│  └─ DailyCollection/         저장된 일기 목록·상세
+├─ Resources/                  폰트·이미지·영상
+└─ UICompenets/                여러 화면에서 쓰는 공용 UI</pre></div>
+      </section>
+
+      <section id="layout">
+        <h2>레이아웃 시스템 핵심</h2>
+        <p class="lead">사진 개수별 계산기는 다르지만 최종 결과는 모두 <code>[StickerItem]</code>으로 통일됩니다.</p>
+        <table>
+          <thead><tr><th>사진 수</th><th>좌표 계산</th><th>미리보기</th><th>역할</th></tr></thead>
+          <tbody>
+            <tr><td>1~3장</td><td><code>SmallLayoutPlacement</code></td><td><code>AnyLayoutPreview</code></td><td>적은 피사체를 강조하는 프리셋</td></tr>
+            <tr><td>4장</td><td><code>FourStickerPlacement</code></td><td><code>LayoutOptionPreview</code></td><td>4장 전용 3개 좌표 프리셋</td></tr>
+            <tr><td>5장</td><td><code>FiveStickerPlacement</code></td><td><code>LayoutOptionPreview</code></td><td>5장 전용 3개 좌표 프리셋</td></tr>
+            <tr><td>6장</td><td><code>SixStickerPlacement</code></td><td><code>LayoutOptionPreview</code></td><td>6장 전용 3개 좌표 프리셋</td></tr>
+            <tr><td>7~9장</td><td><code>LargeLayoutPlacement</code></td><td><code>AnyLayoutPreview</code></td><td>많은 피사체를 분산하는 프리셋</td></tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section id="medium">
+        <h2>4~6장 처리 흐름</h2>
+        <p class="lead">렌더링, 장수 분기, 좌표, 크기 책임이 겹치지 않도록 분리되어 있습니다.</p>
+        <div class="flow">
+          <div class="step"><b>LayoutOptionPreview</b><small>최종 화면 렌더링</small></div>
+          <div class="step"><b>EditorLayoutCalculator</b><small>장수 구간 선택</small></div>
+          <div class="step"><b>MediumLayoutPlacement</b><small>4·5·6장 파일 연결</small></div>
+          <div class="step"><b>Fixed Support</b><small>카테고리와 크기 적용</small></div>
+        </div>
+
+        <div class="grid" style="margin-top:22px">
+          <article class="card"><span class="number">1</span><h3>좌표는 장수별 파일</h3><p><code>FourStickerPlacement</code>, <code>FiveStickerPlacement</code>, <code>SixStickerPlacement</code>가 optionIndex 0·1·2의 x, y, width 프리셋을 소유합니다.</p></article>
+          <article class="card"><span class="number">2</span><h3>크기는 공통 Support</h3><p><code>FixedStickerPlacementSupport</code>가 main 1.0, sub 1.08, decoration 0.72 배율을 적용합니다. 크기 차이를 조정할 때는 이 파일만 보면 됩니다.</p></article>
+          <article class="card"><span class="number">3</span><h3>Medium은 연결만</h3><p><code>MediumLayoutPlacement</code>는 스티커 개수로 전용 계산기를 선택하고 결과를 화면용 <code>StickerItem</code>으로 변환합니다.</p></article>
+          <article class="card"><span class="number">4</span><h3>Preview는 그리기만</h3><p><code>LayoutOptionPreview</code>는 계산된 position, scale, rotation을 사용해 배경과 스티커를 렌더링합니다.</p></article>
+        </div>
+
+        <div class="callout" style="margin-top:20px">
+          <strong>큰 미리보기와 하단 썸네일이 같은 이유</strong>
+          <p>둘 다 <code>AnyLayoutPreview</code>로 들어오며, 4~6장이면 내부에서 동일한 <code>LayoutOptionPreview</code>를 사용합니다. 크기만 다르고 계산 경로는 같습니다.</p>
+        </div>
+      </section>
+
+      <section id="state">
+        <h2>중요 상태와 데이터</h2>
+        <p class="lead">레이아웃 선택 화면에서 무엇을 저장하는지 알면 편집본 표시와 다음 화면 전달을 쉽게 이해할 수 있습니다.</p>
+        <table>
+          <thead><tr><th>이름</th><th>형태</th><th>의미</th></tr></thead>
+          <tbody>
+            <tr><td><code>selectedLayoutIndex</code></td><td>Int · 0/1/2</td><td>현재 선택된 레이아웃. 큰 미리보기와 다음 화면이 이 값을 사용합니다.</td></tr>
+            <tr><td><code>editedStates</code></td><td>[EditedLayoutState?]</td><td>3개 레이아웃의 편집 결과를 각각 보관합니다.</td></tr>
+            <tr><td><code>backgroundState</code></td><td>BackgroundImageState</td><td>배경 이미지 데이터, 비율, 확대값과 위치값입니다.</td></tr>
+            <tr><td><code>stickers</code></td><td>[Sticker]</td><td>누끼 이미지, 테두리 이미지, 점수, 라벨, 카테고리를 가진 피사체 배열입니다.</td></tr>
+            <tr><td><code>StickerItem</code></td><td>편집용 배치 결과</td><td>Sticker에 position, scale, rotation을 결합한 최종 화면 데이터입니다.</td></tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section id="files">
+        <h2>주요 파일 사전</h2>
+        <p class="lead">파일을 열기 전에 역할을 빠르게 찾는 표입니다.</p>
+        <table>
+          <thead><tr><th>파일</th><th>무엇을 하는가</th></tr></thead>
+          <tbody>
+            <tr><td><b>AppRoute.swift</b><div class="path">Features/Home/AppRoute.swift</div></td><td>화면 종류와 화면 사이에 전달할 데이터를 정의합니다.</td></tr>
+            <tr><td><b>StickerClassifier.swift</b><div class="path">Features/Classification/StickerClassifier.swift</div></td><td>사진 라벨과 점수를 계산해 main, sub, decoration을 지정합니다.</td></tr>
+            <tr><td><b>LayoutSelect.swift</b><div class="path">Features/Editor/LayoutSelect.swift</div></td><td>큰 미리보기, 하단 3개 썸네일, 선택 인덱스와 레이아웃별 편집본을 관리합니다.</td></tr>
+            <tr><td><b>AnyLayoutPreview.swift</b><div class="path">Features/Editor/StickerLayouts/AnyLayoutPreview.swift</div></td><td>장수를 확인해 4~6장은 LayoutOptionPreview로, 나머지는 기본 미리보기로 보냅니다.</td></tr>
+            <tr><td><b>LayoutOptionPreview.swift</b><div class="path">Features/Editor/LayoutEngine/LayoutOptionPreview.swift</div></td><td>4~6장의 최종 미리보기 UI를 그립니다.</td></tr>
+            <tr><td><b>EditorLayoutCalculator.swift</b><div class="path">Features/Editor/EditViewComponents/EditorLayoutCalculator.swift</div></td><td>사진 수에 따라 Small, Medium, Large 계산기를 선택합니다.</td></tr>
+            <tr><td><b>MediumLayoutPlacement.swift</b><div class="path">Features/Editor/LayoutEngine/MediumLayoutPlacement.swift</div></td><td>4·5·6장 계산기로 연결하고 계산 결과를 StickerItem으로 변환합니다.</td></tr>
+            <tr><td><b>FixedStickerPlacementSupport.swift</b><div class="path">Features/Editor/LayoutEngine/FixedStickerPlacementSupport.swift</div></td><td>카테고리별 슬롯 연결, 크기 배율, 캔버스 경계 보정을 공통 처리합니다.</td></tr>
+            <tr><td><b>EditView.swift</b><div class="path">Features/Editor/EditView.swift</div></td><td>스티커 이동·크기·회전·장식과 정보 요소를 편집합니다.</td></tr>
+            <tr><td><b>EditedCanvasSnapshot.swift</b><div class="path">Features/Editor/EditViewComponents/EditedCanvasSnapshot.swift</div></td><td>저장된 편집 상태를 큰 미리보기와 썸네일에 다시 그립니다.</td></tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section id="edit-guide">
+        <h2>무엇을 바꿀 때 어디를 수정하나?</h2>
+        <div class="grid">
+          <article class="card"><h3>4장 위치를 바꾸고 싶다</h3><p><code>FourStickerPlacement.swift</code>의 option별 x, y, width를 수정합니다.</p></article>
+          <article class="card"><h3>5장·6장 위치를 바꾸고 싶다</h3><p>각각 <code>FiveStickerPlacement.swift</code>, <code>SixStickerPlacement.swift</code>를 수정합니다.</p></article>
+          <article class="card"><h3>main/sub/deco 크기 차이를 바꾸고 싶다</h3><p><code>FixedStickerPlacementSupport.swift</code>의 <code>categoryScale</code>만 조정합니다.</p></article>
+          <article class="card"><h3>미리보기 모양을 바꾸고 싶다</h3><p>4~6장은 <code>LayoutOptionPreview.swift</code>, 나머지는 <code>AnyLayoutPreview.swift</code>를 수정합니다.</p></article>
+          <article class="card"><h3>분류 기준을 바꾸고 싶다</h3><p><code>StickerClassifier.swift</code>의 라벨 점수와 장수별 main/sub 개수를 수정합니다.</p></article>
+          <article class="card"><h3>선택 화면 배치를 바꾸고 싶다</h3><p><code>LayoutSelect.swift</code>에서 큰 미리보기, 안내 문구, 썸네일 영역을 조정합니다.</p></article>
+        </div>
+      </section>
+
+      <footer>
+        C3_QA 프로젝트 구조 문서 · 최종 레이아웃 아키텍처 기준 · 2026-08-01
+      </footer>
+    </main>
+  </div>
+</body>
+</html>

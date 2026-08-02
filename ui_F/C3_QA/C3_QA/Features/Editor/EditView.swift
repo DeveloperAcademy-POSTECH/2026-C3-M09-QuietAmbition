@@ -38,6 +38,9 @@ struct EditedLayoutState: Hashable {
     var placedStickers: [StickerItem]
     var canvasSize: CGSize
     var decorationStyle: CanvasDecorationStyle = .none
+    var informationStyles: Set<CanvasDecorationStyle> = []
+    var informationPositions: [CanvasDecorationStyle: CGPoint] = [:]
+    var informationScales: [CanvasDecorationStyle: CGFloat] = [:]
 }
 
 enum CanvasDecorationStyle: String, CaseIterable, Hashable {
@@ -55,6 +58,9 @@ enum CanvasDecorationStyle: String, CaseIterable, Hashable {
     case smallLayoutStars
     case mediumLayoutStars
     case scrapbookDate
+    case tastyLabel
+    case afternoonLabel
+    case goodMorningLabel
 
     var title: String {
         switch self {
@@ -72,6 +78,9 @@ enum CanvasDecorationStyle: String, CaseIterable, Hashable {
         case .smallLayoutStars: return "작은별"
         case .mediumLayoutStars: return "큰별"
         case .scrapbookDate: return "날짜"
+        case .tastyLabel: return "맛있다"
+        case .afternoonLabel: return "어느 날 오후"
+        case .goodMorningLabel: return "좋은 아침"
         }
     }
 
@@ -91,6 +100,9 @@ enum CanvasDecorationStyle: String, CaseIterable, Hashable {
         case .smallLayoutStars: return "star.fill"
         case .mediumLayoutStars: return "sparkle"
         case .scrapbookDate: return "calendar"
+        case .tastyLabel: return "burst.fill"
+        case .afternoonLabel: return "oval.fill"
+        case .goodMorningLabel: return "bubble.fill"
         }
     }
 }
@@ -124,6 +136,9 @@ struct EditView: View {
     @State var decorationPickerFrame: CGRect = .zero
     @State var stickerRowFrame: CGRect = .zero
     @State var selectedDecorationStyle: CanvasDecorationStyle = .none
+    @State var selectedInformationStyles: Set<CanvasDecorationStyle> = []
+    @State var informationPositions: [CanvasDecorationStyle: CGPoint] = [:]
+    @State var informationScales: [CanvasDecorationStyle: CGFloat] = [:]
     @State private var showRevertAlert: Bool = false // [추가] '복귀 버튼' 클릭 시, Alert 표시 여부
     @Environment(\.dismiss) private var dismiss // [추가] fullScreenCover를 닫기 위한 dismiss
 
@@ -150,6 +165,9 @@ struct EditView: View {
 
         return placedStickers == editedLayoutState.placedStickers
             && selectedDecorationStyle == editedLayoutState.decorationStyle
+            && selectedInformationStyles == editedLayoutState.informationStyles
+            && informationPositions == editedLayoutState.informationPositions
+            && informationScales == editedLayoutState.informationScales
     }
     
     var body: some View {
@@ -172,7 +190,10 @@ struct EditView: View {
                         let state = EditedLayoutState(
                             placedStickers: placedStickers,
                             canvasSize: canvasGeoSize,
-                            decorationStyle: selectedDecorationStyle
+                            decorationStyle: selectedDecorationStyle,
+                            informationStyles: selectedInformationStyles,
+                            informationPositions: informationPositions,
+                            informationScales: informationScales
                         )
                         onCommit?(state)
                         dismiss()
@@ -197,6 +218,9 @@ struct EditView: View {
                     stickers: stickers,
                     selectedLayoutIndex: selectedLayoutIndex,
                     decorationStyle: selectedDecorationStyle,
+                    informationStyles: selectedInformationStyles,
+                    informationPositions: $informationPositions,
+                    informationScales: $informationScales,
                     selectedDate: selectedDate,
                     placedStickers: $placedStickers,
                     selectedStickerID: $selectedStickerID,
@@ -219,6 +243,7 @@ struct EditView: View {
                     stickerRowFrame: $stickerRowFrame,
                     draggingItem: $draggingItem,
                     selectedDecorationStyle: $selectedDecorationStyle,
+                    selectedInformationStyles: $selectedInformationStyles,
                     onWillChange: saveHistory
                 )
                 .onGeometryChange(for: CGRect.self) { proxy in
@@ -315,6 +340,9 @@ struct EditView: View {
         if let editedLayoutState {
             placedStickers = editedLayoutState.placedStickers
             selectedDecorationStyle = editedLayoutState.decorationStyle
+            selectedInformationStyles = editedLayoutState.informationStyles
+            informationPositions = editedLayoutState.informationPositions
+            informationScales = editedLayoutState.informationScales
         } else {
             placedStickers = EditorLayoutCalculator.makeStickerItems(
                 stickers: stickers,
@@ -332,6 +360,9 @@ struct EditView: View {
                 canvasSize: canvasGeoSize, // 실제 캔버스 크기 사용
                 selectedLayoutIndex: selectedLayoutIndex,
                 decorationStyle: selectedDecorationStyle,
+                informationStyles: selectedInformationStyles,
+                informationPositions: informationPositions,
+                informationScales: informationScales,
                 selectedDate: selectedDate,
                 cornerRadius: 0,
                 showsBorder: false
@@ -349,6 +380,9 @@ struct CanvasDecorationLayer: View {
     let cityName: String?
     let placedStickers: [StickerItem]
     let selectedDate: Date
+    var informationPosition: Binding<CGPoint>? = nil
+    var informationScale: Binding<CGFloat>? = nil
+    @State private var scaleAtGestureStart: CGFloat?
 
     var body: some View {
         ZStack {
@@ -375,6 +409,12 @@ struct CanvasDecorationLayer: View {
                 mediumLayoutStars
             case .scrapbookDate:
                 scrapbookDate
+            case .tastyLabel:
+                tastyLabel
+            case .afternoonLabel:
+                afternoonLabel
+            case .goodMorningLabel:
+                goodMorningLabel
             }
         }
         .frame(width: canvasSize.width, height: canvasSize.height)
@@ -389,8 +429,8 @@ struct CanvasDecorationLayer: View {
             EditorCanvasMetrics.stickerSize(for: canvasSize) * $0.scale
         } ?? canvasSize.width * 0.42
 
-        let width = min(canvasSize.width * 0.88, max(canvasSize.width * 0.36, baseSize * 1.32))
-        let height = min(canvasSize.height * 0.72, max(canvasSize.height * 0.25, baseSize * 1.16))
+        let width = min(canvasSize.width * 0.82, max(canvasSize.width * 0.42, baseSize * 1.18))
+        let height = min(canvasSize.height * 0.76, max(canvasSize.height * 0.34, baseSize * 1.48))
         return CGSize(width: width, height: height)
     }
 
@@ -461,7 +501,10 @@ struct CanvasDecorationLayer: View {
                         }
                 }
                 .shadow(color: .black.opacity(0.45), radius: 6, x: 0, y: 2)
-                .position(x: canvasSize.width / 2, y: canvasSize.height * 0.86)
+                .scaleEffect(informationScale?.wrappedValue ?? 1)
+                .position(resolvedInformationPosition(default: CGPoint(x: 0.5, y: 0.86)))
+                .gesture(informationDragGesture)
+                .simultaneousGesture(informationMagnifyGesture)
         }
     }
 
@@ -525,7 +568,124 @@ struct CanvasDecorationLayer: View {
             .foregroundColor(.white)
             .lineSpacing(max(1, canvasSize.width * 0.008))
             .shadow(color: .black.opacity(0.55), radius: max(2, canvasSize.width * 0.01), x: 0, y: 1)
-            .position(x: canvasSize.width / 2, y: canvasSize.height / 2)
+            .scaleEffect(informationScale?.wrappedValue ?? 1)
+            .position(resolvedInformationPosition(default: CGPoint(x: 0.5, y: 0.5)))
+            .gesture(informationDragGesture)
+            .simultaneousGesture(informationMagnifyGesture)
+    }
+
+    private func resolvedInformationPosition(default defaultPosition: CGPoint) -> CGPoint {
+        let normalizedPosition = informationPosition?.wrappedValue ?? defaultPosition
+        return CGPoint(
+            x: canvasSize.width * normalizedPosition.x,
+            y: canvasSize.height * normalizedPosition.y
+        )
+    }
+
+    private var informationDragGesture: some Gesture {
+        DragGesture(coordinateSpace: .named("editorCanvas"))
+            .onChanged { value in
+                guard informationPosition != nil,
+                      canvasSize.width > 0,
+                      canvasSize.height > 0 else { return }
+
+                informationPosition?.wrappedValue = CGPoint(
+                    x: min(max(value.location.x / canvasSize.width, 0.08), 0.92),
+                    y: min(max(value.location.y / canvasSize.height, 0.08), 0.92)
+                )
+            }
+    }
+
+    private var informationMagnifyGesture: some Gesture {
+        MagnifyGesture()
+            .onChanged { value in
+                guard informationScale != nil else { return }
+                let initialScale = scaleAtGestureStart ?? informationScale?.wrappedValue ?? 1
+                if scaleAtGestureStart == nil {
+                    scaleAtGestureStart = initialScale
+                }
+                informationScale?.wrappedValue = min(
+                    max(initialScale * value.magnification, 0.5),
+                    2.0
+                )
+            }
+            .onEnded { _ in
+                scaleAtGestureStart = nil
+            }
+    }
+
+    private var labelWidth: CGFloat {
+        min(canvasSize.width * 0.68, canvasSize.height * 0.62)
+    }
+
+    private var labelPosition: CGPoint {
+        CGPoint(x: canvasSize.width / 2, y: canvasSize.height * 0.20)
+    }
+
+    private var tastyLabel: some View {
+        ZStack {
+            DecorationBurstShape(points: 18, innerRatio: 0.72)
+                .fill(
+                    LinearGradient(
+                        colors: [.yellow, Color.yellow.opacity(0.45), .yellow],
+                        startPoint: .top,
+                        endPoint: .bottom
+                    )
+                )
+
+            Text("맛있다")
+                .font(.system(size: max(18, labelWidth * 0.15), weight: .black, design: .rounded))
+                .foregroundStyle(.black)
+        }
+        .frame(width: labelWidth, height: labelWidth * 0.52)
+        .rotationEffect(.degrees(-3))
+        .shadow(color: .black.opacity(0.18), radius: 3, x: 0, y: 2)
+        .position(labelPosition)
+    }
+
+    private var afternoonLabel: some View {
+        Text("어느 날 오후")
+            .font(.system(size: max(16, labelWidth * 0.105), weight: .black, design: .rounded))
+            .tracking(max(1, labelWidth * 0.012))
+            .foregroundStyle(Color(red: 0.78, green: 0.22, blue: 0.24))
+            .frame(width: labelWidth, height: labelWidth * 0.36)
+            .background {
+                Capsule()
+                    .fill(Color(red: 0.53, green: 0.86, blue: 0.93))
+                    .overlay {
+                        Capsule()
+                            .stroke(Color(red: 0.78, green: 0.22, blue: 0.24), lineWidth: max(5, labelWidth * 0.035))
+                    }
+            }
+            .rotationEffect(.degrees(2))
+            .shadow(color: .black.opacity(0.18), radius: 3, x: 0, y: 2)
+            .position(labelPosition)
+    }
+
+    private var goodMorningLabel: some View {
+        ZStack {
+            Capsule()
+                .fill(Color(red: 0.48, green: 0.94, blue: 0.79))
+                .frame(width: labelWidth, height: labelWidth * 0.34)
+
+            Text("좋은 아침  ★")
+                .font(.system(size: max(16, labelWidth * 0.105), weight: .black, design: .rounded))
+                .foregroundStyle(.black)
+
+            Circle()
+                .fill(Color(red: 0.48, green: 0.94, blue: 0.79))
+                .frame(width: labelWidth * 0.09, height: labelWidth * 0.09)
+                .offset(x: -labelWidth * 0.35, y: labelWidth * 0.23)
+
+            Circle()
+                .fill(Color(red: 0.48, green: 0.94, blue: 0.79))
+                .frame(width: labelWidth * 0.035, height: labelWidth * 0.035)
+                .offset(x: -labelWidth * 0.43, y: labelWidth * 0.30)
+        }
+        .frame(width: labelWidth, height: labelWidth * 0.52)
+        .rotationEffect(.degrees(-2))
+        .shadow(color: .black.opacity(0.15), radius: 3, x: 0, y: 2)
+        .position(labelPosition)
     }
 
     private var starDustItems: [(x: CGFloat, y: CGFloat, size: CGFloat, opacity: Double, rotation: Angle, color: Color)] {
@@ -638,6 +798,32 @@ struct CanvasDecorationLayer: View {
     }
 }
 
+private struct DecorationBurstShape: Shape {
+    let points: Int
+    let innerRatio: CGFloat
+
+    func path(in rect: CGRect) -> Path {
+        let center = CGPoint(x: rect.midX, y: rect.midY)
+        let outerRadiusX = rect.width / 2
+        let outerRadiusY = rect.height / 2
+        let count = max(points, 4) * 2
+        var path = Path()
+
+        for index in 0..<count {
+            let angle = -CGFloat.pi / 2 + CGFloat(index) * 2 * .pi / CGFloat(count)
+            let radius = index.isMultiple(of: 2) ? 1 : innerRatio
+            let point = CGPoint(
+                x: center.x + cos(angle) * outerRadiusX * radius,
+                y: center.y + sin(angle) * outerRadiusY * radius
+            )
+            index == 0 ? path.move(to: point) : path.addLine(to: point)
+        }
+
+        path.closeSubpath()
+        return path
+    }
+}
+
 private enum PaletteColorExtractor {
     static func colors(from placedStickers: [StickerItem], maxCount: Int = 6) -> [Color] {
         var buckets: [Int: (count: Int, red: CGFloat, green: CGFloat, blue: CGFloat)] = [:]
@@ -730,80 +916,103 @@ private struct FruitFrameView: View {
     }
 
     private var tomatoFrame: some View {
-        ZStack {
-            sketchFrame(color: .red, accent: .pink)
-            ForEach(0..<7, id: \.self) { index in
-                LeafDoodleShape()
-                    .stroke(Color.green.opacity(0.92), style: StrokeStyle(lineWidth: max(2, frameSize.width * 0.012), lineCap: .round, lineJoin: .round))
-                    .frame(width: frameSize.width * 0.13, height: frameSize.height * 0.095)
-                    .rotationEffect(.degrees(Double(index) * 22 - 66))
-                    .position(x: frameSize.width * 0.5, y: frameSize.height * 0.035)
-            }
-            ForEach(0..<5, id: \.self) { index in
-                Circle()
-                    .fill(Color.red.opacity(index.isMultiple(of: 2) ? 0.3 : 0.18))
-                    .frame(width: frameSize.width * 0.055, height: frameSize.width * 0.055)
-                    .position(tomatoDotPosition(index))
-            }
-        }
+        photoFrame(
+            primary: .red,
+            accent: .pink,
+            fruitSymbol: "🍅",
+            decorationColors: [.yellow, .white]
+        )
     }
 
     private var watermelonFrame: some View {
-        ZStack {
-            sketchFrame(color: .green, accent: .mint)
-            SketchedRoundedRectangle(wobble: 0.04)
-                .stroke(Color.red.opacity(0.78), style: StrokeStyle(lineWidth: max(2, frameSize.width * 0.018), lineCap: .round, lineJoin: .round))
-                .padding(max(8, frameSize.width * 0.06))
-            ForEach(0..<12, id: \.self) { index in
-                SeedShape()
-                    .fill(Color.black.opacity(0.62))
-                    .frame(width: frameSize.width * 0.022, height: frameSize.height * 0.043)
-                    .rotationEffect(.degrees(index.isMultiple(of: 2) ? -24 : 19))
-                    .position(seedPosition(index))
-            }
-        }
+        photoFrame(
+            primary: .green,
+            accent: .red,
+            fruitSymbol: "🍉",
+            decorationColors: [.pink, .white]
+        )
     }
 
     private var grapeFrame: some View {
-        ZStack {
-            sketchFrame(color: .purple, accent: .indigo)
-            ForEach(0..<18, id: \.self) { index in
-                Circle()
-                    .stroke(index.isMultiple(of: 2) ? Color.purple.opacity(0.88) : Color.indigo.opacity(0.76), lineWidth: max(2, frameSize.width * 0.01))
-                    .background {
-                        Circle()
-                            .fill(index.isMultiple(of: 3) ? Color.purple.opacity(0.22) : Color.indigo.opacity(0.16))
-                    }
-                    .frame(width: frameSize.width * 0.074, height: frameSize.width * 0.074)
-                    .position(grapePosition(index))
-            }
-            LeafDoodleShape()
-                .stroke(Color.green.opacity(0.78), style: StrokeStyle(lineWidth: max(2, frameSize.width * 0.012), lineCap: .round, lineJoin: .round))
-                .frame(width: frameSize.width * 0.14, height: frameSize.height * 0.09)
-                .rotationEffect(.degrees(-22))
-                .position(x: frameSize.width * 0.5, y: frameSize.height * 0.025)
-        }
+        photoFrame(
+            primary: .purple,
+            accent: .indigo,
+            fruitSymbol: "🍇",
+            decorationColors: [.mint, .white]
+        )
     }
 
     private var lemonFrame: some View {
+        photoFrame(
+            primary: .yellow,
+            accent: .orange,
+            fruitSymbol: "🍋",
+            decorationColors: [.yellow, .white]
+        )
+    }
+
+    private func photoFrame(
+        primary: Color,
+        accent: Color,
+        fruitSymbol: String,
+        decorationColors: [Color]
+    ) -> some View {
         ZStack {
-            sketchFrame(color: .yellow, accent: .orange)
-            SketchedRoundedRectangle(wobble: 0.035)
-                .stroke(Color.white.opacity(0.78), style: StrokeStyle(lineWidth: max(2, frameSize.width * 0.014), lineCap: .round, lineJoin: .round))
-                .padding(max(8, frameSize.width * 0.058))
-            ForEach(0..<8, id: \.self) { index in
-                Path { path in
-                    path.move(to: CGPoint(x: frameSize.width * 0.5, y: frameSize.height * 0.5))
-                    path.addLine(to: lemonSegmentPoint(index))
-                }
-                .stroke(Color.white.opacity(0.48), style: StrokeStyle(lineWidth: max(1.2, frameSize.width * 0.006), lineCap: .round))
+            // 참고 이미지처럼 두께감 있는 손그림 사각 프레임을 겹쳐 그립니다.
+            SketchedRoundedRectangle(wobble: 0.025)
+                .stroke(
+                    primary.opacity(0.96),
+                    style: StrokeStyle(
+                        lineWidth: max(6, frameSize.width * 0.038),
+                        lineCap: .round,
+                        lineJoin: .round
+                    )
+                )
+
+            SketchedRoundedRectangle(wobble: 0.014)
+                .stroke(
+                    accent.opacity(0.68),
+                    style: StrokeStyle(
+                        lineWidth: max(2, frameSize.width * 0.012),
+                        lineCap: .round,
+                        lineJoin: .round,
+                        dash: [max(3, frameSize.width * 0.018), max(2, frameSize.width * 0.012)]
+                    )
+                )
+                .padding(max(4, frameSize.width * 0.018))
+
+            Text(fruitSymbol)
+                .font(.system(size: max(34, frameSize.width * 0.19)))
+                .shadow(color: .black.opacity(0.22), radius: 2, x: 0, y: 2)
+                .position(x: frameSize.width * 0.5, y: frameSize.height * 0.055)
+
+            ForEach(Array(photoFrameDecorationPoints.enumerated()), id: \.offset) { index, point in
+                DecorationStarShape()
+                    .fill(decorationColors[index % decorationColors.count])
+                    .frame(
+                        width: frameSize.width * point.size,
+                        height: frameSize.width * point.size
+                    )
+                    .rotationEffect(.degrees(Double(index * 17) - 24))
+                    .shadow(color: .black.opacity(0.16), radius: 1, x: 0, y: 1)
+                    .position(
+                        x: frameSize.width * point.x,
+                        y: frameSize.height * point.y
+                    )
             }
-            LeafDoodleShape()
-                .stroke(Color.green.opacity(0.86), style: StrokeStyle(lineWidth: max(2, frameSize.width * 0.012), lineCap: .round, lineJoin: .round))
-                .frame(width: frameSize.width * 0.17, height: frameSize.height * 0.08)
-                .rotationEffect(.degrees(-24))
-                .position(x: frameSize.width * 0.78, y: frameSize.height * 0.08)
         }
+    }
+
+    private var photoFrameDecorationPoints: [(x: CGFloat, y: CGFloat, size: CGFloat)] {
+        [
+            (0.03, 0.31, 0.045),
+            (0.08, 0.43, 0.032),
+            (0.04, 0.58, 0.055),
+            (0.10, 0.72, 0.038),
+            (0.17, 0.91, 0.052),
+            (0.31, 0.96, 0.032),
+            (0.82, 0.93, 0.044)
+        ]
     }
 
     private func sketchFrame(color: Color, accent: Color) -> some View {

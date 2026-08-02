@@ -71,6 +71,9 @@ struct LayoutText: View {
                             canvasSize: editedLayoutState.canvasSize,
                             selectedLayoutIndex: selectedLayoutIndex,
                             decorationStyle: editedLayoutState.decorationStyle,
+                            informationStyles: editedLayoutState.informationStyles,
+                            informationPositions: editedLayoutState.informationPositions,
+                            informationScales: editedLayoutState.informationScales,
                             selectedDate: selectedDate
                         )
                         .scaleEffect(previewWidth / editedLayoutState.canvasSize.width)
@@ -206,6 +209,9 @@ struct LayoutText: View {
                     canvasSize: editedLayoutState.canvasSize,
                     selectedLayoutIndex: selectedLayoutIndex,
                     decorationStyle: editedLayoutState.decorationStyle,
+                    informationStyles: editedLayoutState.informationStyles,
+                    informationPositions: editedLayoutState.informationPositions,
+                    informationScales: editedLayoutState.informationScales,
                     selectedDate: selectedDate,
                     cornerRadius: 0,
                     showsBorder: false

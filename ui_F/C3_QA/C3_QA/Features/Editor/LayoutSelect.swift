@@ -100,25 +100,16 @@ struct LayoutSelect: View {
                         // 원본을 항상 아래에 깔아두고 편집본을 opacity로만 토글하여
                         // 롱 프레스 중에도 뷰 트리 구조가 바뀌지 않게 해 제스처가 취소되지 않도록 합니다.
                         ZStack {
-                            if stickers.count <= 3 || stickers.count >= 7 {
-                                AnyLayoutPreview(
-                                    backgroundState: backgroundState,
-                                    stickers: stickers,
-                                    optionIndex: selectedLayoutIndex,
-                                    previewWidth: mainPreviewWidth,
-                                    cornerRadius: 16,
-                                    showsBorder: false
-                                )
-                            } else {
-                                LayoutOptionPreview(
-                                    backgroundState: backgroundState,
-                                    stickers: stickers,
-                                    optionIndex: selectedLayoutIndex,
-                                    previewWidth: mainPreviewWidth,
-                                    cornerRadius: 16,
-                                    showsBorder: false
-                                )
-                            }
+                            // 하단 썸네일과 같은 미리보기 컴포넌트를 사용해
+                            // 사진 장수와 관계없이 동일한 배치 로직으로 렌더링합니다.
+                            AnyLayoutPreview(
+                                backgroundState: backgroundState,
+                                stickers: stickers,
+                                optionIndex: selectedLayoutIndex,
+                                previewWidth: mainPreviewWidth,
+                                cornerRadius: 16,
+                                showsBorder: false
+                            )
 
                             // 편집본이 있으면 원본 위에 겹쳐 보여주고, 롱 프레스 중에는 숨겨 원본을 노출합니다.
                             if let edited = editedStates[selectedLayoutIndex],
@@ -129,6 +120,9 @@ struct LayoutSelect: View {
                                     canvasSize: edited.canvasSize,
                                     selectedLayoutIndex: selectedLayoutIndex,
                                     decorationStyle: edited.decorationStyle,
+                                    informationStyles: edited.informationStyles,
+                                    informationPositions: edited.informationPositions,
+                                    informationScales: edited.informationScales,
                                     selectedDate: selectedDate,
                                     cornerRadius: 0,
                                     showsBorder: false
