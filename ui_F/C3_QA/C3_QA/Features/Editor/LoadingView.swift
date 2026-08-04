@@ -33,7 +33,7 @@ struct LoadingView: View {
     var body: some View {
             ZStack {
                 // 0. 앱 전체 배경색 (원하는 색상으로 변경 가능합니다)
-                Color(.black)
+                Color.appBackground
                     .ignoresSafeArea()
                 
                 // 2. 버튼 클릭 후: 애니메이션 진행 화면

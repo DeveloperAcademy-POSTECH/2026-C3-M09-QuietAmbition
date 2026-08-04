@@ -33,7 +33,7 @@ struct DailyCollectionListView: View {
 
     var body: some View {
         ZStack {
-            Color.black.ignoresSafeArea()
+            Color.appBackground.ignoresSafeArea()
 
             VStack(spacing: 0) {
                 if diaries.isEmpty {
@@ -60,28 +60,15 @@ struct DailyCollectionListView: View {
             /// 기록이 없을 때는 아예 달력 아이콘이 안 뜨게 함.
             if !diaries.isEmpty {
                 ToolbarItem(placement: .navigationBarTrailing) {
-                    
                     Button {
-                        
                         isShowingMonthPicker = true
-                        
                     } label: {
+                        /// 툴바가 뒤로가기 버튼과 같은 44pt 원을 직접 그려주므로
+                        /// 여기서는 아이콘 크기만 다른 화면과 맞춘다.
                         Image(systemName: "calendar")
-                            // [수정] 캘린더 버튼을 리퀴드 글래스 효과로 수정
-                            .font(.title3)
-                            .foregroundStyle(.white)
-                            .frame(width: 46, height: 46)
-                        
-                            .contentShape(Circle()) // 터치 가능 영역 원형으로 지정
+                            .glassCircleToolbarIcon()
                     }
-                    .buttonStyle(.plain)
-                    // [수정] 원형 Liquid Glass를 직접 적용 (하단의 툴바 아이템 배경 때문)
-                    .glassEffect(.regular.interactive(),
-                                in: Circle())
-            }
-            // ToolbarItem 바깥에 자동으로 생기는 타원형 Glass 배경을 숨김
-            .sharedBackgroundVisibility(.hidden)
-            
+                }
             }
         }
         .sheet(isPresented: $isShowingMonthPicker) {
@@ -92,6 +79,7 @@ struct DailyCollectionListView: View {
                 maximumDate: maximumDate
             )
             .presentationDetents([.height(300)])
+            .presentationBackground(Color.appBackground)
         }
     }
     
@@ -112,21 +100,9 @@ struct DailyCollectionListView: View {
                 .font(.caption)
                 .foregroundStyle(.white.opacity(0.8))
             
-            Button {
+            PrimaryCTAButton(title: "하루 한 장 만들기") {
                 path.append(.dailyDateSelectionView)
-            } label: {
-                Text("하루 한 장 만들기")
-                    .font(.title3)
-                    .bold()
-                    .foregroundStyle(.black)
-                    .frame(width: 346, height: 53)
-                    .background(.white)
-                    .clipShape(
-                        RoundedRectangle(cornerRadius: 30)
-                        )
             }
-            .buttonStyle(.plain)
-            .padding(.top, 10)
             
             Spacer()
         }

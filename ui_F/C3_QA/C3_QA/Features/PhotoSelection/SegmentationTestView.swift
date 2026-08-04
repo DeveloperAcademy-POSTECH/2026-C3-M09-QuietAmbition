@@ -65,7 +65,7 @@ struct SegmentationTestView: View {
                 }
             }
         }
-        .background(Color(.black))
+        .background(Color.appBackground)
     }
 }
 

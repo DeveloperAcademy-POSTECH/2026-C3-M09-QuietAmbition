@@ -39,7 +39,7 @@ struct ClassificationTestView: View {
                 }
             }
         }
-        .background(Color.black)
+        .background(Color.appBackground)
     }
 
     private func categoryName(for category: Sticker.StickerCategory) -> String {

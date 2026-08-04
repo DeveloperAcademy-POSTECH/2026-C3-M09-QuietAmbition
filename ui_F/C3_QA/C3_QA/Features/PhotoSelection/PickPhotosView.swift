@@ -90,11 +90,11 @@ struct PickPhotosView: View {
             }
             .padding(.horizontal, 34)
             .padding(.top, 20)
-            .padding(.bottom, isStickerPhotoPicked ? 60 : 80)
+            .padding(.bottom, isStickerPhotoPicked ? 70 : 92)
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .navigationTitle("오늘의 사진 선택")
             .navigationBarTitleDisplayMode(.inline)
-            .background(.black)
+            .background(Color.appBackground)
             
             if isBackgrundPhotoPicked {
                 VStack {
@@ -106,7 +106,10 @@ struct PickPhotosView: View {
                             .foregroundStyle(.white.opacity(0.8))
                     }
                     
-                    Button {
+                    PrimaryCTAButton(
+                        title: "하루 한 장 생성 시작하기",
+                        isEnabled: isStickerPhotoPicked && newStickerImages.count == stickerImageDatas.count
+                    ) {
                         stickers = []
 
                         Task {
@@ -138,17 +141,7 @@ struct PickPhotosView: View {
                                 }
                             }
                         }
-
-                    } label: {
-                        Text("하루 한 장 생성 시작하기")
-                            .font(.title3.bold())
-                            .frame(maxWidth: .infinity, maxHeight: 40)
                     }
-                    .buttonStyle(.borderedProminent)
-                    .padding(.horizontal, 34)
-                    .tint(.white)
-                    .foregroundStyle(isStickerPhotoPicked ? Color(hue: 0, saturation: 0, brightness: 0.15) : Color(hue: 2.4, saturation: 0.03, brightness: 0.58))
-                    .disabled(newStickerImages.count != stickerImageDatas.count || !isStickerPhotoPicked)
                 }
             }
         }
