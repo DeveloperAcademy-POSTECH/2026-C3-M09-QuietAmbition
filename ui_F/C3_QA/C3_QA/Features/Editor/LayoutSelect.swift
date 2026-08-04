@@ -212,7 +212,7 @@ struct LayoutSelect: View {
             }
 
             // 선택한 레이아웃 번호를 가지고 다음 화면으로 이동하는 버튼입니다.
-            Button {
+            PrimaryCTAButton(title: "선택하기") {
                 path.append(.layoutTextView(
                     backgroundState: backgroundState,
                     stickers: stickers,
@@ -221,20 +221,10 @@ struct LayoutSelect: View {
                     editedLayoutState: editedStates[selectedLayoutIndex],
                     selectedDate: selectedDate
                 ))
-            } label: {
-                Text("선택하기")
-                    .font(.title3.bold())
-                    .frame(maxWidth: .infinity, maxHeight: 40)
             }
-            .buttonStyle(.borderedProminent)
-            .padding(.horizontal, 28)
-            .padding(.top, 12)
-            .padding(.bottom, 20)
-            .tint(.white)
-            .foregroundStyle(.black)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background(Color.black)
+        .background(Color.appBackground)
         .navigationTitle("레이아웃 선택")
         .navigationBarTitleDisplayMode(.inline)
         .navigationBarBackButtonHidden(true)

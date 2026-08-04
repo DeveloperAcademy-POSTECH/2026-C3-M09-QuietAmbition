@@ -27,7 +27,7 @@ struct DailyCollectionDetailView: View {
 
     var body: some View {
         ZStack {
-            Color.black.ignoresSafeArea()
+            Color.appBackground.ignoresSafeArea()
 
             VStack(spacing: 0) {
                 TabView(selection: $selectedIndex) {
@@ -154,7 +154,7 @@ private struct DailyCollectionDetailContentView: View {
             
             ///옆쪽 배경을 눌렀을 때도 키보드가 내려감
             .background {
-                Color.black
+                Color.appBackground
                     .contentShape(Rectangle())
                     .onTapGesture {
                         isDescriptionFocused = false
@@ -186,7 +186,7 @@ private struct DailyCollectionDetailContentView: View {
                 .padding(.horizontal, 28)
                 .padding(.top, 8)
                 .padding(.bottom, 2)
-                .background(Color.black)
+                .background(Color.appBackground)
             }
         }
         
@@ -220,11 +220,10 @@ private struct DailyCollectionDetailContentView: View {
                             Label("삭제", systemImage: "trash")
                         }
                     } label: {
+                        /// 툴바가 뒤로가기 버튼과 같은 44pt 원을 직접 그려주므로
+                        /// 여기서는 아이콘 크기만 홈 화면의 '...'과 맞춘다.
                         Image(systemName: "ellipsis")
-                            .font(.title2)
-                            .foregroundStyle(.white)
-                            .frame(width: 44, height: 44)
-                            .contentShape(Rectangle())
+                            .glassCircleToolbarIcon()
                     }
                 }
             }
@@ -253,32 +252,20 @@ private struct DailyCollectionDetailContentView: View {
         Button {
             cancelEditing()
         } label: {
-            Text("취소")
-                .font(.title3)
-                .bold()
-                .foregroundStyle(.white)
-                .frame(maxWidth: .infinity)
-                .frame(height: 53)
-                .background(Color.white.opacity(0.08))
-                .clipShape(RoundedRectangle(cornerRadius: 30))
+            PrimaryCTAButtonLabel(title: "취소", style: .secondary)
         }
+        .buttonStyle(PrimaryCTAButtonStyle())
     }
-    
+
     // [+ 추가 2] 저장 버튼
     private var saveDescriptionButton: some View {
         Button {
             // 기존에 있던 저장 함수를 그대로 사용
             saveDescription()
         } label: {
-            Text("저장")
-                .font(.title3)
-                .bold()
-                .foregroundStyle(.black)
-                .frame(maxWidth: .infinity)
-                .frame(height: 53)
-                .background(.white)
-                .clipShape(RoundedRectangle(cornerRadius: 30))
+            PrimaryCTAButtonLabel(title: "저장", style: .primary)
         }
+        .buttonStyle(PrimaryCTAButtonStyle())
     }
     
     

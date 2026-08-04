@@ -45,7 +45,7 @@ struct OnboardingView: View {
             .padding(.top, 76)
         }
         .ignoresSafeArea(edges: .top)
-        .background(.black)
+        .background(Color.appBackground)
     }
 }
 
@@ -110,17 +110,9 @@ struct onboardingThirdPage: View {
             CarouselView(images: onboardingImages)
                 .padding(.top, 2)
             Spacer()
-            Button {
+            PrimaryCTAButton(title: "나만의 하루 한 장 만들기") {
                 isFirstLaunch = false
-            } label: {
-                Text("나만의 하루 한 장 만들기")
-                    .font(.title3.bold())
-                    .frame(maxWidth: .infinity, maxHeight: 40)
             }
-            .buttonStyle(.borderedProminent)
-            .padding(.horizontal, 28)
-            .tint(.white)
-            .foregroundStyle(.black)
         }
     }
 }
