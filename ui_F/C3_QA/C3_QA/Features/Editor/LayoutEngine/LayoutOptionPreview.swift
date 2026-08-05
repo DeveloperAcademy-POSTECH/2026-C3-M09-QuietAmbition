@@ -34,8 +34,10 @@ struct LayoutOptionPreview: View {
 
     var body: some View {
         ZStack {
-            Color.black
-            backgroundImage
+            BackgroundCanvasImage(
+                state: backgroundState,
+                canvasSize: canvasSize
+            )
 
             ForEach(placedStickers.reversed()) { item in
                 Image(uiImage: stickerImage(for: item.sticker))
@@ -57,18 +59,6 @@ struct LayoutOptionPreview: View {
                 RoundedRectangle(cornerRadius: cornerRadius)
                     .stroke(Color.white, lineWidth: previewWidth > 100 ? 5 : 2)
             }
-        }
-    }
-
-    @ViewBuilder
-    private var backgroundImage: some View {
-        if let imageData = backgroundState.imageData,
-           let uiImage = UIImage(data: imageData) {
-            Image(uiImage: uiImage)
-                .resizable()
-                .aspectRatio(contentMode: .fill)
-                .frame(width: previewWidth, height: previewHeight)
-                .clipped()
         }
     }
 

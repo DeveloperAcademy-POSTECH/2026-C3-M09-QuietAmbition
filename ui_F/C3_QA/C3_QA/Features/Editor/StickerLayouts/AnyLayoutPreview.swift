@@ -70,8 +70,10 @@ struct AnyLayoutPreview: View {
     // EditorLayoutCalculator가 계산해준 placedStickers를 그대로 그린다.
     private var defaultLayoutPreview: some View {
         ZStack {
-            Color.black
-            backgroundImage
+            BackgroundCanvasImage(
+                state: backgroundState,
+                canvasSize: canvasSize
+            )
 
             ForEach(placedStickers.reversed()) { item in
                 Image(uiImage: stickerImage(for: item.sticker))
@@ -92,19 +94,4 @@ struct AnyLayoutPreview: View {
         sticker.isStroke ? sticker.imageWithStroke : sticker.imageWithoutStroke
     }
 
-    @ViewBuilder
-    private var backgroundImage: some View {
-        if let imageData = backgroundState.imageData,
-           let uiImage = UIImage(data: imageData) {
-            backgroundPhoto(uiImage)
-        }
-    }
-
-    private func backgroundPhoto(_ uiImage: UIImage) -> some View {
-        Image(uiImage: uiImage)
-            .resizable()
-            .aspectRatio(contentMode: .fill)
-            .frame(width: previewWidth, height: previewHeight)
-            .clipped()
-    }
 }
