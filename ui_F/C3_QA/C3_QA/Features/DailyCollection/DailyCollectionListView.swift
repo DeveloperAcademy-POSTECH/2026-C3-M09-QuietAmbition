@@ -49,6 +49,15 @@ struct DailyCollectionListView: View {
             }
         }
         .navigationBarTitleDisplayMode(.inline)
+        
+        // [+ 추가] 네비게이션 바의 배경을 화면과 같은 색으로 지정 + 리스트가 네비게이션 바 뒤로 비치지 않게 함
+        .toolbarBackground(Color.appBackground, for: .navigationBar)
+        // [+ 추가] 스크롤 위치와 상관없이 네비게이션 바 배경을 항상 표시 + 스크롤 시 투명한 상태 x
+        .toolbarBackground(.visible, for: .navigationBar)
+        // [+ 추가] 어두운 배경에서 시스템 요소가 밝은 색상으로 표시되도록 설정
+        .toolbarColorScheme(.dark, for: .navigationBar)
+        
+        
         .toolbar {
             
             ToolbarItem(placement: .principal) {
