@@ -46,7 +46,7 @@ struct DailyCollectionDescriptionView: View {
         .padding(.vertical, 16) /// 텍스트 박스 여백 조율
         .background(.white.opacity(0.08))
         .clipShape(RoundedRectangle(cornerRadius: 15)) /// 상단 이미지의 곡률과 동일하게 조정
-        .frame(minHeight: 120, alignment: .top)
+        .frame(height: 180, alignment: .top) // [+ 수정] 텍스트 박스 높이 고정 + 표시 범위를 넘어가는 텍스트는 박스 내부에서 스크롤
         .focused(isDescriptionFocused)
 
     }
@@ -55,12 +55,23 @@ struct DailyCollectionDescriptionView: View {
     private var descriptionText: some View {
         Group {
             if let description, !description.isEmpty {
-                Text(description)
-                    .font(.body)
-                    .foregroundStyle(.white)
-                    .lineSpacing(10)
-                    .multilineTextAlignment(.center)
-                    .padding(.horizontal, 4)
+                
+                // [+ 수정] 텍스트 부분만 스크롤이 되게끔 수정
+                ScrollView(.vertical) {
+                    Text(description)
+                        .font(.body)
+                        .foregroundStyle(.white)
+                        .lineSpacing(10)
+                        .multilineTextAlignment(.center)
+                    
+                        .lineLimit(nil)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .frame(maxWidth: .infinity)
+                        .padding(.horizontal, 4)
+                    }
+                .frame(height: 180)
+                .scrollIndicators(.hidden)
+
             } else {
                 Text("작성된 기록이 없습니다.")
                     .font(.caption)

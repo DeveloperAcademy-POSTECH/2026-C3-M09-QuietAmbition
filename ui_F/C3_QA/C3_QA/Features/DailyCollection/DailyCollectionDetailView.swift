@@ -105,40 +105,31 @@ private struct DailyCollectionDetailContentView: View {
     
 
     var body: some View {
-        ScrollViewReader { proxy in ///ScrollViewReader: 텍스트 박스 위치로 화면 자동 이동
             
-            /// 사진 영역 고정
-            VStack(spacing: 20) {
-                DailyCollectionDetailImageView(
-                    diary: diary
+        /// 사진 영역 고정
+        VStack(spacing: 20) {
+            DailyCollectionDetailImageView(
+                diary: diary
+            )
+            .padding(.horizontal, 32)
+            .padding(.top, 28)
+                
+            .onTapGesture {
+                isDescriptionFocused = false
+            }
+
+                DailyCollectionDescriptionView(
+                    description: diary.diaryText,
+                    editedDescription: $editedDescription,
+                    isEditingDescription: $isEditingDescription,
+                    isDescriptionFocused: $isDescriptionFocused, /// 키보드 입력 포커스 값을 수정 페이지에 넘겨줌
                 )
                 .padding(.horizontal, 32)
-                .padding(.top, 28)
-                
-                .onTapGesture {
-                    isDescriptionFocused = false
-                }
-                
-            ScrollView {
-                    DailyCollectionDescriptionView(
-                        description: diary.diaryText,
-                        editedDescription: $editedDescription,
-                        isEditingDescription: $isEditingDescription,
-                        isDescriptionFocused: $isDescriptionFocused, /// 키보드 입력 포커스 값을 수정 페이지에 넘겨줌
-                    )
-                    /// ScrollReader가 View의 위치를 찾을 수 있도록 id 값을 제공
-                    .id("descriptionEditor")
-                    .padding(.horizontal, 32)
-                    .padding(.top, 28)
-                    /// 수정 모드일 때 아래쪽 여백을 추가
+                .padding(.top, 28)/// 수정 모드일 때 아래쪽 여백을 추가
+            
+                // [+ 추가] 남아 있는 세로 공간을 채워 화면 구성 고정
+                Spacer(minLength: 0)
                     
-                    /// 콘텐츠 안에 여백 추가함
-                    if isEditingDescription {
-                        Color.clear
-                            .frame(height: 200)
-                    }
-                
-                }
                 /// [추가] 저장된 이미지가 정상적으로 UIImage로 변환되면 이미지 저장 / 공유 버튼을 화면에 보여줌
                 /// [+ 수정] 텍스트 수정 모드에서 버튼이 뜨지 않게 함.
                 if !isEditingDescription, let finalImage {
@@ -147,10 +138,8 @@ private struct DailyCollectionDetailContentView: View {
                         .padding(.bottom, 24)
                 }
                 
+            }.frame(maxWidth: .infinity, maxHeight: .infinity)
                 
-                
-            }
-            .scrollDismissesKeyboard(.interactively)
             
             ///옆쪽 배경을 눌렀을 때도 키보드가 내려감
             .background {
@@ -160,20 +149,6 @@ private struct DailyCollectionDetailContentView: View {
                         isDescriptionFocused = false
                     }
             }
-            .onChange(of: isDescriptionFocused) { _, isFocused in
-                guard isFocused else { return } /// 수정 상태가 아닐 때는 자동 스크롤 비활성화
-                
-                /// 키보드가 나타나 레이아웃이 조정된 다음 스크롤
-                DispatchQueue.main.asyncAfter(deadline: .now()) {
-                    /// 화면 스크롤 이동을 자연스럽게 하는 애니메이션 효과
-                    withAnimation(.easeInOut) {
-                        proxy.scrollTo("descriptionEditor", anchor: .top
-                        ) /// descriptionEditor id의 위치로 이동
-                        /// anchor: -> 이동하는 화면의 기준을 어디로 잡을지 결정하는 값
-                    }
-                }
-            }
-        }
         
         // [+ 수정] 취소/저장 버튼을 ScrollView 바깥으로 배치
         .safeAreaInset(edge: .bottom, spacing: 0) {
