@@ -140,6 +140,7 @@ struct DetailView: View {
         Image(uiImage: finalImage)
             .resizable()
             .scaledToFit()
+            .clipShape(RoundedRectangle(cornerRadius: 15)) // [+ 추가] 모서리 곡선 적용
 //        } else {
 //            AnyLayoutPreview(
 //                backgroundState: backgroundState,
