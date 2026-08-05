@@ -11,13 +11,25 @@ struct DailyDateSelectionView: View {
     @Binding var path: [AppRoute]
     let diaries: [Diary]
 
-    @StateObject private var viewModel = DailyDateSelectionViewModel()
+    @StateObject private var viewModel: DailyDateSelectionViewModel
     @State private var scrollMonthID: String?
 
     private let weekdaySymbols = ["MON", "TUE", "WED", "THU", "FRI", "SAT", "SUN"]
     private let calendarPageSpacing: CGFloat = 16
     private let calendarRowHeight: CGFloat = 60
     private let calendarRowSpacing: CGFloat = 20
+
+    init(path: Binding<[AppRoute]>, diaries: [Diary]) {
+        self._path = path
+        self.diaries = diaries
+        self._viewModel = StateObject(
+            wrappedValue: DailyDateSelectionViewModel(diaries: diaries)
+        )
+    }
+
+    private var diaryIDs: [UUID] {
+        diaries.map(\.id)
+    }
 
     var body: some View {
         VStack(spacing: 0) {
@@ -73,7 +85,8 @@ struct DailyDateSelectionView: View {
                 isEnabled: !viewModel.isSelectionUnavailable(in: diaries),
                 horizontalPadding: 0
             ) {
-                path.append(.pickPhotosView(selectedDate: viewModel.selectedDate))
+                guard let selectedDate = viewModel.selectedDate else { return }
+                path.append(.pickPhotosView(selectedDate: selectedDate))
             }
         }
         .padding(.horizontal, 28)
@@ -104,6 +117,10 @@ struct DailyDateSelectionView: View {
         }
         .onAppear {
             viewModel.refresh()
+            viewModel.invalidateSelectionIfUnavailable(in: diaries)
+        }
+        .onChange(of: diaryIDs) { _, _ in
+            viewModel.invalidateSelectionIfUnavailable(in: diaries)
         }
     }
 
@@ -175,7 +192,7 @@ struct DailyDateSelectionView: View {
                     isSelected: viewModel.isSelected(day.date),
                     isToday: viewModel.isToday(day.date)
                 ) {
-                    viewModel.select(day.date)
+                    viewModel.select(day.date, in: diaries)
                 }
             }
         }
@@ -226,6 +243,10 @@ private struct DailyDateCell: View {
         diary != nil
     }
 
+    private var showsSelection: Bool {
+        isSelected && !isAlreadyCreated
+    }
+
     var body: some View {
         if day.date == nil {
             Color.clear
@@ -238,7 +259,7 @@ private struct DailyDateCell: View {
                 GeometryReader { geometry in
                     ZStack {
                         RoundedRectangle(cornerRadius: 8)
-                            .fill(isSelected ? Color.white : Color.clear)
+                            .fill(showsSelection ? Color.white : Color.clear)
 
                         if let imageData = diary?.finalImageData,
                            let image = UIImage(data: imageData) {
@@ -248,7 +269,7 @@ private struct DailyDateCell: View {
                                 .frame(width: geometry.size.width, height: geometry.size.height)
                                 .clipped()
                                 .clipShape(RoundedRectangle(cornerRadius: 8))
-                                .overlay(Color.black.opacity(isSelected ? 0.08 : 0.18))
+                                .overlay(Color.black.opacity(showsSelection ? 0.08 : 0.18))
                         }
 
                         RoundedRectangle(cornerRadius: 8)
@@ -256,15 +277,21 @@ private struct DailyDateCell: View {
 
                         Text(dayText)
                             .font(.system(size: 14, weight: isToday ? .bold : .semibold))
-                            .foregroundStyle(isSelected ? .black : .white)
+                            .foregroundStyle(showsSelection ? .black : .white)
                             .opacity(isFuture ? 0.6 : 1)
                     }
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                    .clipShape(RoundedRectangle(cornerRadius: 8))
+                    .contentShape(RoundedRectangle(cornerRadius: 8))
                 }
                 .frame(height: 60)
                 .opacity(isFuture ? 0.6 : 1)
+                .clipShape(RoundedRectangle(cornerRadius: 8))
+                .contentShape(RoundedRectangle(cornerRadius: 8))
             }
             .buttonStyle(.plain)
-            .disabled(isFuture)
+            .contentShape(RoundedRectangle(cornerRadius: 8))
+            .disabled(isFuture || isAlreadyCreated)
         }
     }
 }

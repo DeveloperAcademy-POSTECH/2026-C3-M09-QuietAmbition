@@ -9,7 +9,7 @@ import Foundation
 internal import Combine
 
 final class DailyDateSelectionViewModel: ObservableObject {
-    @Published var selectedDate: Date
+    @Published var selectedDate: Date?
     @Published var selectedYear: Int {
         didSet {
             clampMonthIfNeeded()
@@ -28,13 +28,22 @@ final class DailyDateSelectionViewModel: ObservableObject {
     private let calendar: Calendar
     private let today: Date
 
-    init(calendar: Calendar = .current, today: Date = Date()) {
+    init(
+        calendar: Calendar = .current,
+        today: Date = Date(),
+        diaries: [Diary] = []
+    ) {
         var configuredCalendar = calendar
         configuredCalendar.firstWeekday = 2
 
+        let normalizedToday = configuredCalendar.startOfDay(for: today)
+        let hasTodayDiary = diaries.contains { diary in
+            configuredCalendar.isDate(diary.createdAt, inSameDayAs: normalizedToday)
+        }
+
         self.calendar = configuredCalendar
-        self.today = configuredCalendar.startOfDay(for: today)
-        self.selectedDate = configuredCalendar.startOfDay(for: today)
+        self.today = normalizedToday
+        self.selectedDate = hasTodayDiary ? nil : normalizedToday
         self.selectedYear = configuredCalendar.component(.year, from: today)
         self.selectedMonth = configuredCalendar.component(.month, from: today)
         refresh()
@@ -132,13 +141,18 @@ final class DailyDateSelectionViewModel: ObservableObject {
         ]
     }
 
-    func select(_ date: Date?) {
-        guard let date, !isFuture(date) else { return }
+    func select(_ date: Date?, in diaries: [Diary]) {
+        guard let date,
+              !isFuture(date),
+              diary(for: date, in: diaries) == nil else {
+            return
+        }
+
         selectedDate = calendar.startOfDay(for: date)
     }
 
     func isSelected(_ date: Date?) -> Bool {
-        guard let date else { return false }
+        guard let selectedDate, let date else { return false }
         return calendar.isDate(selectedDate, inSameDayAs: date)
     }
 
@@ -156,7 +170,17 @@ final class DailyDateSelectionViewModel: ObservableObject {
     }
 
     func isSelectionUnavailable(in diaries: [Diary]) -> Bool {
-        isFuture(selectedDate) || diary(for: selectedDate, in: diaries) != nil
+        guard let selectedDate else { return true }
+        return isFuture(selectedDate) || diary(for: selectedDate, in: diaries) != nil
+    }
+
+    func invalidateSelectionIfUnavailable(in diaries: [Diary]) {
+        guard let selectedDate,
+              isFuture(selectedDate) || diary(for: selectedDate, in: diaries) != nil else {
+            return
+        }
+
+        self.selectedDate = nil
     }
 
     func monthText(_ month: Int) -> String {
@@ -199,6 +223,8 @@ final class DailyDateSelectionViewModel: ObservableObject {
     }
 
     private func adjustSelectedDateIfNeeded() {
+        guard let selectedDate else { return }
+
         let selectedYearValue = calendar.component(.year, from: selectedDate)
         let selectedMonthValue = calendar.component(.month, from: selectedDate)
 
@@ -206,11 +232,7 @@ final class DailyDateSelectionViewModel: ObservableObject {
             return
         }
 
-        if calendar.isDate(firstDayOfVisibleMonth, equalTo: today, toGranularity: .month) {
-            selectedDate = today
-        } else {
-            selectedDate = firstDayOfVisibleMonth
-        }
+        self.selectedDate = nil
     }
 
     private func isFuture(_ date: Date) -> Bool {

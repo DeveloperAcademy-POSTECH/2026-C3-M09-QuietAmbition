@@ -99,9 +99,10 @@ struct HomeView: View {
                     } label: {
                         Image(systemName: "ellipsis")
                             .glassCircleIcon()
+                            .glassCircleBackground()
                     }
                     .buttonStyle(.plain)
-                    .glassCircleBackground()
+                    .menuIndicator(.hidden)
                 }
                 .padding(.trailing, 28)
                 .padding(.top, 70)
