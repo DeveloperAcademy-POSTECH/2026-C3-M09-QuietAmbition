@@ -91,16 +91,21 @@ struct LayoutText: View {
             }
             .padding(20)
 
-            ZStack(alignment: .topLeading) {
+            ZStack(alignment: .top) {
                 if diaryText.isEmpty {
                     Text("(선택)오늘의 기록을 입력하세요")
                         .foregroundStyle(.white.opacity(0.7))
+                        .multilineTextAlignment(.center)
+                        .frame(maxWidth: .infinity, alignment: .center)
                         .padding(.top, 8)
-                        .padding(.leading, 5)
                 }
 
                 TextEditor(text: $diaryText)
                     .foregroundStyle(.white)
+                    .font(.body)
+                    .lineSpacing(6)
+                    .multilineTextAlignment(.center)
+                    .frame(maxWidth: .infinity, alignment: .center)
                     .focused($isDiaryTextFocused)
                     .scrollContentBackground(.hidden)
                     .background(Color.clear)

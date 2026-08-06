@@ -40,6 +40,7 @@ struct DailyCollectionDescriptionView: View {
         
         .font(.body)
         .foregroundStyle(.white)
+        .multilineTextAlignment(.center)
         .lineLimit(4...8) /// 여러 줄 입력 허용
         .scrollContentBackground(.hidden)
         .padding(.horizontal, 20)
@@ -66,7 +67,7 @@ struct DailyCollectionDescriptionView: View {
                     
                         .lineLimit(nil)
                         .fixedSize(horizontal: false, vertical: true)
-                        .frame(maxWidth: .infinity)
+                        .frame(maxWidth: .infinity, alignment: .center)
                         .padding(.horizontal, 4)
                     }
                 .frame(height: 180)
@@ -77,6 +78,7 @@ struct DailyCollectionDescriptionView: View {
                     .font(.caption)
                     .foregroundStyle(.white.opacity(0.8))
                     .multilineTextAlignment(.center)
+                    .frame(maxWidth: .infinity, alignment: .center)
             }
         }
     }
