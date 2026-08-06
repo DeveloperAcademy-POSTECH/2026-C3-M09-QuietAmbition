@@ -55,5 +55,6 @@ struct BackgroundCanvasImage: View {
         }
         .frame(width: canvasSize.width, height: canvasSize.height)
         .clipped()
+        .allowsHitTesting(false)
     }
 }

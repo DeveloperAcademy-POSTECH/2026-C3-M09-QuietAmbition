@@ -212,6 +212,7 @@ struct EditView: View {
                     completeButtonFrame: $completeButtonFrame,
                     undoRedoFrame: $undoRedoFrame
                 )
+                .zIndex(1)
 
                 EditorCanvasView( //중앙 캔버스
                     backgroundState: backgroundState,
