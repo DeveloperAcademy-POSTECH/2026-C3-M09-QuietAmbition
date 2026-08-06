@@ -15,8 +15,10 @@ struct EditedCanvasSnapshot: View { //ImageRenderer로 최종 이미지 렌더�
 
     var body: some View {
         ZStack {
-            Color.black //배경 이미지 없을 때 검은색
-            backgroundImage
+            BackgroundCanvasImage(
+                state: backgroundState,
+                canvasSize: canvasSize
+            )
             CanvasDecorationLayer(
                 style: decorationStyle,
                 canvasSize: canvasSize,
@@ -72,19 +74,4 @@ struct EditedCanvasSnapshot: View { //ImageRenderer로 최종 이미지 렌더�
         style == .cityText ? CGPoint(x: 0.5, y: 0.86) : CGPoint(x: 0.5, y: 0.5)
     }
     
-    @ViewBuilder
-    private var backgroundImage: some View {
-        if let imageData = backgroundState.imageData,
-           let uiImage = UIImage(data: imageData) {
-            backgroundPhoto(uiImage)
-        }
-    }
-
-    private func backgroundPhoto(_ uiImage: UIImage) -> some View {
-        Image(uiImage: uiImage)
-            .resizable()
-            .aspectRatio(contentMode: .fill)
-            .frame(width: canvasSize.width, height: canvasSize.height)
-            .clipped()
-    }
 }

@@ -17,7 +17,10 @@ struct EditorCanvasView: View { //배경과 편집중인 스티커
     var body: some View {
         GeometryReader { geometry in //실제 크기 측정
             ZStack {
-                backgroundImage(size: geometry.size) //배경 이미지
+                BackgroundCanvasImage(
+                    state: backgroundState,
+                    canvasSize: geometry.size
+                )
                 CanvasDecorationLayer(
                     style: decorationStyle,
                     canvasSize: geometry.size,
@@ -62,22 +65,6 @@ struct EditorCanvasView: View { //배경과 편집중인 스티커
                     .stroke(Color.white, lineWidth: 5)
             )
         }
-    }
-
-    @ViewBuilder //조건에 따라 View를 반환하거나 안해도 됨
-    private func backgroundImage(size: CGSize) -> some View { //배경 이미지가 있을때만 보여주는 함수
-        if let imageData = backgroundState.imageData, //if let은 값이 있으면 꺼내서 쓰기, 없으면 무시
-           let uiImage = UIImage(data: imageData) { //imageData를 실제 이미지로 변환 -> 배경 이미지가 있고, ㅂ ㅕㄴ환도 성공했을 때만 실행ㄴ한다.
-            backgroundPhoto(uiImage, size: size)
-        }
-    }
-
-    private func backgroundPhoto(_ uiImage: UIImage, size: CGSize) -> some View {
-        Image(uiImage: uiImage)
-            .resizable()
-            .aspectRatio(contentMode: .fill)
-            .frame(width: size.width, height: size.height)
-            .clipped()
     }
 
     private var mainStickerItem: StickerItem? {

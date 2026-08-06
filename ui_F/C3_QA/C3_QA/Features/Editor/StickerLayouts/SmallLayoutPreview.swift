@@ -25,15 +25,10 @@ struct SmallLayoutPreview: View {
     
     var body: some View {
         ZStack {
-            Color.black
-            
-            if let imageData = backgroundState.imageData,
-               let uiImage = UIImage(data: imageData) {
-                Image(uiImage: uiImage)
-                    .resizable()
-                    .aspectRatio(contentMode: .fill)
-                    .frame(width: previewWidth, height: previewHeight)
-            }
+            BackgroundCanvasImage(
+                state: backgroundState,
+                canvasSize: canvasSize
+            )
             
             let result = SmallLayoutPlacement.placements(for: stickers, canvasSize: canvasSize, optionIndex: optionIndex)
             let placements = result.stickerPlacements
