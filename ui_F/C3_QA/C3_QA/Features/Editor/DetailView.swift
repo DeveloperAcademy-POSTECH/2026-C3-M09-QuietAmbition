@@ -54,8 +54,9 @@ struct DetailView: View {
                             .font(.body)
                             .lineSpacing(6)
                             .multilineTextAlignment(.center)
-                            .frame(maxWidth: .infinity)
+                            .frame(maxWidth: .infinity, alignment: .center)
                     }
+                    .frame(maxWidth: .infinity, alignment: .center)
                 }
                 
                 Spacer()
