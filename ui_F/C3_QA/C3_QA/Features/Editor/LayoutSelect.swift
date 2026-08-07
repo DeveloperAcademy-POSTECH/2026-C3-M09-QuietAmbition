@@ -163,13 +163,13 @@ struct LayoutSelect: View {
                         .padding(.trailing, 16)
                     }
                     .frame(width: mainPreviewWidth, height: mainPreviewHeight)
-                    .overlay(alignment: .top) {
+                    .overlay(alignment: .center) {
                         // 화면 진입 시 잠깐 떴다가 사라지는 롱프레스 안내 토스트입니다.
                         if isShowingToast {
                             ToastView(message: "화면을 꾹 눌러서 원본을 확인해보세요")
-                                .padding(.top, 8)
+                                //.padding(.top, 8)
                                 .onAppear {
-                                    DispatchQueue.main.asyncAfter(deadline: .now() + 2) {
+                                    DispatchQueue.main.asyncAfter(deadline: .now() + 3) {
                                         withAnimation { isShowingToast = false }
                                     }
                                 }
