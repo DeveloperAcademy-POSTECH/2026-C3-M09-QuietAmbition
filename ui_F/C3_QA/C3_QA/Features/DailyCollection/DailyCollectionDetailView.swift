@@ -220,7 +220,7 @@ private struct DailyCollectionDetailContentView: View {
             } message: {
                 Text("이미지가 사진 앨범에 저장되었습니다.")
             }
-        // [+ 추가] 사진 앱 접근 권한 거부 클릭 또는 저장 실패 시, 권한 요청 alert
+        // [+ 추가] 사진 앱 접근 권한 거부 클릭 시, 권한 요청 alert
             .alert("저장 실패", isPresented: $showSaveFailedAlert) {
                 Button("설정으로 이동") {
                     if let url = URL(string: UIApplication.openSettingsURLString) {
