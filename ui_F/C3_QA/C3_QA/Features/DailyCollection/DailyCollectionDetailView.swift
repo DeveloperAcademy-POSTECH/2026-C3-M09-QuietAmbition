@@ -77,6 +77,8 @@ private struct DailyCollectionDetailContentView: View {
     
     /// [추가] 이미지 저장이 완료되었을 때 '저장 완료' Alert를 보여주기 위한 상태값
     @State private var showSavedAlert = false
+    // [+ 추가] 사진 앱 저장 권한을 거부했을 때, 권한 설정 Alert를 보여주기 위한 상태값
+    @State private var showSaveFailedAlert = false
     
     @FocusState private var isDescriptionFocused: Bool /// 키보드 입력 포커스를 가지고 있는지 관리하는 상태값
     
@@ -105,7 +107,7 @@ private struct DailyCollectionDetailContentView: View {
     
 
     var body: some View {
-            
+        
         /// 사진 영역 고정
         VStack(spacing: 20) {
             DailyCollectionDetailImageView(
@@ -113,35 +115,35 @@ private struct DailyCollectionDetailContentView: View {
             )
             .padding(.horizontal, 32)
             .padding(.top, 28)
-                
+            
             .onTapGesture {
                 isDescriptionFocused = false
             }
-
-                DailyCollectionDescriptionView(
-                    description: diary.diaryText,
-                    editedDescription: $editedDescription,
-                    isEditingDescription: $isEditingDescription,
-                    isDescriptionFocused: $isDescriptionFocused, /// 키보드 입력 포커스 값을 수정 페이지에 넘겨줌
-                )
-                .padding(.horizontal, 32)
-                .padding(.top, 28)/// 수정 모드일 때 아래쪽 여백을 추가
             
-                // [+ 추가] 남아 있는 세로 공간을 채워 화면 구성 고정
-                Spacer(minLength: 0)
-                    
-                /// [추가] 저장된 이미지가 정상적으로 UIImage로 변환되면 이미지 저장 / 공유 버튼을 화면에 보여줌
-                /// [+ 수정] 텍스트 수정 모드에서 버튼이 뜨지 않게 함.
-                if !isEditingDescription, let finalImage {
-                    imageSaveAndShareButtons(finalImage: finalImage)
-                        .padding(.horizontal, 32)
-                        .padding(.bottom, 24)
-                }
-                
-            }.frame(maxWidth: .infinity, maxHeight: .infinity)
-                
+            DailyCollectionDescriptionView(
+                description: diary.diaryText,
+                editedDescription: $editedDescription,
+                isEditingDescription: $isEditingDescription,
+                isDescriptionFocused: $isDescriptionFocused, /// 키보드 입력 포커스 값을 수정 페이지에 넘겨줌
+            )
+            .padding(.horizontal, 32)
+            .padding(.top, 28)/// 수정 모드일 때 아래쪽 여백을 추가
             
-            ///옆쪽 배경을 눌렀을 때도 키보드가 내려감
+            // [+ 추가] 남아 있는 세로 공간을 채워 화면 구성 고정
+            Spacer(minLength: 0)
+            
+            /// [추가] 저장된 이미지가 정상적으로 UIImage로 변환되면 이미지 저장 / 공유 버튼을 화면에 보여줌
+            /// [+ 수정] 텍스트 수정 모드에서 버튼이 뜨지 않게 함.
+            if !isEditingDescription, let finalImage {
+                imageSaveAndShareButtons(finalImage: finalImage)
+                    .padding(.horizontal, 32)
+                    .padding(.bottom, 24)
+            }
+            
+        }.frame(maxWidth: .infinity, maxHeight: .infinity)
+        
+        
+        ///옆쪽 배경을 눌렀을 때도 키보드가 내려감
             .background {
                 Color.appBackground
                     .contentShape(Rectangle())
@@ -151,58 +153,58 @@ private struct DailyCollectionDetailContentView: View {
             }
         
         // [+ 수정] 취소/저장 버튼을 ScrollView 바깥으로 배치
-        .safeAreaInset(edge: .bottom, spacing: 0) {
-            if isEditingDescription && isSelected {
-                HStack(spacing: 12) {
-                    cancelDescriptionButton
-                    saveDescriptionButton
-                }
-                // HomeView의 '하루 한 장 만들기' 버튼과 동일한 위치값
-                .padding(.horizontal, 28)
-                .padding(.top, 8)
-                .padding(.bottom, 2)
-                .background(Color.appBackground)
-            }
-        }
-        
-        .navigationBarTitleDisplayMode(.inline) /// 내비게이션 바의 제목을 상단 중앙에 작고 고정된 형태로 표시
-        
-        .toolbar {
-            ToolbarItem(placement: .principal) {
-                if isSelected { /// [수정] 현재 선택된 페이지에서만 날짜 제목을 표시 <- 더보기 버튼 ui 중복 방지
-                    Text(dateText)
-                        .font(.title2)
-                        .bold()
-                        .foregroundStyle(.white)
+            .safeAreaInset(edge: .bottom, spacing: 0) {
+                if isEditingDescription && isSelected {
+                    HStack(spacing: 12) {
+                        cancelDescriptionButton
+                        saveDescriptionButton
+                    }
+                    // HomeView의 '하루 한 장 만들기' 버튼과 동일한 위치값
+                    .padding(.horizontal, 28)
+                    .padding(.top, 8)
+                    .padding(.bottom, 2)
+                    .background(Color.appBackground)
                 }
             }
-            
-            /// 더보기 버튼 (우측 정렬)
-            ToolbarItem(placement: .topBarTrailing) {
-                if isSelected { /// [수정]  isSelected가 true인 현재 페이지에서만 Menu를 만들도록 제한함
-                    Menu {
-                        Button {
-                            startEditing()
+        
+            .navigationBarTitleDisplayMode(.inline) /// 내비게이션 바의 제목을 상단 중앙에 작고 고정된 형태로 표시
+        
+            .toolbar {
+                ToolbarItem(placement: .principal) {
+                    if isSelected { /// [수정] 현재 선택된 페이지에서만 날짜 제목을 표시 <- 더보기 버튼 ui 중복 방지
+                        Text(dateText)
+                            .font(.title2)
+                            .bold()
+                            .foregroundStyle(.white)
+                    }
+                }
+                
+                /// 더보기 버튼 (우측 정렬)
+                ToolbarItem(placement: .topBarTrailing) {
+                    if isSelected { /// [수정]  isSelected가 true인 현재 페이지에서만 Menu를 만들도록 제한함
+                        Menu {
+                            Button {
+                                startEditing()
+                            } label: {
+                                Label("수정", systemImage: "square.and.pencil")
+                            }
+                            
+                            Divider() /// 구분선
+                            
+                            Button(role: .destructive) { /// .destructive -> 삭제 등의 되돌릴 수 없는, 주의가 필요한 동작일 때 사용
+                                showDeleteAlert()
+                            } label: {
+                                Label("삭제", systemImage: "trash")
+                            }
                         } label: {
-                            Label("수정", systemImage: "square.and.pencil")
+                            /// 툴바가 뒤로가기 버튼과 같은 44pt 원을 직접 그려주므로
+                            /// 여기서는 아이콘 크기만 홈 화면의 '...'과 맞춘다.
+                            Image(systemName: "ellipsis")
+                                .glassCircleToolbarIcon()
                         }
-                        
-                        Divider() /// 구분선
-                        
-                        Button(role: .destructive) { /// .destructive -> 삭제 등의 되돌릴 수 없는, 주의가 필요한 동작일 때 사용
-                            showDeleteAlert()
-                        } label: {
-                            Label("삭제", systemImage: "trash")
-                        }
-                    } label: {
-                        /// 툴바가 뒤로가기 버튼과 같은 44pt 원을 직접 그려주므로
-                        /// 여기서는 아이콘 크기만 홈 화면의 '...'과 맞춘다.
-                        Image(systemName: "ellipsis")
-                            .glassCircleToolbarIcon()
                     }
                 }
             }
-        }
             .alert("기록 삭제", isPresented: $isShowingDeleteAlert) {
                 Button("삭제", role: .destructive) { /// .destructive -> 되돌리기 어렵거나 위험한 동작을 하는 버튼
                     deleteDailyCollection()
@@ -212,13 +214,24 @@ private struct DailyCollectionDetailContentView: View {
             } message: {
                 Text("이 기록을 삭제하시겠습니까?")
             }
-            /// [추가] 이미지 저장 버튼을 누른 후, 저장 완료 Alert
+        /// [추가] 이미지 저장 버튼을 누른 후, 저장 완료 Alert
             .alert("저장 완료", isPresented: $showSavedAlert) {
                 Button("확인", role: .cancel) { }
             } message: {
                 Text("이미지가 사진 앨범에 저장되었습니다.")
             }
+        // [+ 추가] 사진 앱 접근 권한 거부 클릭 또는 저장 실패 시, 권한 요청 alert
+            .alert("저장 실패", isPresented: $showSaveFailedAlert) {
+                Button("설정으로 이동") {
+                    if let url = URL(string: UIApplication.openSettingsURLString) {
+                        UIApplication.shared.open(url)
+                    }
+                }
+                Button("취소", role: .cancel) {}
+            } message: {
+                Text("사진 접근 권한이 없어 저장할 수 없어요.\n설정에서 권한을 허용해주세요.")
         }
+    }
     
     // + MARK: - 취소/저장 버튼 기능
     // [+ 추가] 취소/저장 버튼은 기존 CTA와 동일한 위치에 고정
@@ -297,9 +310,31 @@ private struct DailyCollectionDetailContentView: View {
     
     /// [추가] 상세 페이지의 이미지를 사진 앱에 저장하는 함수
     /// 저장 후 showSavedAlert를 true로 바꿔서 '저장 완료' Alert가 뜨게 함
+
+    // [+ 추가] 권한 허용/거부 시에 각각 다른 alert가 뜨도록 함
     private func saveImageToPhotoAlbum(_ image: UIImage) {
-        UIImageWriteToSavedPhotosAlbum(image, nil, nil, nil)
-        showSavedAlert = true
+        PHPhotoLibrary.requestAuthorization(for: .addOnly) { status in
+            DispatchQueue.main.async {
+                switch status {
+                case .authorized, .limited:
+                    PHPhotoLibrary.shared().performChanges {
+                        PHAssetChangeRequest.creationRequestForAsset(from: image)
+                    } completionHandler: { success, _ in
+                        DispatchQueue.main.async {
+                            if success {
+                                showSavedAlert = true
+                            } else {
+                                showSaveFailedAlert = true
+                            }
+                        }
+                    }
+
+                default:
+                    // 권한 거부, 제한됨 등의 경우
+                    showSaveFailedAlert = true
+                }
+            }
+        }
     }
 
     
