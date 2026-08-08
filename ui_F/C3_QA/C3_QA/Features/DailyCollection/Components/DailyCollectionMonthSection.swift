@@ -11,6 +11,7 @@ import SwiftUI
 /// 특정 월에 해당하는 하루 모음 썸네일 목록
 /// 월 제목과 2열 Grid 썸네일을 표시
 struct DailyCollectionMonthSection: View {
+    @Binding var path: [AppRoute]
     
     let monthText: String
     
@@ -36,15 +37,19 @@ struct DailyCollectionMonthSection: View {
 
             LazyVGrid(columns: columns, spacing: 14) {
                 ForEach(diaries) { diary in
-                    NavigationLink {
-                        DailyCollectionDetailView(
-                            diaries: allDiaries,
-                            selectedDiary: diary
+                    Button {
+                        path.append(
+                            .dailyCollectionDetailView(
+                                diaries: allDiaries,
+                                selectedDiary: diary
+                            )
                         )
                     } label: {
                         DailyCollectionThumbnailView(
                             diary: diary                        )
                     }
+                    .buttonStyle(.plain)
+                    .accessibilityIdentifier("dailyCollection.diaryButton")
                 }
             }
             .padding(.horizontal, 22)

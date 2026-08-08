@@ -34,13 +34,12 @@ extension View {
     }
 
     /// 툴바 밖에서 쓰는 44pt 원형 리퀴드 글래스 버튼 배경.
-    /// Button 또는 Menu **바깥**에 적용한다.
+    /// Button 또는 Menu의 라벨에 적용해 보이는 원과 실제 히트 영역을 일치시킨다.
     ///
     /// `.buttonStyle(.glass)`는 아이콘 내용 크기에 맞춰 원이 줄어들어
     /// (실측: 사진 37pt, '...' 21pt) 뒤로가기 버튼과 크기가 맞지 않으므로 쓰지 않는다.
     ///
-    /// 툴바 안에서는 이 modifier를 쓰지 말고 시스템 기본 처리에 맡길 것.
-    /// (`.sharedBackgroundVisibility(.hidden)`도 함께 빼야 시스템이 44pt 원을 그린다)
+    /// 툴바 안에서 직접 원을 그릴 때는 시스템 공유 배경을 숨겨 중복 배경을 막는다.
     func glassCircleBackground() -> some View {
         self
             .frame(width: GlassCircleStyle.diameter, height: GlassCircleStyle.diameter)
@@ -49,7 +48,7 @@ extension View {
     }
 }
 
-/// 툴바 밖에서 쓰는 원형 리퀴드 글래스 버튼. 지름은 뒤로가기 버튼과 같은 44pt.
+/// 화면 상단에서 쓰는 원형 리퀴드 글래스 버튼. 지름은 뒤로가기 버튼과 같은 44pt.
 struct GlassCircleButton<Label: View>: View {
     var iconFont: Font = GlassCircleStyle.iconFont
     let action: () -> Void
@@ -57,9 +56,10 @@ struct GlassCircleButton<Label: View>: View {
 
     var body: some View {
         Button(action: action) {
-            label().glassCircleIcon(font: iconFont)
+            label()
+                .glassCircleIcon(font: iconFont)
+                .glassCircleBackground()
         }
         .buttonStyle(.plain)
-        .glassCircleBackground()
     }
 }

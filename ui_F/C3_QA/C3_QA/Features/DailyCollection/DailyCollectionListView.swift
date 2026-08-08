@@ -17,6 +17,8 @@ struct DailyCollectionListView: View {
     private var diaries: [Diary]
 
     @State private var isShowingMonthPicker = false
+    @State private var isCalendarTransitioning = false
+    @State private var isBackPending = false
     /// 실제 결과물 생성 일자를 받아옴.
     @State private var selectedYear = Calendar.current.component(.year, from: Date())
     @State private var selectedMonth = Calendar.current.component(.month, from: Date())
@@ -40,6 +42,7 @@ struct DailyCollectionListView: View {
                     emptyDiaryView
                 } else {
                     DailyCollectionMonthScrollView(
+                        path: $path,
                         diaries: diaries,
                         selectedYear: selectedYear,
                         selectedMonth: selectedMonth
@@ -49,16 +52,27 @@ struct DailyCollectionListView: View {
             }
         }
         .navigationBarTitleDisplayMode(.inline)
-        
-        // [+ 추가] 네비게이션 바의 배경을 화면과 같은 색으로 지정 + 리스트가 네비게이션 바 뒤로 비치지 않게 함
-        .toolbarBackground(Color.appBackground, for: .navigationBar)
-        // [+ 추가] 스크롤 위치와 상관없이 네비게이션 바 배경을 항상 표시 + 스크롤 시 투명한 상태 x
-        .toolbarBackground(.visible, for: .navigationBar)
+        .navigationBarBackButtonHidden(true)
+        .toolbarVisibility(.visible, for: .navigationBar)
+        .toolbarBackgroundVisibility(.hidden, for: .navigationBar)
         // [+ 추가] 어두운 배경에서 시스템 요소가 밝은 색상으로 표시되도록 설정
         .toolbarColorScheme(.dark, for: .navigationBar)
         
         
         .toolbar {
+            ToolbarItem(placement: .navigationBarLeading) {
+                Button {
+                    if isCalendarTransitioning {
+                        isBackPending = true
+                        isShowingMonthPicker = false
+                    } else if !path.isEmpty {
+                        path.removeLast()
+                    }
+                } label: {
+                    Image(systemName: "chevron.left")
+                }
+                .accessibilityIdentifier("dailyCollection.backButton")
+            }
             
             ToolbarItem(placement: .principal) {
                 Text("하루 모음")
@@ -69,18 +83,25 @@ struct DailyCollectionListView: View {
             /// 기록이 없을 때는 아예 달력 아이콘이 안 뜨게 함.
             if !diaries.isEmpty {
                 ToolbarItem(placement: .navigationBarTrailing) {
-                    Button {
+                    GlassCircleButton {
+                        isCalendarTransitioning = true
                         isShowingMonthPicker = true
                     } label: {
-                        /// 툴바가 뒤로가기 버튼과 같은 44pt 원을 직접 그려주므로
-                        /// 여기서는 아이콘 크기만 다른 화면과 맞춘다.
                         Image(systemName: "calendar")
-                            .glassCircleToolbarIcon()
                     }
+                    .disabled(isCalendarTransitioning)
+                    .accessibilityIdentifier("dailyCollection.calendarButton")
                 }
+                .sharedBackgroundVisibility(.hidden)
             }
         }
-        .sheet(isPresented: $isShowingMonthPicker) {
+        .sheet(isPresented: $isShowingMonthPicker, onDismiss: {
+            isCalendarTransitioning = false
+            if isBackPending, !path.isEmpty {
+                isBackPending = false
+                path.removeLast()
+            }
+        }) {
             MonthYearPickerView(
                 selectedYear: $selectedYear,
                 selectedMonth: $selectedMonth,

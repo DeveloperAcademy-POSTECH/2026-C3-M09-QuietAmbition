@@ -86,6 +86,7 @@ struct HomeView: View {
                     } label: {
                         Image(systemName: "photo.stack.fill")
                     }
+                    .accessibilityIdentifier("home.dailyCollectionButton")
 
                     Menu {
                         Link(
@@ -164,8 +165,10 @@ struct HomeView: View {
                     DailyDateSelectionView(path: $path, diaries: diaries)
                 case .dailyCollectionDetailView(let diaries, let selectedDiary):
                     DailyCollectionDetailView(
-                       diaries: diaries,
-                       selectedDiary: selectedDiary)
+                        path: $path,
+                        diaries: diaries,
+                        selectedDiary: selectedDiary
+                    )
                 case .pickPhotosView(let selectedDate):
                     PickPhotosView(path: $path, selectedDate: selectedDate)
                 case .loadingView(let backgroundState, let stickers, let selectedDate):

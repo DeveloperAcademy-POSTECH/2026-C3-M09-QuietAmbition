@@ -11,6 +11,7 @@ import Photos /// [추가] 이미지 저장 기능 사용을 위함
 
 /// 선택한 썸네일의 상세 페이지를 보여주고, 좌우 스와이프로 다른 기록도 확인할 수 있음
 struct DailyCollectionDetailView: View {
+    @Binding var path: [AppRoute]
     
     /// 상세 화면에서 넘겨볼 전체 하루 모음 배열
     let diaries: [Diary]
@@ -18,12 +19,34 @@ struct DailyCollectionDetailView: View {
     /// 목록에서 사용자가 선택한 하루 모음
     let selectedDiary: Diary
     
-    /// 현재 상세 화면을 닫고 이전 화면으로 돌아가기 위한 dismiss 환경값
-    @Environment(\.dismiss) private var dismiss
+    @Environment(\.modelContext) private var modelContext
     
     /// 현재 TabView에서 선택된 페이지 index
     @State private var selectedIndex = 0
-    
+    @State private var editingDiaryID: UUID?
+    @State private var isShowingOptions = false
+    @State private var isOptionsTransitioning = false
+    @State private var pendingOptionAction: PendingOptionAction?
+    @State private var isShowingDeleteAlert = false
+    @State private var isBackPending = false
+
+    private enum PendingOptionAction {
+        case edit
+        case delete
+    }
+
+    private var currentDiary: Diary? {
+        diaries.indices.contains(selectedIndex) ? diaries[selectedIndex] : nil
+    }
+
+    private var currentDateText: String {
+        guard let currentDiary else { return "" }
+
+        let formatter = DateFormatter()
+        formatter.locale = Locale(identifier: "en_US")
+        formatter.dateFormat = "d MMMM yyyy"
+        return formatter.string(from: currentDiary.createdAt)
+    }
 
     var body: some View {
         ZStack {
@@ -34,11 +57,9 @@ struct DailyCollectionDetailView: View {
                     ForEach(diaries.indices, id: \.self) { index in
                         DailyCollectionDetailContentView(
                             diary: diaries[index],
-                            isSelected: selectedIndex == index /// [추가] 현재 선택된 페이지인지 알려줌
-                        ) {
-                            /// 삭제 버튼을 눌러 삭제하면 상세 페이지 닫기
-                            dismiss()
-                        }
+                            isSelected: selectedIndex == index, /// [추가] 현재 선택된 페이지인지 알려줌
+                            isEditingDescription: editingBinding(for: diaries[index])
+                        )
                         .tag(index)
                     }
                 }
@@ -50,6 +71,149 @@ struct DailyCollectionDetailView: View {
             selectedIndex = diaries.firstIndex {
                 $0.id == selectedDiary.id
             } ?? 0
+        }
+        .onChange(of: selectedIndex) {
+            editingDiaryID = nil
+        }
+        .navigationBarBackButtonHidden(true)
+        .toolbar {
+            ToolbarItem(placement: .navigationBarLeading) {
+                Button {
+                    if isOptionsTransitioning {
+                        isBackPending = true
+                        pendingOptionAction = nil
+                        isShowingOptions = false
+                    } else if !path.isEmpty {
+                        path.removeLast()
+                    }
+                } label: {
+                    Image(systemName: "chevron.left")
+                }
+                .accessibilityIdentifier("dailyCollection.detailBackButton")
+            }
+
+            ToolbarItem(placement: .principal) {
+                Text(currentDateText)
+                    .font(.title2)
+                    .bold()
+                    .foregroundStyle(.white)
+            }
+
+            ToolbarItem(placement: .topBarTrailing) {
+                Button {
+                    isOptionsTransitioning = true
+                    isShowingOptions = true
+                } label: {
+                    Image(systemName: "ellipsis")
+                        .glassCircleToolbarIcon()
+                }
+                .disabled(isOptionsTransitioning)
+                .accessibilityIdentifier("dailyCollection.detailOptionsButton")
+                .popover(
+                    isPresented: $isShowingOptions,
+                    attachmentAnchor: .rect(.bounds),
+                    arrowEdge: .top
+                ) {
+                    optionPopover
+                        .presentationCompactAdaptation(.popover)
+                }
+            }
+        }
+        .alert("기록 삭제", isPresented: $isShowingDeleteAlert) {
+            Button("삭제", role: .destructive) {
+                deleteCurrentDiary()
+            }
+            Button("취소", role: .cancel) { }
+        } message: {
+            Text("이 기록을 삭제하시겠습니까?")
+        }
+    }
+
+    private var optionPopover: some View {
+        VStack(spacing: 0) {
+            Button {
+                selectOption(.edit)
+            } label: {
+                Label("수정", systemImage: "square.and.pencil")
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(.horizontal, 16)
+                    .padding(.vertical, 12)
+                    .foregroundStyle(.white)
+            }
+            .tint(.white)
+
+            Divider()
+
+            Button(role: .destructive) {
+                selectOption(.delete)
+            } label: {
+                Label("삭제", systemImage: "trash")
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(.horizontal, 16)
+                    .padding(.vertical, 12)
+            }
+        }
+        .frame(width: 180)
+        .onDisappear {
+            completeOptionDismissal()
+        }
+    }
+
+    private func editingBinding(for diary: Diary) -> Binding<Bool> {
+        Binding(
+            get: { editingDiaryID == diary.id },
+            set: { isEditing in
+                if isEditing {
+                    editingDiaryID = diary.id
+                } else if editingDiaryID == diary.id {
+                    editingDiaryID = nil
+                }
+            }
+        )
+    }
+
+    private func selectOption(_ action: PendingOptionAction) {
+        pendingOptionAction = action
+        isShowingOptions = false
+    }
+
+    private func completeOptionDismissal() {
+        let action = pendingOptionAction
+        pendingOptionAction = nil
+
+        DispatchQueue.main.async {
+            isOptionsTransitioning = false
+
+            if isBackPending {
+                isBackPending = false
+                if !path.isEmpty {
+                    path.removeLast()
+                }
+                return
+            }
+
+            switch action {
+            case .edit:
+                editingDiaryID = currentDiary?.id
+            case .delete:
+                isShowingDeleteAlert = true
+            case nil:
+                break
+            }
+        }
+    }
+
+    private func deleteCurrentDiary() {
+        guard let currentDiary else { return }
+        modelContext.delete(currentDiary)
+
+        do {
+            try modelContext.save()
+            if !path.isEmpty {
+                path.removeLast()
+            }
+        } catch {
+            print("기록 삭제 실패: \(error)")
         }
     }
 }
@@ -63,15 +227,11 @@ private struct DailyCollectionDetailContentView: View {
     /// [추가] 현재 보이는 화면이 사용자가 선택한 페이지가 맞는지 확인하는 값
     /// 더보기 버튼 증식 방지를 위함
     let isSelected: Bool
-    
-    /// 상세 페이지 삭제 완료 후 상위 화면에 알려주는 closure
-    let deleteDidComplete: () -> Void
+    @Binding var isEditingDescription: Bool
 
     @Environment(\.modelContext) private var modelContext
 
     
-    @State private var isShowingDeleteAlert = false
-    @State private var isEditingDescription = false
     /// 수정 중인 설명 텍스트 임시 저장 값
     @State private var editedDescription = ""
     
@@ -81,15 +241,6 @@ private struct DailyCollectionDetailContentView: View {
     @State private var showSaveFailedAlert = false
     
     @FocusState private var isDescriptionFocused: Bool /// 키보드 입력 포커스를 가지고 있는지 관리하는 상태값
-    
-    /// 결과물의 저장 날짜를 화면 표시용 문자열로 변환
-    private var dateText: String {
-        let formatter = DateFormatter()
-        formatter.locale = Locale(identifier: "en_US")
-        formatter.dateFormat = "d MMMM yyyy"
-        
-        return formatter.string(from: diary.createdAt)
-    }
     
     /// [추가] UIImage로 변환해서 이미지 저장과 공유 기능에 사용
     private var finalImage: UIImage? {
@@ -166,53 +317,10 @@ private struct DailyCollectionDetailContentView: View {
                     .background(Color.appBackground)
                 }
             }
-        
-            .navigationBarTitleDisplayMode(.inline) /// 내비게이션 바의 제목을 상단 중앙에 작고 고정된 형태로 표시
-        
-            .toolbar {
-                ToolbarItem(placement: .principal) {
-                    if isSelected { /// [수정] 현재 선택된 페이지에서만 날짜 제목을 표시 <- 더보기 버튼 ui 중복 방지
-                        Text(dateText)
-                            .font(.title2)
-                            .bold()
-                            .foregroundStyle(.white)
-                    }
+            .onChange(of: isEditingDescription) { _, isEditing in
+                if isEditing {
+                    editedDescription = diary.diaryText
                 }
-                
-                /// 더보기 버튼 (우측 정렬)
-                ToolbarItem(placement: .topBarTrailing) {
-                    if isSelected { /// [수정]  isSelected가 true인 현재 페이지에서만 Menu를 만들도록 제한함
-                        Menu {
-                            Button {
-                                startEditing()
-                            } label: {
-                                Label("수정", systemImage: "square.and.pencil")
-                            }
-                            
-                            Divider() /// 구분선
-                            
-                            Button(role: .destructive) { /// .destructive -> 삭제 등의 되돌릴 수 없는, 주의가 필요한 동작일 때 사용
-                                showDeleteAlert()
-                            } label: {
-                                Label("삭제", systemImage: "trash")
-                            }
-                        } label: {
-                            /// 툴바가 뒤로가기 버튼과 같은 44pt 원을 직접 그려주므로
-                            /// 여기서는 아이콘 크기만 홈 화면의 '...'과 맞춘다.
-                            Image(systemName: "ellipsis")
-                                .glassCircleToolbarIcon()
-                        }
-                    }
-                }
-            }
-            .alert("기록 삭제", isPresented: $isShowingDeleteAlert) {
-                Button("삭제", role: .destructive) { /// .destructive -> 되돌리기 어렵거나 위험한 동작을 하는 버튼
-                    deleteDailyCollection()
-                }
-                
-                Button("취소", role: .cancel) { }
-            } message: {
-                Text("이 기록을 삭제하시겠습니까?")
             }
         /// [추가] 이미지 저장 버튼을 누른 후, 저장 완료 Alert
             .alert("저장 완료", isPresented: $showSavedAlert) {
@@ -337,14 +445,6 @@ private struct DailyCollectionDetailContentView: View {
         }
     }
 
-    
-    /// 수정 버튼을 눌렀을 때 실행
-    private func startEditing() {
-        editedDescription = diary.diaryText
-        //isShowingOptionMenu = false
-        isEditingDescription = true
-    }
-    
     // [+ 추가 3] 취소 버튼의 동작을 DetailView로 이동
     private func cancelEditing() {
         // 키보드 내림
@@ -355,12 +455,6 @@ private struct DailyCollectionDetailContentView: View {
 
         // 수정 모드 종료
         isEditingDescription = false
-    }
-
-    /// 옵션 메뉴를 닫고 삭제 확인 Alert 표시
-    private func showDeleteAlert() {
-        //isShowingOptionMenu = false
-        isShowingDeleteAlert = true
     }
 
     /// 수정된 설명을 SwiftData에 저장
@@ -376,18 +470,6 @@ private struct DailyCollectionDetailContentView: View {
             isEditingDescription = false
         } catch {
             print("설명 저장 실패: \(error)")
-        }
-    }
-
-    /// 현재 하루 모음 기록을 SwiftData에서 삭제
-    private func deleteDailyCollection() {
-        modelContext.delete(diary)
-
-        do {
-            try modelContext.save()
-            deleteDidComplete()
-        } catch {
-            print("기록 삭제 실패: \(error)")
         }
     }
 }
