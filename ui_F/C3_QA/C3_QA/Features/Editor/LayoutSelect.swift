@@ -32,7 +32,7 @@ struct LayoutSelect: View {
     @State private var isShowingOriginal = false
 
     // 롱프레스 안내 토스트를 보여줄지 여부입니다.
-    @State private var isShowingToast = true
+    @State private var isShowingToast = false
 
     @State private var showBackAlert = false
 
