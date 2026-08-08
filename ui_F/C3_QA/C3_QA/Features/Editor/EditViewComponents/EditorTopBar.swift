@@ -9,6 +9,7 @@ struct EditorTopBar: View { //취소,완료,Undo,Redo,도움말
     let diaryText: String
     let makeFinalImage: () -> UIImage
     let showsRevertButton: Bool // [추가] 완료/복귀 버튼 표시 판단
+    let isPrimaryActionEnabled: Bool // [추가] 완료/복귀 버튼 활성화 여부
     let onCancel: () -> Void
     let onComplete: () -> Void
     let onRevert: () -> Void // [추가] 복귀 버튼을 눌렀을 때 부모인 EditView에 전달할 동작
@@ -47,12 +48,14 @@ struct EditorTopBar: View { //취소,완료,Undo,Redo,도움말
                         .padding(.horizontal, 15)
                         .padding(.vertical, 3)
 
-                        
+
                         // 완료 버튼은 기존과 동일한 흰색
                         .background(showsRevertButton ? Color.red : Color.white) // 복귀 버튼은 빨간색, 완료 버튼은 기존과 동일
                         .cornerRadius(20)
                         .foregroundColor(showsRevertButton ? Color.white : Color.black) // 복귀 버튼은 흰색 글씨, 완료 버튼은 기존과 동일
+                        .opacity(isPrimaryActionEnabled ? 1.0 : 0.4) // [추가] 편집 내용이 없으면 흐리게 표시
                 }
+                .disabled(!isPrimaryActionEnabled) // [추가] 편집 내용이 없으면 누를 수 없음
                 .onGeometryChange(for: CGRect.self) { proxy in
                     proxy.frame(in: .global)
                 } action: { newFrame in

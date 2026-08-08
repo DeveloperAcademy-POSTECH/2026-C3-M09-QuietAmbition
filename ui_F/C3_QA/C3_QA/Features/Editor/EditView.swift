@@ -140,6 +140,7 @@ struct EditView: View {
     @State var informationPositions: [CanvasDecorationStyle: CGPoint] = [:]
     @State var informationScales: [CanvasDecorationStyle: CGFloat] = [:]
     @State private var showRevertAlert: Bool = false // [추가] '복귀 버튼' 클릭 시, Alert 표시 여부
+    @State private var baselineLayoutState: EditedLayoutState? = nil // [추가] 편집 화면 진입 시점의 기준 상태 (변경 여부 판단용)
     @Environment(\.dismiss) private var dismiss // [추가] fullScreenCover를 닫기 위한 dismiss
 
     // 미리보기 카드(AnyLayoutPreview / LayoutOptionPreview 등)와 완전히 동일한 종횡비를 사용합니다.
@@ -156,6 +157,36 @@ struct EditView: View {
         }
     }
     
+    // [추가] 현재 편집 중인 상태를 하나의 값으로 묶어 비교에 사용
+    private var currentLayoutState: EditedLayoutState {
+        EditedLayoutState(
+            placedStickers: placedStickers,
+            canvasSize: canvasGeoSize,
+            decorationStyle: selectedDecorationStyle,
+            informationStyles: selectedInformationStyles,
+            informationPositions: informationPositions,
+            informationScales: informationScales
+        )
+    }
+
+    // [추가] 선택된 정보 스타일에 해당하는 값만 실제 화면에 그려지므로, 그 항목만 비교 대상으로 추림
+    private func liveInformationPositions(_ state: EditedLayoutState) -> [CanvasDecorationStyle: CGPoint] {
+        state.informationPositions.filter { state.informationStyles.contains($0.key) }
+    }
+
+    private func liveInformationScales(_ state: EditedLayoutState) -> [CanvasDecorationStyle: CGFloat] {
+        state.informationScales.filter { state.informationStyles.contains($0.key) }
+    }
+
+    // [추가] 캔버스 크기는 편집 내용이 아니므로 제외하고, 실제 편집 요소만 비교
+    private func isSameEdit(_ lhs: EditedLayoutState, _ rhs: EditedLayoutState) -> Bool {
+        lhs.placedStickers == rhs.placedStickers
+            && lhs.decorationStyle == rhs.decorationStyle
+            && lhs.informationStyles == rhs.informationStyles
+            && liveInformationPositions(lhs) == liveInformationPositions(rhs)
+            && liveInformationScales(lhs) == liveInformationScales(rhs)
+    }
+
     //[추가] 저장된 편집 상태와 현재 편집 상태가 동일한지 확인(저장된 상태==편집 상태이면 '복귀'/저장된 상태와 편집 상태가 다르면 '완료')
     var shouldShowRevertButton: Bool {
         guard let editedLayoutState else {
@@ -163,13 +194,23 @@ struct EditView: View {
             return false
         }
 
-        return placedStickers == editedLayoutState.placedStickers
-            && selectedDecorationStyle == editedLayoutState.decorationStyle
-            && selectedInformationStyles == editedLayoutState.informationStyles
-            && informationPositions == editedLayoutState.informationPositions
-            && informationScales == editedLayoutState.informationScales
+        // [추가] 기준 상태가 아직 준비되지 않은 진입 직후에는 저장된 편집이 있으므로 '복귀'로 표시
+        guard baselineLayoutState != nil else { return true }
+
+        return isSameEdit(currentLayoutState, editedLayoutState)
     }
-    
+
+    // [추가] 진입 시점의 기준 상태와 비교해 실제로 바뀐 편집 내용이 하나라도 있는지 판단
+    var hasUnsavedChanges: Bool {
+        guard let baselineLayoutState else { return false }
+        return !isSameEdit(currentLayoutState, baselineLayoutState)
+    }
+
+    // [추가] '복귀'는 항상 누를 수 있고, '완료'는 편집된 내용이 있을 때만 활성화 (아이폰 사진 앱과 동일한 동작)
+    var isPrimaryActionEnabled: Bool {
+        shouldShowRevertButton ? true : hasUnsavedChanges
+    }
+
     var body: some View {
         ZStack {
             Color.black.ignoresSafeArea()
@@ -184,7 +225,10 @@ struct EditView: View {
                     
                     // [추가] 저장 상태와 현재 상태가 같으면 복귀 버튼 표시
                     showsRevertButton: shouldShowRevertButton,
-                    
+
+                    // [추가] 편집된 내용이 없으면 '완료' 버튼 비활성화
+                    isPrimaryActionEnabled: isPrimaryActionEnabled,
+
                     onCancel: { dismiss() },
                     onComplete: {
                         let state = EditedLayoutState(
@@ -344,13 +388,40 @@ struct EditView: View {
             selectedInformationStyles = editedLayoutState.informationStyles
             informationPositions = editedLayoutState.informationPositions
             informationScales = editedLayoutState.informationScales
+
+            // [추가] 저장된 편집 상태로 복원한 경우, 그 상태가 곧 '변경 없음'의 기준
+            if baselineLayoutState == nil {
+                baselineLayoutState = currentLayoutStateSnapshot(canvasSize: canvasSize)
+            }
         } else {
             placedStickers = EditorLayoutCalculator.makeStickerItems(
                 stickers: stickers,
                 canvasSize: canvasSize,
                 selectedLayoutIndex: selectedLayoutIndex
             )
+
+            // [추가] 자동 배치는 캔버스 크기가 바뀔 때마다 새로 계산되므로 기준의 스티커 배치도 함께 갱신하고,
+            //       사용자가 직접 고른 장식 정보는 기준에 섞이지 않도록 최초 값을 그대로 유지
+            if var baseline = baselineLayoutState {
+                baseline.placedStickers = placedStickers
+                baseline.canvasSize = canvasSize
+                baselineLayoutState = baseline
+            } else {
+                baselineLayoutState = currentLayoutStateSnapshot(canvasSize: canvasSize)
+            }
         }
+    }
+
+    // [추가] 지정한 캔버스 크기로 현재 편집 상태를 스냅샷
+    private func currentLayoutStateSnapshot(canvasSize: CGSize) -> EditedLayoutState {
+        EditedLayoutState(
+            placedStickers: placedStickers,
+            canvasSize: canvasSize,
+            decorationStyle: selectedDecorationStyle,
+            informationStyles: selectedInformationStyles,
+            informationPositions: informationPositions,
+            informationScales: informationScales
+        )
     }
 
     func renderEditedImage() -> UIImage {
