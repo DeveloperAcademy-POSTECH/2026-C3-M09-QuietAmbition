@@ -92,7 +92,7 @@ struct PickPhotosView: View {
             .padding(.top, 20)
             .padding(.bottom, isStickerPhotoPicked ? 70 : 92)
             .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .navigationTitle("오늘의 사진 선택")
+            //.navigationTitle("오늘의 사진 선택")
             .navigationBarTitleDisplayMode(.inline)
             .background(Color.appBackground)
             
@@ -143,6 +143,16 @@ struct PickPhotosView: View {
                         }
                     }
                 }
+            }
+        }.navigationBarTitleDisplayMode(.inline) // [+ 추가] 타이틀 폰트 크기 통일
+        .toolbarBackground(Color.appBackground, for: .navigationBar)
+        .toolbarBackground(.visible, for: .navigationBar)
+        .toolbar{
+            ToolbarItem(placement: .principal) {
+                Text("오늘의 사진 선택")
+                    .font(.title2)
+                    .bold()
+                    .foregroundStyle(.white)
             }
         }
     }

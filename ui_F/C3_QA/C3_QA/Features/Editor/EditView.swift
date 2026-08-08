@@ -213,7 +213,7 @@ struct EditView: View {
 
     var body: some View {
         ZStack {
-            Color.black.ignoresSafeArea()
+            Color.appBackground.ignoresSafeArea() // [+ 수정] 앱 배경색과 통일
 
             VStack(spacing: 16) {
                 EditorTopBar( //상단 취소/완료/undo/redo/도움말
