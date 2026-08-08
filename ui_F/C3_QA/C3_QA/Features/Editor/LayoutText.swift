@@ -147,8 +147,11 @@ struct LayoutText: View {
         } message: {
             Text("이 날짜에는 하루 한 장을 한 번만 만들 수 있어요.\n만들고 나면 이 날짜는 다시 만들 수 없어요. 정말 만드시겠습니까?")
         }
-        .navigationTitle("기록 작성")
+        //.navigationTitle("기록 작성")
         .navigationBarBackButtonHidden(true)
+        .toolbarBackground(Color.appBackground, for: .navigationBar) // [+ 추가] 앱 배경색상과 동일한 색을 사용하도록 수정
+        .navigationBarTitleDisplayMode(.inline)
+        .toolbarBackground(.visible, for: .navigationBar)
         .toolbar {
             ToolbarItem(placement: .navigationBarLeading) {
                 Button {
@@ -163,6 +166,12 @@ struct LayoutText: View {
                     Image(systemName: "chevron.left")
                         .foregroundColor(.white)
                 }
+            }
+            ToolbarItem(placement: .principal) { // [+ 수정] 타이틀 폰트 크기 통일
+                Text("기록 작성")
+                    .font(.title2)
+                    .bold()
+                    .foregroundColor(.white)
             }
         }
         .alert("뒤로 가시겠습니까?", isPresented: $showBackAlert) {
