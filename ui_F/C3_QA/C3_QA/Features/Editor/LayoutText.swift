@@ -17,7 +17,6 @@ struct LayoutText: View {
     
     @State private var diaryText: String
     @FocusState private var isDiaryTextFocused: Bool
-    @FocusState private var textFocused: Bool
 
     @State private var backgroundState: BackgroundImageState
     @State private var stickers: [Sticker]
@@ -90,31 +89,45 @@ struct LayoutText: View {
                 .animation(.easeInOut(duration: 0.25), value: isDiaryTextFocused)
             }
             .padding(20)
-
-            ZStack(alignment: .top) {
-                if diaryText.isEmpty {
-                    Text("(선택)오늘의 기록을 입력하세요")
-                        .foregroundStyle(.white.opacity(0.7))
-                        .multilineTextAlignment(.center)
-                        .frame(maxWidth: .infinity, alignment: .center)
-                        .padding(.top, 8)
-                }
-
-                TextEditor(text: $diaryText)
-                    .foregroundStyle(.white)
-                    .font(.body)
-                    .lineSpacing(6)
-                    .multilineTextAlignment(.center)
-                    .frame(maxWidth: .infinity, alignment: .center)
-                    .focused($isDiaryTextFocused)
-                    .scrollContentBackground(.hidden)
-                    .background(Color.clear)
+            .onTapGesture {
+                isDiaryTextFocused = false
             }
-            .frame(maxHeight: isDiaryTextFocused ? 150 : .infinity)
-            .padding(.horizontal, 40)
+
+            // 하루 모음 수정 화면과 같은 세로 입력 필드를 사용합니다.
+            // TextField가 커서 위치를 포커스 기준으로 제공해 9:16 미리보기에서도
+            // 키보드가 올라오면 현재 입력 중인 문장이 보이도록 합니다.
+            TextField(
+                "",
+                text: $diaryText,
+                prompt: Text("(선택)오늘의 기록을 입력하세요")
+                    .foregroundStyle(.white.opacity(0.7)),
+                axis: .vertical
+            )
+            .font(.body)
+            .foregroundStyle(.white)
+            .multilineTextAlignment(.center)
+            .lineLimit(4...8)
+            .scrollContentBackground(.hidden)
+            .padding(.horizontal, 20)
+            .padding(.vertical, 16)
+            .background(.white.opacity(0.08))
+            .clipShape(RoundedRectangle(cornerRadius: 15))
+            .frame(height: 180, alignment: .top)
+            .focused($isDiaryTextFocused)
+            .padding(.horizontal, 32)
 
             Spacer()
-
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .background {
+            Color.appBackground
+                .contentShape(Rectangle())
+                .onTapGesture {
+                    isDiaryTextFocused = false
+                }
+        }
+        // 하루 모음 수정 화면처럼 CTA를 키보드 위의 안전 영역에 고정합니다.
+        .safeAreaInset(edge: .bottom, spacing: 0) {
             PrimaryCTAButton(title: "완성하기") {
                 if dontShowDailyAlert {
                     saveDiary()
@@ -122,12 +135,7 @@ struct LayoutText: View {
                     showDailyAlert = true
                 }
             }
-        }
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background(Color.appBackground)
-        .onTapGesture {
-            isDiaryTextFocused = false
-            textFocused = false
+            .background(Color.appBackground)
         }
         .alert("하루 한 장", isPresented: $showDailyAlert){
             Button("다시 보지 않음", role: .destructive){
@@ -166,7 +174,6 @@ struct LayoutText: View {
             Text("작성한 기록이 사라집니다.")
         }
         .navigationBarTitleDisplayMode(.inline)
-        .ignoresSafeArea(.keyboard, edges: .bottom)
     }
     
     private func saveDiary() {
