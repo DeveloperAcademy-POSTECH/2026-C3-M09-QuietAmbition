@@ -2,7 +2,7 @@
 //  C3_QAApp.swift
 //  C3_QA
 //
-//  Created by unsistty on 6/1/26.
+//  Created by QuietAmbition on 6/1/26.
 //
 
 import SwiftUI

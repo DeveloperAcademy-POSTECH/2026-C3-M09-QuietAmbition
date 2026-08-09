@@ -1,0 +1,6 @@
+// Shared Debug defaults. A developer can override these values locally.
+DEVELOPMENT_TEAM = QF62GD89Z2
+PRODUCT_BUNDLE_IDENTIFIER = com.haruhanjang
+
+// This file is optional and intentionally ignored by Git.
+#include? "LocalSigning.xcconfig"

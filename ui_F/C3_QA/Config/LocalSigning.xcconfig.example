@@ -1,0 +1,4 @@
+// Copy this file to LocalSigning.xcconfig and replace both values.
+// Do not commit LocalSigning.xcconfig.
+DEVELOPMENT_TEAM = YOUR_TEAM_ID
+PRODUCT_BUNDLE_IDENTIFIER = com.yourname.haruhanjang.dev
